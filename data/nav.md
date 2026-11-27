@@ -34,4 +34,77 @@
     - 凤凰体育| https://sports.ifeng.com/
     - NBA新闻| https://sports.qq.com/nba/index.shtml
     - ESPN| https://www.espn.com/
-
+- 🎬🎵|color:#C00080
+    - 爱奇艺| https://www.iqiyi.com/
+    - 哔哩哔哩| https://www.bilibili.com/
+    - 抖音|https://www.douyin.com
+    - 腾讯视频| https://v.qq.com/
+    - 优酷网| https://www.youku.com/ 
+    - 咪咕视频| https://www.miguvideo.com/
+    - 网易云音乐| https://music.163.com/
+    - QQ音乐| https://y.qq.com/
+    - 酷我| https://kuwo.cn/
+    - 酷狗音乐| https://www.kugou.com/
+    - Last.fm| https://www.last.fm/zh/
+    - 千千音乐| https://music.91q.com/
+	- hao6v|https://www.hao6v.cc/
+- 📧📫︎|||color:green;
+    - 126| https://126.com/|| color:green;font-weight:bold;
+    - 163| https://mail.163.com/|| color:#DD081C;font-weight:bold;
+    - outlook| https://outlook.live.com/
+    -  GMail| https://mail.google.com/
+    - 阿里企业邮| https://qiye.aliyun.com/
+    - QQ邮箱| https://mail.qq.com/
+    - 搜狐邮箱| https://mail.sohu.com/
+    - 139邮箱| https://mail.10086.cn/
+    - 188邮箱| https://www.188.com/
+    - 189邮箱| https://webmail30.189.cn/
+    - 沃邮箱| https://mail.wo.cn/
+- 网盘|color:#2040C0;
+    - 百度网盘| https://pan.baidu.com/
+    - 阿里云盘| https://www.aliyundrive.com/|| color:#5174FD;font-weight:bold;
+    - 坚果云| https://www.jianguoyun.com/| | color: #EBC066;font-weight:bold;
+    - 腾讯微云| https://www.weiyun.com/
+    - 迅雷云盘| https://pan.xunlei.com/
+    - 123云盘| https://www.123pan.com/
+    - 夸克网盘|https://pan.quark.cn
+    - 天翼云盘| https://cloud.189.cn/
+    - 移动云盘| https://yun.139.com/
+    - 联通云盘| https://pan.wo.cn/
+    - TeraCloud| https://teracloud.jp/en/||color:#E08200;
+    - OpenDrive| https://www.opendrive.com/
+    - mydrive| https://www.mydrive.ch/||font-weight:bold;color:red;
+    - bacloud|https://drive-01.bacloud.online
+    - oppo|https://cloud.oppo.com/
+    - 光鸭云盘|https://www.guangyapan.com| | color:#FF6800;
+- 文档
+    - 腾讯文档| https://docs.qq.com/
+    - 金山文档| https://www.kdocs.cn/
+    - 石墨文档| https://shimo.im/|| color:black
+    - 飞书| https://docs.feishu.cn/
+    - 永中文档| https://www.yozocloud.cn/
+    - 有道| https://note.youdao.com/
+    - 钉钉文档| https://docs.dingtalk.com/
+    - GoogleDoc| https://docs.google.com/
+    - Notion| https://www.notion.so/ 
+- 百科
+    - 百度百科| https://baike.baidu.com/
+    - 360百科| https://baike.so.com/
+    - 识典百科| https://shidian.baike.com/
+    - 维基中文| https://zh.wikipedia.org/zh-cn/ 
+    - 知乎| https://www.zhihu.com/
+    - 国家百科| https://www.countryreports.org/countries/World.htm
+    - 生命百科| https://eol.org/
+    - wikiHow| https://zh.wikihow.com/
+- AI
+    - deepseek|https://chat.deepseek.com/
+    - openrouter|https://openrouter.ai/
+    - 秘塔|https://metaso.cn
+    - WorkBuddy|https://www.workbuddy.cn/app||color:#0eccAf;font-weight:bold;
+    - Loomy|https://loomy.xunfei.cn/web
+    - 文心一言| https://yiyan.baidu.com/
+    - 通义千问| https://qianwen.aliyun.com/
+    - Kimi| https://kimi.moonshot.cn/
+    - 豆包|https://doubao.com
+    - 元宝|https://yuanbao.tencent.com
+    - opencode|https://opencode.ai/zh
