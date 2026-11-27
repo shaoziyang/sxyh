@@ -4,7 +4,9 @@
 
 小巧快速，界面清爽，使用简单，通过md文件配置的个人导航系网络统，最小情况下只需要一个 index.html 文件。
 
-本项目**从「随心远航」系统（https://github.com/shaoziyang/webnav2）简化和重构**而来。它保留了原系统轻量、开箱即用的导航体验，去掉后端服务与复杂配置，收敛为一个可直接双击打开的单文件前端页面：所有内容由四个 Markdown 文件驱动，配合一个可选的 PHP 接口即可在线编辑保存。页面自上而下依次为**节日倒计时、每日格言、网址导航、网络搜索**，并支持必应每日壁纸背景、亮暗主题与透明度调节。
+![](demo.webp)
+
+本项目**从[「随心远航」系统（https://github.com/shaoziyang/webnav2）](https://github.com/shaoziyang/webnav2)简化和重构**而来。它保留了原系统轻量、开箱即用的导航体验，去掉后端服务与复杂配置，收敛为一个可直接双击打开的单文件前端页面：所有内容由四个 Markdown 文件驱动，配合一个可选的 PHP 接口即可在线编辑保存。页面自上而下依次为**节日倒计时、每日格言、网址导航、网络搜索**，并支持必应每日壁纸背景、亮暗主题与透明度调节。
 
 - GitHub：https://github.com/shaoziyang/sxyh
 - Gitee：https://gitee.com/shaoziyang/sxyh
