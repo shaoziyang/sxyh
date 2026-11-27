@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0ea5a4">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M21 3 L21 31 L5 31 Z' fill='%232563eb'/%3E%3Cpath d='M25 9 L25 31 L40 31 Z' fill='%2360a5fa'/%3E%3Cpath d='M2 34 C12 41 36 41 46 34 L41 42 C32 47 16 47 7 42 Z' fill='%231d4ed8'/%3E%3C/svg%3E">
+<title>随心远航 · 导航</title>
+<style>
+  :root{
+    --primary:#0ea5a4;
+    --primary-dark:#0b7f7e;
+    --countdown-ink:#4aa8a5;
+    --accent:#2563eb;
+    --ink:#1f2937;
+    --ink-soft:#374151;
+    --muted:#5b6675;
+    --card-opacity:.55;
+    --card:rgba(255,255,255,var(--card-opacity));
+    --card-border:rgba(255,255,255,.7);
+    --shadow:0 8px 24px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05);
+    --radius:16px;
+    --blur:12px;
+    --border-w:1px;
+    --bg-url:none;
+    --bg-image-alpha:1;
+    --yy-light:#fff;
+    --veil:linear-gradient(180deg,rgba(250,253,255,.66) 0%,rgba(248,252,255,.54) 45%,rgba(245,250,255,.70) 100%);
+  }
+  /* ===== 内置显示风格 ===== */
+  body[data-style="glass"]{--radius:20px;--blur:22px;--shadow:0 12px 40px rgba(15,23,42,.16);--border-w:1px;}
+  body[data-style="flat"]{--radius:5px;--blur:0px;--shadow:none;--border-w:1px;}
+  body[data-style="rounded"]{--radius:26px;--blur:10px;--shadow:0 10px 30px rgba(15,23,42,.12);--border-w:1px;}
+  body[data-style="outline"]{--radius:12px;--blur:4px;--shadow:none;--border-w:2px;}
+  /* ===== 暗色主题 ===== */
+  body[data-theme="dark"]{
+    --primary:#2dd4bf;--primary-dark:#5eead4;--countdown-ink:#7dd3d0;--accent:#60a5fa;
+    --ink:#f3f4f6;--ink-soft:#e5e7eb;--muted:#9ca3af;
+    --card:rgba(17,24,39,var(--card-opacity));
+    --card-border:rgba(148,163,184,.25);
+    --yy-light:#1e293b;
+    --veil:linear-gradient(180deg,rgba(15,23,42,.70) 0%,rgba(17,24,39,.60) 50%,rgba(15,23,42,.74) 100%);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;min-height:100vh;color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    line-height:1.5;
+    background:linear-gradient(135deg,#dff3f2 0%,#eef4fb 45%,#fdf6ec 100%);
+    background-attachment:fixed;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;
+    background-image:var(--bg-url);background-size:cover;background-position:center;background-repeat:no-repeat;
+    transform:scale(1.02);opacity:var(--bg-image-alpha);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;background:var(--veil);backdrop-filter:saturate(.85);
+  }
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 20px 30px;}
+
+  /* 导航模块右上角帆船：随浪起伏、摇摆、漂移 */
+  .nav-boat{width:30px;height:30px;flex:0 0 auto;transform-origin:50% 78%;will-change:transform;opacity:.95;}
+
+  /* 通用面板 */
+  .panel{
+    background:var(--card);
+    border:var(--border-w) solid var(--card-border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(var(--blur)) saturate(1.1);
+    padding:14px 20px;margin-bottom:14px;
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
+  .panel-title{display:flex;align-items:center;gap:7px;font-size:.94rem;font-weight:700;margin:0;color:var(--ink);flex-wrap:wrap;}
+  .panel-title .emoji{font-size:1.05rem;}
+  /* 当天节日提示：跟随宽度收缩，超出以省略号隐藏，不破坏标题布局 */
+  #holidays .panel-title{flex-wrap:nowrap;}
+  .today-note{
+    min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:.78rem;font-weight:600;color:#dc2626;
+  }
+  body[data-theme="dark"] .today-note{color:#fca5a5;}
+  /* HTTP 模式下 emoji 可点击编辑对应 md */
+  .emoji[data-edit]{cursor:pointer;transition:transform .2s;}
+  .emoji[data-edit]:hover{transform:scale(1.28);}
+  /* 节日倒计时标题后缓慢旋转的阴阳符号（内嵌 SVG，无方块背景），60 秒一圈（与秒针同频） */
+  .yin-yang{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:17px;height:17px;vertical-align:-3px;flex:0 0 auto;
+    animation:yy-spin 60s linear infinite;
+  }
+  .yin-yang svg{width:100%;height:100%;display:block;}
+  @keyframes yy-spin{to{transform:rotate(360deg)}}
+  .panel-line{height:3px;width:30px;border-radius:3px;background:linear-gradient(90deg,var(--primary),#38bdf8);margin-top:4px;}
+  .inline-btn{
+    border:1px solid rgba(14,165,164,.35);background:rgba(255,255,255,calc(var(--card-opacity) * .91));
+    color:var(--primary-dark);padding:2px 9px;border-radius:999px;cursor:pointer;
+    font-size:.66rem;line-height:1.6;transition:.2s;backdrop-filter:blur(6px);white-space:nowrap;
+  }
+  .inline-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+  body[data-theme="dark"] .inline-btn{background:rgba(255,255,255,calc(var(--card-opacity) * .15));}
+  body[data-theme="dark"] .inline-btn:hover{color:#0b1220;}
+
+  /* 倒计时模块右上角芯片 */
+  .head-chips{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;justify-content:flex-end;flex:0 0 auto;}
+  #holidays .panel-head>div:first-child{min-width:0;flex:1 1 auto;}
+  .date-chip,.source-chip{
+    font-size:.68rem;padding:4px 10px;border-radius:999px;
+    background:rgba(255,255,255,calc(var(--card-opacity) * .91));border:1px solid rgba(255,255,255,.7);
+    box-shadow:0 2px 6px rgba(15,23,42,.05);color:var(--ink-soft);
+    backdrop-filter:blur(6px);white-space:nowrap;
+  }
+  body[data-theme="dark"] .date-chip,body[data-theme="dark"] .source-chip{background:rgba(255,255,255,calc(var(--card-opacity) * .15));border-color:rgba(255,255,255,.12);}
+  .source-chip .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f59e0b;margin-right:4px;}
+  .source-chip.live .dot{background:#22c55e;}
+
+  /* 节日倒计时：严格单行横向排列 */
+  .holiday-grid{display:flex;flex-wrap:nowrap;overflow:hidden;gap:8px;}
+  .holiday-grid.expanded{flex-wrap:wrap;overflow:visible;}
+  .holiday-card{
+    position:relative;flex:0 0 174px;
+    background:rgba(255,255,255,calc(var(--card-opacity) * .87));border:1px solid rgba(255,255,255,.75);
+    border-radius:11px;padding:8px 10px 7px;overflow:hidden;transition:.2s;
+    box-shadow:0 2px 8px rgba(15,23,42,.04);
+  }
+  body[data-theme="dark"] .holiday-card{background:rgba(31,41,55,calc(var(--card-opacity) * .9));border-color:rgba(148,163,184,.22);}
+  .holiday-card:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.12);}
+  .holiday-card .num{font-size:1.7rem;font-weight:800;line-height:1;color:var(--countdown-ink);}
+  .holiday-card .num small{font-size:.66rem;font-weight:600;margin-left:2px;color:var(--muted);}
+  .holiday-card .name{font-size:.82rem;font-weight:700;margin-top:4px;}
+  .holiday-card .date{font-size:.6rem;color:var(--muted);margin-top:1px;}
+  .holiday-card .hint{font-size:.58rem;color:var(--accent);margin-top:2px;}
+  .holiday-card.today{background:linear-gradient(135deg,rgba(14,165,164,.2),rgba(56,189,248,.16));border-color:rgba(14,165,164,.45);}
+  .holiday-card.today .num{color:#dc2626;}
+  /* 卡片顶部：天数与时分秒并排两端对齐，避免遮挡 */
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
+  .live-badge{
+    flex:0 0 auto;font-size:.8rem;font-weight:700;color:#fca5a5;
+    background:rgba(255,255,255,.82);padding:1px 5px;border-radius:6px;font-variant-numeric:tabular-nums;
+    letter-spacing:.3px;white-space:nowrap;line-height:1.15;margin-top:1px;
+  }
+  body[data-theme="dark"] .live-badge{background:rgba(0,0,0,.35);color:#fecdd3;}
+
+  /* 每日格言（紧凑） */
+  .motto-panel{padding:11px 20px 10px;text-align:center;position:relative;overflow:hidden;}
+  .motto-panel::before{
+    content:"“";position:absolute;left:12px;top:-18px;font-size:80px;line-height:1;
+    color:rgba(14,165,164,.08);font-family:Georgia,serif;
+  }
+  .motto-text{font-size:clamp(.96rem,1.45vw,1.2rem);font-weight:600;line-height:1.45;margin:2px auto 3px;max-width:900px;}
+  .motto-hint{font-size:.76rem;color:var(--ink-soft);margin:0 auto;max-width:900px;}
+
+  /* 网址导航 */
+  .nav-category{margin-bottom:12px;}
+  .nav-category:last-child{margin-bottom:0;}
+  .nav-cat-head{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+  .nav-cat-bar{width:4px;height:14px;border-radius:4px;background:var(--primary);}
+  .nav-cat-name{font-size:.85rem;font-weight:700;}
+  .nav-cat-hint{font-size:.68rem;color:var(--muted);}
+  .nav-links{display:flex;flex-wrap:wrap;gap:6px;}
+  .nav-link{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 10px;border-radius:8px;font-size:.78rem;
+    background:rgba(255,255,255,calc(var(--card-opacity) * .91));border:1px solid rgba(148,163,184,.26);
+    color:var(--ink-soft);transition:.18s;
+  }
+  body[data-theme="dark"] .nav-link{background:rgba(255,255,255,calc(var(--card-opacity) * .11));}
+  .nav-link::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary);opacity:.6;}
+  .nav-link:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(15,23,42,.12);border-color:rgba(14,165,164,.5);}
+  /* "-" / "*" 后无数据的空行：让下一个网址强制换行（空占位撑满一行） */
+  .nav-break{flex-basis:100%;height:0;margin:0;padding:0;line-height:0;}
+
+  /* 网络搜索 */
+  .search-category{margin-bottom:12px;}
+  .search-category:last-child{margin-bottom:0;}
+  .search-cat-name{font-size:.8rem;font-weight:700;color:var(--primary-dark);margin-bottom:6px;display:flex;align-items:center;gap:7px;}
+  .search-cat-name::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary);}
+  .search-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:7px;}
+  .search-item{
+    display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:9px;
+    background:rgba(255,255,255,calc(var(--card-opacity) * .84));border:1px solid rgba(148,163,184,.2);
+  }
+  body[data-theme="dark"] .search-item{background:rgba(255,255,255,calc(var(--card-opacity) * .11));}
+  .search-item .sname{font-size:.74rem;font-weight:600;min-width:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .search-item input{
+    flex:1;min-width:0;padding:5px 8px;font-size:.76rem;border-radius:6px;
+    border:1px solid rgba(148,163,184,.42);background:rgba(255,255,255,calc(var(--card-opacity) * .68));outline:none;color:var(--ink);
+  }
+  body[data-theme="dark"] .search-item input{background:rgba(0,0,0,calc(var(--card-opacity) * .45));color:var(--ink);border-color:rgba(148,163,184,.3);}
+  .search-item input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,165,164,.12);}
+  .search-item button{
+    padding:5px 11px;font-size:.74rem;border-radius:6px;border:1px solid var(--primary);
+    background:var(--primary);color:#fff;cursor:pointer;white-space:nowrap;transition:.2s;
+  }
+  .search-item button:hover{filter:brightness(1.08);transform:translateY(-1px);}
+
+  /* 壁纸说明（底部，图片直链） */
+  .wallpaper-credit{font-size:.72rem;color:var(--ink-soft);text-align:center;margin:10px 0 6px;text-shadow:0 1px 2px rgba(255,255,255,.6);}
+  .wallpaper-credit a{color:var(--primary-dark);text-decoration:underline;text-underline-offset:2px;}
+  footer{text-align:center;font-size:.72rem;color:var(--muted);padding:0 0 2px;}
+  footer a:hover{color:var(--primary-dark);text-decoration:underline;text-underline-offset:2px;}
+  footer code{background:rgba(255,255,255,calc(var(--card-opacity) * .82));padding:1px 4px;border-radius:4px;font-size:.68rem;}
+  .empty{padding:18px;text-align:center;color:var(--muted);font-size:.82rem;}
+
+  /* 透明度 100%：移除所有边框/阴影/模糊，呈现真正完全透明 */
+  body.fully-transparent .panel,
+  body.fully-transparent .holiday-card,
+  body.fully-transparent .nav-link,
+  body.fully-transparent .search-item,
+  body.fully-transparent .date-chip,
+  body.fully-transparent .source-chip,
+  body.fully-transparent .gear-btn,
+  body.fully-transparent .link-btn,
+  body.fully-transparent .inline-btn{
+    box-shadow:none !important;border-color:transparent !important;backdrop-filter:none !important;
+  }
+
+  /* 右上角方形图标芯片（齿轮/跳转搜索）：固定等宽高，图标 flex 居中，与来源芯片同高对齐 */
+  .gear-btn,.link-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;padding:0;border-radius:999px;
+    background:rgba(255,255,255,calc(var(--card-opacity) * .91));border:1px solid rgba(255,255,255,.7);
+    box-shadow:0 2px 6px rgba(15,23,42,.05);color:var(--ink-soft);
+    backdrop-filter:blur(6px);cursor:pointer;font-size:.72rem;line-height:1;
+    transition:transform .3s,color .2s;
+  }
+  .gear-btn:hover{color:var(--primary-dark);transform:rotate(60deg);}
+  .link-btn:hover{color:var(--primary-dark);transform:scale(1.18);}
+  body[data-theme="dark"] .gear-btn,body[data-theme="dark"] .link-btn{background:rgba(255,255,255,calc(var(--card-opacity) * .15));border-color:rgba(255,255,255,.12);}
+
+  /* 更新提示 */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+    background:rgba(17,24,39,.9);color:#fff;padding:9px 18px;border-radius:999px;
+    font-size:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:60;
+    opacity:0;pointer-events:none;transition:.3s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* 设置弹窗 */
+  .settings-overlay{
+    position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);
+    backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .settings-overlay.show{display:flex;}
+  .settings-modal{
+    width:min(420px,100%);background:rgba(255,255,255,.95);
+    border:1px solid rgba(255,255,255,.8);border-radius:18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.25);padding:20px 22px 18px;
+    color:var(--ink);animation:pop .22s ease-out;
+  }
+  body[data-theme="dark"] .settings-modal{background:rgba(30,41,59,.96);border-color:rgba(148,163,184,.25);color:var(--ink);}
+  @keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  .settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .settings-head h3{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px;}
+  .settings-close{border:none;background:rgba(148,163,184,.18);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.9rem;color:var(--ink-soft);}
+  .settings-close:hover{background:rgba(148,163,184,.35);}
+  .setting-row{margin-bottom:16px;}
+  .setting-row>label{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;font-weight:600;margin-bottom:8px;}
+  .setting-row>label span{font-size:.76rem;color:var(--primary-dark);font-weight:700;}
+  input[type="range"]{width:100%;accent-color:var(--primary);cursor:pointer;}
+  .choice-grid{display:flex;flex-wrap:wrap;gap:7px;}
+  .choice{
+    border:1px solid rgba(148,163,184,.4);background:rgba(255,255,255,.6);
+    color:var(--ink-soft);padding:6px 12px;border-radius:9px;cursor:pointer;font-size:.78rem;transition:.18s;
+  }
+  body[data-theme="dark"] .choice{background:rgba(255,255,255,.06);}
+  .choice:hover{border-color:var(--primary);}
+  .choice.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;}
+  body[data-theme="dark"] .choice.active{color:#0b1220;}
+  .settings-foot{text-align:right;border-top:1px solid rgba(148,163,184,.25);padding-top:12px;}
+  .reset-btn{border:none;background:transparent;color:var(--muted);font-size:.76rem;cursor:pointer;text-decoration:underline;}
+  .reset-btn:hover{color:var(--primary-dark);}
+
+  /* 在线编辑 md 弹窗 */
+  .editor-overlay{
+    position:fixed;inset:0;z-index:55;background:rgba(15,23,42,.5);
+    backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .editor-overlay.show{display:flex;}
+  .editor-modal{
+    width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;
+    background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.85);
+    border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);
+    color:var(--ink);overflow:hidden;animation:pop .22s ease-out;
+  }
+  body[data-theme="dark"] .editor-modal{background:rgba(30,41,59,.98);border-color:rgba(148,163,184,.25);}
+  .editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(148,163,184,.25);}
+  .editor-head-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+  .editor-head h3{margin:0;font-size:1rem;display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .editor-pwd{
+    flex:0 0 auto;width:110px;padding:5px 10px;font-size:.72rem;border-radius:8px;
+    border:1px solid rgba(148,163,184,.5);background:rgba(255,255,255,.75);color:var(--ink);outline:none;transition:.18s;
+  }
+  .editor-pwd:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,165,164,.15);}
+  .editor-pwd::placeholder{color:var(--muted);}
+  body[data-theme="dark"] .editor-pwd{background:rgba(255,255,255,.08);color:#e5e7eb;}
+  body[data-theme="dark"] .editor-pwd::placeholder{color:#94a3b8;}
+  .editor-close{border:none;background:rgba(148,163,184,.18);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.9rem;color:var(--ink-soft);}
+  .editor-close:hover{background:rgba(148,163,184,.35);}
+  .editor-text{
+    flex:1;min-height:320px;resize:vertical;width:100%;border:none;outline:none;
+    padding:14px 18px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:.82rem;line-height:1.6;color:var(--ink);background:transparent;tab-size:2;
+  }
+  body[data-theme="dark"] .editor-text{color:#e5e7eb;}
+  .editor-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid rgba(148,163,184,.25);}
+  .editor-tip{font-size:.68rem;color:var(--muted);flex:1;min-width:0;overflow-wrap:anywhere;}
+  .editor-actions{display:flex;gap:8px;flex:0 0 auto;}
+  .editor-btn{
+    border:1px solid rgba(148,163,184,.45);background:rgba(255,255,255,.7);color:var(--ink-soft);
+    padding:7px 18px;border-radius:9px;cursor:pointer;font-size:.8rem;transition:.18s;white-space:nowrap;
+  }
+  .editor-btn:hover{border-color:var(--primary);}
+  .editor-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;}
+  .editor-btn.primary:hover{filter:brightness(1.08);}
+  body[data-theme="dark"] .editor-btn{background:rgba(255,255,255,.08);}
+  body[data-theme="dark"] .editor-btn.primary{color:#0b1220;}
+
+  .backtop{
+    position:fixed;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;
+    border:none;background:linear-gradient(135deg,var(--primary),#38bdf8);color:#fff;
+    font-size:17px;cursor:pointer;box-shadow:0 8px 18px rgba(14,165,164,.4);
+    opacity:0;pointer-events:none;transition:.25s;z-index:20;
+  }
+  .backtop.show{opacity:1;pointer-events:auto;}
+  @media (max-width:640px){
+    .wrap{padding:14px 12px 26px;}
+    .panel{padding:12px 13px;}
+    .panel-head{align-items:flex-start;flex-direction:column;}
+    .panel-head>div:first-child{width:100%;min-width:0;}
+    .head-chips{justify-content:flex-start;flex-wrap:wrap;}
+    .search-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. 节日倒计时（最上方，单行） -->
+  <section class="panel" id="holidays">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">
+          <span class="emoji">📅</span>节日倒计时
+          <span class="yin-yang" title="时间流转" aria-hidden="true">
+            <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="18.5" fill="var(--yy-light)" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M20 1.5 A18.5 18.5 0 0 1 20 38.5 A9.25 9.25 0 0 1 20 20 A9.25 9.25 0 0 0 20 1.5 Z" fill="currentColor"/>
+              <circle cx="20" cy="10.75" r="2.8" fill="var(--yy-light)"/>
+              <circle cx="20" cy="29.25" r="2.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <button class="inline-btn" id="holidayExpand"></button>
+          <span class="today-note" id="todayNote" hidden></span>
+        </h2>
+        <div class="panel-line"></div>
+      </div>
+      <div class="head-chips">
+        <span class="date-chip" id="dateChip"></span>
+        <span class="source-chip" id="sourceChip" title="数据来源">📄</span>
+        <button class="link-btn" id="jumpSearch" title="跳转到搜索" aria-label="跳转到搜索">🔍</button>
+        <button class="gear-btn" id="gearBtn" title="页面设置" aria-label="页面设置">⚙️</button>
+      </div>
+    </div>
+    <div class="holiday-grid" id="holidayGrid"></div>
+  </section>
+
+  <!-- 2. 每日格言 -->
+  <section class="panel motto-panel" id="motto">
+    <div class="panel-head" style="justify-content:center">
+      <h2 class="panel-title">
+        <span class="emoji">📖</span>每日格言
+        <button class="inline-btn" id="mottoRefresh">🔄 换一句</button>
+      </h2>
+    </div>
+    <div class="panel-line" style="margin:0 auto 8px"></div>
+    <div class="motto-text" id="mottoText">正在加载格言…</div>
+    <p class="motto-hint" id="mottoHint"></p>
+  </section>
+
+  <!-- 3. 网址导航 -->
+  <section class="panel" id="nav">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title"><span class="emoji">🧭</span>网址导航</h2>
+        <div class="panel-line"></div>
+      </div>
+      <svg class="nav-boat" id="navBoat" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M21 3 L21 31 L5 31 Z" fill="#2563eb"/>
+        <path d="M25 9 L25 31 L40 31 Z" fill="#60a5fa"/>
+        <path d="M2 34 C12 41 36 41 46 34 L41 42 C32 47 16 47 7 42 Z" fill="#1d4ed8"/>
+      </svg>
+    </div>
+    <div id="navContainer"></div>
+  </section>
+
+  <!-- 4. 网络搜索 -->
+  <section class="panel" id="search">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title"><span class="emoji">🔎</span>网络搜索</h2>
+        <div class="panel-line"></div>
+      </div>
+    </div>
+    <div id="searchContainer"></div>
+  </section>
+
+  <div class="wallpaper-credit" id="wallpaperCredit"></div>
+  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.0</a></footer>
+</div>
+
+<button class="backtop" id="backtop" title="返回顶部">↑</button>
+<div class="toast" id="toast"></div>
+
+<!-- 设置弹窗 -->
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-label="页面设置">
+    <div class="settings-head">
+      <h3>⚙️ 页面设置</h3>
+      <button class="settings-close" id="settingsClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="setting-row">
+      <label>模块透明度 <span id="opacityValue">45%</span></label>
+      <input type="range" id="opacityRange" min="0" max="100" value="45">
+      <div style="font-size:.68rem;color:var(--muted);margin-top:4px">0 = 不透明，100 = 完全透明</div>
+    </div>
+    <div class="setting-row">
+      <label>背景图片透明度 <span id="bgOpacityValue">0%</span></label>
+      <input type="range" id="bgOpacityRange" min="0" max="100" value="0">
+      <div style="font-size:.68rem;color:var(--muted);margin-top:4px">0 = 不透明，100 = 完全透明</div>
+    </div>
+    <div class="setting-row">
+      <label>显示样式</label>
+      <div class="choice-grid" id="styleOptions">
+        <button class="choice" data-style="default">默认</button>
+        <button class="choice" data-style="glass">玻璃拟态</button>
+        <button class="choice" data-style="flat">扁平</button>
+        <button class="choice" data-style="rounded">圆润</button>
+        <button class="choice" data-style="outline">描边</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <label>主题</label>
+      <div class="choice-grid" id="themeOptions">
+        <button class="choice" data-theme="light">☀️ 亮色</button>
+        <button class="choice" data-theme="dark">🌙 暗色</button>
+      </div>
+    </div>
+    <div class="settings-foot"><button class="reset-btn" id="settingsReset">恢复默认设置</button></div>
+  </div>
+</div>
+
+<!-- 在线编辑 md 弹窗（仅 HTTP 模式） -->
+<div class="editor-overlay" id="editorOverlay">
+  <div class="editor-modal" role="dialog" aria-modal="true" aria-label="编辑数据文件">
+    <div class="editor-head">
+      <div class="editor-head-left">
+        <h3 id="editorTitle">编辑数据</h3>
+        <input class="editor-pwd" id="editorPwd" type="password" placeholder="输入密码" autocomplete="off" aria-label="保存密码">
+      </div>
+      <button class="editor-close" id="editorClose" aria-label="关闭">✕</button>
+    </div>
+    <textarea class="editor-text" id="editorText" spellcheck="false" aria-label="文件内容"></textarea>
+    <div class="editor-foot">
+      <span class="editor-tip" id="editorTip">修改后点击保存，页面将自动更新</span>
+      <div class="editor-actions">
+        <button class="editor-btn" id="editorCancel">放弃</button>
+        <button class="editor-btn primary" id="editorSave">💾 保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 内嵌数据：由 build.py 自动写入 ===== -->
+<script id="embedded-data" type="application/json">{"holidays": "# 节日倒计时\n\n## 使用方法\n\n1. 有效数据以减号或星号开头（前面可以有空格）。\"*\"星号开头的数据是每年重复，\"-\"开头数据只计时一次。\n2. 数据定义格式为： `名称, 日期 [, 提示 [, 样式]]`。\n3. 一行中数据之间以“,”分隔，样式为可选 css，具有最高优先级。\n4. 日期已过的条目会自动顺延到下一年；同名称只保留最近的一次。\n\n## 自定义日期\n\n- 测试1, 2026-12-01\n\n## 国家法定节日（按年份，覆盖至 2030 年）\n\n- 2027年元旦, 2027-01-01, color:#dc2626;font-weight:600\n- 2027年春节, 2027-02-06, 农历正月初一, color:#dc2626;font-weight:600\n- 2027年元宵节, 2027-02-20, 农历正月十五\n- 2027年清明节, 2027-04-05, 踏青扫墓, color:#16a34a\n- 2027年劳动节, 2027-05-01, color:#dc2626;font-weight:600\n- 2027年端午节, 2027-06-09, 农历五月初五, color:#16a34a\n- 2027年中秋节, 2027-09-15, 农历八月十五, color:#ea580c\n- 2027年国庆节, 2027-10-01, color:#dc2626;font-weight:600\n\n- 2028年元旦, 2028-01-01, color:#dc2626;font-weight:600\n- 2028年春节, 2028-01-26, 农历正月初一, color:#dc2626;font-weight:600\n- 2028年元宵节, 2028-02-09, 农历正月十五\n- 2028年清明节, 2028-04-04, 踏青扫墓, color:#16a34a\n- 2028年劳动节, 2028-05-01, color:#dc2626;font-weight:600\n- 2028年端午节, 2028-05-28, 农历五月初五, color:#16a34a\n- 2028年国庆节, 2028-10-01, color:#dc2626;font-weight:600\n- 2028年中秋节, 2028-10-03, 农历八月十五, color:#ea580c\n\n- 2029年元旦, 2029-01-01, color:#dc2626;font-weight:600\n- 2029年春节, 2029-02-13, 农历正月初一, color:#dc2626;font-weight:600\n- 2029年元宵节, 2029-02-27, 农历正月十五\n- 2029年清明节, 2029-04-04, 踏青扫墓, color:#16a34a\n- 2029年劳动节, 2029-05-01, color:#dc2626;font-weight:600\n- 2029年端午节, 2029-06-16, 农历五月初五, color:#16a34a\n- 2029年中秋节, 2029-09-22, 农历八月十五, color:#ea580c\n- 2029年国庆节, 2029-10-01, color:#dc2626;font-weight:600\n\n- 2030年元旦, 2030-01-01, color:#dc2626;font-weight:600\n- 2030年春节, 2030-02-03, 农历正月初一, color:#dc2626;font-weight:600\n- 2030年元宵节, 2030-02-17, 农历正月十五\n- 2030年清明节, 2030-04-05, 踏青扫墓, color:#16a34a\n- 2030年劳动节, 2030-05-01, color:#dc2626;font-weight:600\n- 2030年端午节, 2030-06-05, 农历五月初五, color:#16a34a\n- 2030年中秋节, 2030-09-12, 农历八月十五, color:#ea580c\n- 2030年国庆节, 2030-10-01, color:#dc2626;font-weight:600\n\n## 常见节假日与纪念日（每年自动顺延）\n\n* 情人节, 2027-02-14\n* 学雷锋纪念日, 2027-03-05\n* 妇女节, 2027-03-08\n* 植树节, 2027-03-12\n* 消费者权益日, 2027-03-15\n* 愚人节, 2027-04-01\n* 世界地球日, 2027-04-22\n* 世界读书日, 2027-04-23\n* 儿童节, 2027-06-01\n* 世界环境日, 2027-06-05\n* 国际禁毒日, 2027-06-26\n* 建党节, 2027-07-01\n* 香港回归纪念日, 2027-07-01, 1997年7月1日, color:#dc2626;font-weight:600\n* 建军节, 2027-08-01\n* 抗战胜利纪念日, 2027-09-03, 1945年9月3日, color:#dc2626;font-weight:600\n* 教师节, 2027-09-10\n* 万圣节, 2027-10-31\n* 光棍节, 2027-11-11\n* 国家宪法日, 2027-12-04\n* 南京大屠杀死难者国家公祭日, 2027-12-13, color:#2563eb\n* 澳门回归纪念日, 2027-12-20, 1999年12月20日, color:#dc2626;font-weight:600\n* 平安夜, 2027-12-24\n* 圣诞节, 2027-12-25\n\n## 其它农历与传统节日（按年份）\n\n- 2027年七夕, 2027-08-08, 农历七月初七\n- 2027年重阳节, 2027-10-08, 农历九月初九\n\n- 2028年七夕, 2028-08-26, 农历七月初七\n- 2028年重阳节, 2028-10-26, 农历九月初九\n\n- 2029年七夕, 2029-08-16, 农历七月初七\n- 2029年重阳节, 2029-10-16, 农历九月初九\n\n- 2030年七夕, 2030-08-05, 农历七月初七\n- 2030年重阳节, 2030-10-05, 农历九月初九\n", "proverb": "# Daily Motto (每日格言)\n\n## 使用方法\n\n1. 先去掉每行前后的空格，第一个有效字符为“-”或“*”的行才是有效数据。\n2. 数据定义格式为： `格言 [, 提示 [, 样式]]`。其中格言是必须的，其它为可选。\n3. 一行中数据之间以“|”分隔。\n4. 样式定义为 css，它具有最高优先级，如果不存在使用默认样式。\n\n- 所有过往，皆为序章。\n- 千里之行始于足下\n- 天行健，君子以自强不息。\n- 路曼曼其修远兮，吾将上下而求索。\n- 绳锯木断，水滴石穿。\n- 海纳百川，有容乃大；壁立千仞，无欲则刚。\n- 见贤思齐焉，见不贤而内自省也。\n- 三人行，必有我师焉，择其善者而从之，其不善者而改之。\n- 二人同心，其利断金\n- 满招损，谦受益。\n- 欲穷千里目，更上一层楼。\n- 温故而知新\n- 学而时习之\n- 生于忧患，死于安乐。\n- 吾日三省吾身\n- 长路漫漫任我闯，带一身胆色和热肠\n- 沧海一声笑，滔滔两岸潮，浮沉随浪只记今朝。\n- 既然选择了远方，便只顾风雨兼程\n- 故立志者，为学之心也；为学者，立志之事也。\n- 君子慎独\n- 聪明人只要能认识自己，便什么也不会失去。\n- 黑夜无论怎样悠长，白昼总会到来。\n- 一个能思想的人，才真是一个力量无边的人。\n- 知识是珍宝，但实践是得到它的钥匙。\n- 我这个人走得很慢，但是我从不后退。\n- 不经巨大的困难，不会有伟大的事业。\n- 社会犹如一条船，每个人都要有掌舵的准备。\n- 读一切好书，就是和许多高尚的人谈话。\n- 世上无难事，只怕有心人。\n- 知识改变命运，学习成就未来。\n- 不以物喜，不以己悲\n- 如烟往事俱忘却，心底无私天地宽。\n- 理想是人生的太阳。\n- 最灵繁的人也看不见自己的背脊。\n- 最困难的事情就是认识自己。\n- 有勇气承担命运这才是英雄好汉。\n- 书山有路勤为径，学海无涯苦作舟。\n- 莫等闲、白了少年头，空悲切。\n- 如烟往事俱忘却,心底无私天地宽。\n- 失败乃成功之母。\n- 天生我材必有用 千金散尽还复来\n- 纸上得来终觉浅 绝知此事要躬行\n- 虚室生白\n- 飞龙在天\n- 不鸣则已，一鸣惊人。\n- 高山仰止\n- 天外有天\n- 一叶障目，不见泰山\n- 万众一心\n- 事半功倍\n- 画龙点睛\n- 一丝不苟\n- 百折不挠\n- 塞翁失马\n- 破釜沉舟\n- 闻鸡起舞\n- 知识是通往自由的金钥匙。\n\n- 山不在高，有仙则名。水不在深，有龙则灵。\n- 大肚能容,容天下难容之事;笑口常开,笑世间可笑之人。\n- 悟以往之不谏，知来 者之可追；实迷途其未远，觉今是而昨非。\n- 先天下之忧而忧，后天下之乐而乐\n\n- 光芒随着一天的辛勤劳动消逝了，它奔向远方去寻找新的生命之邦；啊，但愿我能插上翅膀脱离大地，跟随这光芒飞翔，飞翔！||color:#F0EA10\n\n- What's past is prologue|所有过往，皆为序章|color:#FF2020\n- For man is man and master of his fate.|人就是人，是自己命运的主人\n- A lazy youth, a lousy age.| 少壮不努力，老大徒伤悲。\n- Do one thing at a time, and do well.|一次只做一件事，做到最好！\n- Youth means limitless possibilities.|年轻就是无限的可能。\n- Knowledge makes humble, ignorance makes proud.|博学使人谦逊，无知使人骄傲。\n- If winter comes , can spring be far behind ?|冬天来了，春天还会远吗？\n- Sharp tools make good work.|工欲善其事，必先利其器。\n- Journey of a thousand miles begins with single step.|千里之行，始于足下。\n- Failure is the mother of success.|失败乃成功之母。\n- Suffering is the most powerful teacher of life.|苦难是人生最伟大的老师。\n- I am a slow walker,but I never walk backwards.|我走得很慢，但是我从来不会后退。\n- Where there is a will, there is a way.|有志者事竟成。\n- If the short cut to learning, it also must be diligent.|如果说学习有捷径可走，那也一定是勤奋。\n- Time is a bird for ever on the wing.|时间是一只永远在飞翔的鸟。\n- Nothing is impossible!|没有什么不可能！\n- Winners do what losers don't want to do.|胜利者做失败者不愿意做的事！\n- Adversity is the midwife of genius.|逆境造就天才。|color:#8F00F0;font-size:2.5em\n- Every noble work is at first impossible.|每一个伟大的工程最初看起来都是不可能做到的！\n- How do we treat the life, the life how we treat.|我们怎样对待生活，生活就怎样对待我们。\n- While there is life there is hope.|一息若存，希望不灭。\n- Cease to struggle and you cease to live.|生命不止，奋斗不息。\n- A bird in the hand is worth two in the bush. | 双鸟在林不如一鸟在手。\n- A chain is only as strong as its weakest link. | 一个链条的强度取决于最弱的一环。\n- A friend in need is a friend indeed. | 患难见真情。\n- Actions speak louder than words. | 行动胜于言语。\n- Adversity reveals genius, prosperity conceals it. | 逆境出人才，顺境埋没之。\n- All that glitters is not gold. | 闪光的未必都是金子。\n- An apple a day keeps the doctor away. | 一天一苹果，医生远离我。\n- As you sow, so shall you reap. | 种瓜得瓜，种豆得豆。\n- Better late than never. | 迟做总比不做好。\n- Birds of a feather flock together. | 物以类聚，人以群分。\n- Charity begins at home. | 慈善从家庭开始。\n- Every cloud has a silver lining. | 每朵乌云都有银边（每件事都有好的一面）。\n- Failure is the mother of success. | 失败乃成功之母。\n- Give a man a fish and you feed him for a day; teach a man to fish and you feed him for a lifetime. | 授人以鱼仅供一日之需；授人以渔，则终身受用无穷。\n- God helps those who help themselves. | 上帝帮助自助的人。\n- Haste makes waste. | 欲速则不达。\n- He who laughs last laughs best. | 谁笑到最后，谁笑得最好。\n- If you want to live a happy life, tie it to a goal, not to people or things. | 如果你想过上幸福的生活，把你的生活与目标联系起来，而不是与人或物。\n- In the middle of difficulty lies opportunity. | 困难之中蕴含着机会。\n- It's better to be safe than sorry. | 安全第一，预防为主。\n- Knowledge is power. | 知识就是力量。\n- Let bygones be bygones. | 往事就让它过去吧。\n- Look before you leap. | 三思而后行。\n- Many hands make light work. | 众人拾柴火焰高。\n- Necessity is the mother of invention. | 需要是发明之母。\n- ideologies separate us, dreams and anguish bring us together|意识使我们分离, 梦想与痛苦让我们团结在一起\n\n- 每一个不曾起舞的日子，都是对生命的辜负。\n- 读书破万卷，下笔如有神。\n- 勤奋是成功的必经之路。\n- 能够克服困难的人，才能享受胜利的喜悦。\n- 不积跬步，无以至千里；不积小流，无以成江海。\n- 心静自然凉，心安即是福。\n- 生活最大的危险在于一个空虚的心。\n- 只有不断前行，才能遇见更好的自己。\n- 机会是留给有准备的人的。\n- 成功并非终点，勇气才是继续前行的持续意愿。\n- 世界上没有绝对的公平公正，只有适者生存。\n- 逆境中成长，风雨后见彩虹。\n- 人生如逆水行舟，不进则退。\n- 一寸光阴一寸金，寸金难买寸光阴。\n- 宁为玉碎，不为瓦全。\n- 真正的强者，不是没有眼泪，而是含着眼泪奔跑。\n- 行动是成功的开始，等待只会让机会溜走。\n- 伟大的成就总是伴随着巨大的风险。\n- 梦想是指引前行的灯塔。\n- 乐观是一切成功的基础。\n- 人因梦想而伟大，也因行动而成真。\n- 学习是进步的阶梯，知识是智慧的源泉。\n- 失败乃成功之母，经验是最好的老师。\n- 世上无难事，只怕有心人。\n- 一日看尽长安花，一生阅遍人间事。\n- 读万卷书，行万里路。\n- 真诚是最有效的沟通语言。\n- 人生若只如初见，何事秋风悲画扇。\n- 人非圣贤，孰能无过？过而能改，善莫大焉。\n- 与其抱怨黑暗，不如点燃蜡烛。\n- 真正的友谊，经得起时间的考验。\n- 世间万物皆有裂痕，那是光照进来的地方。\n- 快乐不是因为拥有的多，而是计较的少。\n- 人生的每一次选择，都是一次自我塑造的机会。\n- 有时候，失去是为了更好的获得。\n- 最大的敌人不是别人，而是自己。\n- 保持好奇心，世界永远为你敞开。\n- 用宽容的心去接纳他人，你会发现自己更加宽广。\n- 知足常乐，得失随缘。\n- 愿景指引方向，目标决定高度。\n- 成功来自努力，努力造就成功。\n- 今日之事今日毕，明日复明日，万事成蹉跎。\n- 一个人的价值，不应看他取得了什么，而应看他贡献了什么。\n- 青出于蓝而胜于蓝，学然后知不足。\n- 没有比脚更长的路，没有比人更高的山。\n- 世间的美好，往往来自于不经意间的相遇。\n- 人的一切行为，都是内心世界的外在表现。\n- 善良是一种美德，也是一种力量。\n- 你无法改变过去，但你可以影响未来。\n- 爱是理解的别名，理解是爱的桥梁。\n- 人生就像骑自行车，要保持平衡就得往前走。\n- 每一天都是一个新的开始，不要浪费一分一秒。\n- 成功的路上并不拥挤，因为坚持的人不多。\n- 人生最遗憾的，莫过于轻易地放弃了不该放弃的，固执地坚持了不该坚持的。\n- 你现在的努力，是你未来幸福的模样。\n- 任何值得去的地方，都没有捷径。\n- 世界上最长的路是走不完的路，最短的路是从手到嘴的距离。\n- 一棵树不会太在意另一棵树的果实，它只关注自己的成长。\n- 你今天的努力，是幸运的伏笔。\n- 人与人之间的差异，在于是否愿意为了梦想而奋斗。\n- 你的态度决定了你的高度。\n- 机会是留给那些相信自己梦想的人的。\n- 人的一生，重要的不是站得多高，而是心中有多远的梦想。\n- 即使慢，驰而不息，纵会落后，纵会失败，但一定可以达到他所向往的目标。\n- 人的一切痛苦，归根结底都是源于对自己无能的愤怒。\n- 人生就像海洋，只有意志坚强的人，才能到达彼岸。\n- 人生中最艰难的两场考验：等待时机到来和把握时机。\n- 人生没有彩排，每一天都是现场直播。\n- 人的一切行为，都由思想先行。\n- 你不能决定生命的长度，但你可以拓宽它的宽度。\n- 人生最大的错误就是不断担心会犯错。\n- 今天不为学习买单，明天就要为贫穷买单。\n- 世界上没有绝对的公平公正，只有适者生存。\n- 人的一切烦恼，来源于内心的执着。\n- 人生如茶，不会苦一辈子，但总会苦一阵子。\n- 无论遇到什么困难，都要勇敢面对，因为逃避解决不了问题。\n- 人生最美好的东西，往往是免费的。\n- 人的一切恐惧，都来自于未知。\n- 人生就像一场旅行，不必在乎目的地，在乎的是沿途的风景以及看风景的心情。\n- 你不能左右天气，但你可以改变心情。\n- 人生最重要的不是拥有多少财富，而是拥有多少快乐。\n- 人的一切行为，都始于动机。\n- 人生最大的失败，就是放弃。\n- 人的一切行为，都受到习惯的影响。\n- 人生如同钟摆，摇晃于痛苦与无聊之间。\n- 人的一切烦恼，都源自于欲望。\n- 人生最大的冒险之一，就是没有任何保障地去做你热爱的事情。\n- 人的一切行为，都是为了寻求内心的平静。\n- 人生没有回头路，但可以总结经验教训。\n- 人的一切行为，都是为了满足某种需求。\n- 人生的意义在于不断地探索未知。\n- 人的一切行为，都受制于环境。\n- 人生最宝贵的财富，不是金钱，而是健康。\n- 人的一切行为，都是为了证明自己的价值。\n- 人生如逆水行舟，不进则退。\n- 人的一切行为，都受到思想的支配。\n- 人生最深刻的智慧，往往来自于最简单的道理。\n\n- 机遇总是垂青于有准备的心灵。\n- 真正的勇气不是无所畏惧，而是即使害怕也勇往直前。\n- 智慧如水，柔能克刚；智慧之人，善解人意。\n- 学习不止是获取知识，更是学会思考的方式。\n- 每一个不曾起舞的日子，都是对生命的辜负。\n- 责任不是一个负担，而是一种成长的机会。\n- 人生没有彩排，每一天都是现场直播。\n- 心若止水，则无波澜；心若明镜，则无尘埃。\n- 最深的孤独不是身处人群之中，而是心灵的隔阂。\n- 爱与被爱，是人类最美好的礼物。\n- 成功并非终点，勇敢继续前行的意志才是。\n- 生活中最大的危险在于一个“懒”字。\n- 书读百遍，其义自见；事做千回，理自通明。\n- 逆境是成长的必经之路，只有通过它，才能见到彩虹。\n- 幸福不在于拥有多少，而在于珍惜所拥有的。\n- 伟大的梦想往往始于小小的一步。\n- 宁可枝头抱香死，何曾吹落北风中。\n- 选择比努力更重要，方向错了，再努力也只是徒劳。\n- 人生如逆水行舟，不进则退。\n- 知足者常乐，但知足不应成为停止前进的理由。\n- 梦想是指引前行的灯塔，信念是驶向彼岸的动力。\n- 真正的友谊如同美酒，越陈越香。\n- 做自己，不忘初心，砥砺前行。\n- 时间是最公正的裁判，它会给每个人公平的机会。\n- 生命的意义在于不断探索未知，发现新的可能性。\n- 一失足成千古恨，再回头已百年身。\n- 不积跬步，无以至千里；不积小流，无以成江海。\n- 与其诅咒黑暗，不如点亮烛光。\n- 世界上没有绝对的公平正义，只有适者生存。\n- 你不能改变风的方向，但你可以调整自己的帆。\n- 行动是成功的开始，也是唯一的途径。\n- 没有人可以回到过去重新开始，但每个人都可以从现在开始创造全新的未来。\n- 真诚待人，才能赢得真正的尊重。\n- 有时候放弃也是一种收获。\n- 人生就像一杯茶，不会苦一辈子，但总会苦一阵子。\n- 保持一颗好奇心，世界就会为你打开更多的门。\n- 机会是留给那些相信自己梦想的人的。\n- 即使是最微小的努力，也会带来巨大的变化。\n- 成功来自持续不断的积累，而非一时的冲动。\n- 乐观是心灵的阳光，照亮生活的每一个角落。\n- 知识是通往自由的金钥匙。\n- 伟大的成就往往源于平凡的努力。\n- 人生是一场旅行，重要的不是目的地，而是沿途的风景以及看风景的心情。\n- 人生最大的错误就是不断地担心会犯错。\n- 每个人都有潜力，关键在于是否愿意挖掘。\n- 人最大的敌人不是别人，而是自己。\n- 有时候，失去是为了更好的得到。\n- 世间万物皆有裂痕，那是光照进来的地方。\n- 人生的道路上，失败是不可避免的老师。\n- 你的态度决定了你的高度。\n- 勇敢不是不害怕，而是即便害怕也要面对。\n- 真正的财富不是你拥有多少，而是你给予了多少。\n- 人生没有如果，只有后果和结果。\n- 只要心中有梦，脚下就有路。\n- 成功的关键在于坚持不懈地追求目标。\n- 用微笑面对生活，你会发现生活也在对你微笑。\n- 一切困难都是暂时的，只要坚持下去，就能看到希望。\n- 你今天的努力，就是明天的实力。\n- 人生最遗憾的事情莫过于轻易放弃了不该放弃的，执着了不该执着的。\n- 伟大的事业需要耐心等待，也需要积极行动。\n- 人的价值并不取决于他人的评价，而在于自身的成长和进步。\n- 人生路上，我们既是过客，也是归人。\n- 信任是关系的基石，一旦崩塌，难以重建。\n- 真正的朋友是在你跌倒时扶你起来的人。\n- 人生的价值不在于长度，而在于宽度。\n- 每一天都是一个新的起点，每一次失败都是接近成功的一次尝试。\n- 人生最宝贵的财富是健康，其次是快乐，最后是财富。\n- 真正的强者，不是没有眼泪的人，而是含着泪奔跑的人。\n- 人生就像一场戏，重要的是演好自己的角色。\n- 你无法控制天气，但可以选择心情。\n- 人生最大的冒险之一就是毫无保留地相信一个人。\n- 有时候，我们需要停下来，反思走过的路，以便更好地前进。\n- 人生没有永远的黑夜，黎明总会在不经意间到来。\n- 无论遇到什么困难，都不要忘记最初的梦想。\n- 人生最好的状态，不是拥有最多，而是享受过程。\n- 真正的智慧在于知道何时该说话，何时该沉默。\n- 人生最幸福的事，莫过于做自己喜欢的事，并且能够以此为生。\n- 世界上最长的距离，不是生与死，而是心与心之间的距离。\n- 你不能决定生命的长度，但你可以拓展它的宽度。\n- 人生就像一本书，愚蠢的人只会匆匆翻过，聪明的人则会细细品味。\n- 人生最大的挑战，不是战胜别人，而是超越自己。\n- 有时候，最深刻的教训来自于最简单的道理。\n- 人生是一场马拉松，而不是短跑，持久力远比爆发力重要。\n- 人生最美丽的风景，往往是那些未曾预料到的意外。\n- 你今天种下的种子，决定了明天的收成。\n- 人生的价值，在于你能为他人带来多少光明。\n- 人生的真谛不在于追求完美，而在于接受不完美。\n- 人生中最难能可贵的，是保持一颗赤子之心。\n- 人生最大的遗憾，不是未能实现梦想，而是从未有过梦想。\n- 人生最珍贵的财富，是你所经历的一切，无论是甜还是苦。\n- 人生不是等待风暴过去，而是学会在雨中起舞。\n- 人生如棋，落子无悔；人生如画，泼墨挥毫。\n- 人生最明智的投资，是对自己的投资。\n- 人生就像海洋，只有强者才能乘风破浪。\n- 人生最大的风险，是不敢冒险。\n- 人生最宝贵的时刻，是当你意识到你拥有选择的权利时。\n- 人生最大的幸运，是找到一群志同道合的朋友。\n- 人生最深刻的领悟，往往发生在最意想不到的时刻。\n- 人生最美的事情，是经过一番努力后，终于实现了自己的梦想。\n\n- Per aspera ad astra.|穿过逆境抵达繁星。\n\n", "nav": "# 导航\n\n## 使用方法\n\n1. 先去掉每行前后的空格，第一个有效字符为“-”或“*”的行才是有效数据。\n2. 一行中用“|”分隔：第一段是名称，第二段是网址；网址只要包含“/”即为有效，支持相对网址（如 ./about.html、/docs/）。\n3. 只有一个字段或第二个字段不是网址时，该行代表导航分类，否则代表一个链接。\n4. 数据定义格式为： `名称|网址|提示|样式`，提示与样式可选，样式为 css 且优先级最高。\n5. 单独写一行“-”（符号后无任何数据），其后的第一个网址会强制换行独占一行；写成 `- |网址`（名称为空）同样表示该网址强制换行。\n\n- 新闻||网站|color:blue\n    - 环球网| https://www.huanqiu.com/\n    - 观察者网| https://www.guancha.cn/\n    - 联合早报| http://www.zaobao.com/\n    - 央视新闻| https://news.cctv.com/china/\n    - 界面新闻|https://www.jiemian.com/\n    - 钛媒体|https://www.tmtpost.com/\n    - 澎湃新闻| https://www.thepaper.cn/\n    - IT之家| https://www.ithome.com/\n    - 滚动新闻| https://www.chinanews.com/scroll-news/news1.html\n    - 环球视野| https://tophub.today/n/yjvQy54vbg\n    - 搜狐| https://www.sohu.com/\n    - 腾讯|https://www.qq.com/\n    - 网易|https://www.163.com/\n    - 今日头条|https://www.toutiao.com/\n- 体育\n    - 虎扑体育| https://www.hupu.com/\n    - 直播8| https://www.zhibo8.cc/\n    - 英超联赛| https://sports.qq.com/premierleague/\n    - 新浪体育| https://sports.sina.com.cn/\n    - 搜狐体育| https://sports.sohu.com/\n    - 腾讯体育| https://sports.qq.com/\n    - CCTV| http://sports.cntv.cn/\n    - 凤凰体育| https://sports.ifeng.com/\n    - NBA新闻| https://sports.qq.com/nba/index.shtml\n    - ESPN| https://www.espn.com/\n\n", "search": "# 搜索\n\n## 搜索引擎配置\n\n1. 先去掉每行前后的空格，第一个有效字符为“-”或“*”的行才是有效数据。\n2. 一行中用“|”分隔：第一段是名称，第二段是网址；网址只要包含“/”即为有效，支持相对网址。\n3. 只有一个字段或第二个字段不是网址时，该行代表搜索引擎分类，否则代表一个搜索引擎。\n4. 数据定义格式为： `名称|网址|提示|输入栏样式|按钮样式`，后三项可选。\n5. 网址中`%1`代表输入的待搜索内容，如果不含`%1`，搜索内容将附加到网址最后。\n6. 样式定义为 css，它具有最高优先级，如果不存在使用默认样式。\n\n- 通用\n    - bing| https://cn.bing.com/search?q=%1||background-color:transparent;color:#111|background-color:transparent;\n    - 百度| https://www.baidu.com/s?wd=| 搜索关键字| border-color:#5070F0;color:#5070F0;| border-color:#5070F0;background:#5070F0;color:white;\n    - 360| https://www.so.com/s?q=| 360搜索| border-color:#10B060;color:#10B060;| border-color:#10B060;background:#10B060;color:white;\n    - 知乎| https://www.zhihu.com/search?q=||background-color:transparent;color:#1672F6;border:1px solid #1672F6;| border-color:#1672F6;background:transparent;color:#1672F6;font-weight:bold;\n    - 秘塔| https://metaso.cn/?q=||color:#175CD1|border-color:#175CD1;background:#175CD1;color:white;\n    - AstianGo|https://astiango.co/search/web=| | border-color: #00B9B9;border-radius:8px;|border-color: #00B9B9;background: #00B9B9;color:white;\n- 软件||||color:blue;\n    - filecr|https://filecr.com/search/?q=||color:#00856F\n    - 0daydown|https://www.0daydown.com/?s=\n    - 华军软件园| https://www.onlinedown.net/search?searchname=%1&button=搜索\n\t- 360软件| https://baoku.360.cn/soft/search?kw=||border-color:#10B060;color:#10B060;| border-color:#10B060;background:#10B060;color:white;\n\t- 腾讯| https://pc.qq.com/search.html#!keyword=\n\t- PortableApp| https://portableapps.com/search/node/||border-color:#7D0003;color:#7D0003;| border-color:#7D0003;background:#7D0003;color:white;\n\t- sourceforge| https://sourceforge.net/directory?q=|SourceForge 搜索|border-color:#F06600;color:#F06600;| border-color:#F06600;background:#F06600;color:white;\n\t- 果核剥壳| https://www.ghxi.com/?s=\n\t- 小众软件| https://www.appinn.com/?s=||border-color:#007CA0;color:#007CA0;| border-color:#007CA0;background:#007CA0;color:white;\n\t- alternativeto| https://alternativeto.net/browse/search/?q=| Find an alternative to| border-color:#10A0F0;color:#10A0F0;| border-color:#10A0F0;background:#10A0F0;color:white;\n\t- APKTurbo| https://www.apkturbo.com/app-search/||border-color:#FF5500;color:#FF5500;| border-color:#FF5500;background:#FF5500;color:white;\n\t- jetapk| https://jetapk.com/search/?q=\n- 开发\n    - wolfram|https://www.wolframalpha.com/input?i=|wolframalpha|color:#EF2600;|color:#EF2600;font-weight:bold;\n\t- github| https://github.com/search?q=||color:#000000;border:1px solid #000000;| background:#000000;color:white;font-weight:bold;\n\t- gitee| https://search.gitee.com/?q=||color:red;border:1px solid red;| border-color:red;background:red;color:white;font-weight:bold;\n\t- 菜鸟教程| https://www.runoob.com/?s=||color:#9ABA80;border:1px solid #9ABA80;| border-color:#9ABA80;background:#9ABA80;color:white;font-weight:bold;\n\t- 稀土掘金|https://juejin.cn/search?query=\n- 🛒购物\n    - 京东| https://search.jd.com/Search?keyword=|||border:0px;background:#E30213;color:white\n    - 淘宝| https://s.taobao.com/search?q=|||border:0px;background:#FF6800;color:white\n    - 什么值得买| https://search.smzdm.com/?s=||color:#E03030;border:1px solid #E03030;| border-color:#E03030;background:#E03030;color:white;font-weight:bold;\n    - 立创商城|https://so.szlcsc.com/global.html?k=||boder-color:#199FE9;color:#199FE9;|color:white;background:#199FE9;\n- 其它\n\t- 表情| https://www.emojiall.com/zh-hans/search_results?keywords=\n\t- emoji| https://emojis.wiki/search?s=\n\t- slant| https://www.slant.co/search?query=| What are the best...| color:#325480;border:1px solid #325480;| border-color:#325480;background:transparent;color:#325480;font-weight:bold;\n\t- ZOL| https://search.zol.com.cn/s/all.php?keyword=\n\t- 网易| https://www.163.com/search?keyword=||color:red;border:1px solid red;| border-color:red;background:transparent;color:red;font-weight:bold;\n\t- 头条| https://so.toutiao.com/search?keyword=\n\t- 百度百科| https://baike.baidu.com/search?word=||color:#3388FF;border:1px solid #3388FF;| border-color:#3388FF;background:#3388FF;color:white;\n\t- 百度翻译| https://fanyi.baidu.com/mtpe-individual/multimodal?query=||border:1px solid #7082FF;| border-color:#7082FF;background:#7082FF;color:white;\n\t- ip查询|https://www.ip138.com/iplookup.php?ip=\n\t\n", "wallpaper": {"url": "https://www.bing.com/th?id=OHR.FaceCanyon_ZH-CN9505064248_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp", "copyright": "夕阳下的孤峰，鲍威尔湖脸峡谷，犹他州，美国 (© Jeff Foott/Minden)", "link": "https://peapix.com/bing/"}}</script>
+
+<script>
+(function(){
+  "use strict";
+
+  const EMBEDDED = JSON.parse(document.getElementById('embedded-data').textContent || '{}');
+  // 图片说明页固定入口：file 模式直接使用它，避免每天 build 更新过期链接
+  const FIXED_WALLPAPER_LINK = 'https://peapix.com/bing/';
+  const IS_HTTP = location.protocol==='http:'||location.protocol==='https:';
+  const $ = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>Array.from(root.querySelectorAll(s));
+  const el = (tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+
+  // 网址判定：只要包含 "/" 即为有效网址（含相对 URL，如 ./a.html、/path、search?q=a/b）
+  function isUrl(s){return String(s||'').indexOf('/')>=0;}
+  function cssLike(s){return /(color|background|border|font|radius|padding|margin|width|height|shadow|opacity|display|align|weight)\s*[:;]/i.test(String(s||''));}
+  function safeCss(s){
+    return String(s||'').replace(/javascript\s*:/gi,'').replace(/expression\s*\(/gi,'')
+      .replace(/url\s*\(/gi,'').replace(/@import/gi,'').replace(/behavior\s*:/gi,'').replace(/[<>{}]/g,'');
+  }
+  // 允许相对 URL；拦截 javascript:/data:/vbscript: 等危险协议
+  function safeUrl(u){
+    u=String(u||'').trim();
+    if(/^(javascript|data|vbscript)\s*:/i.test(u))return '';
+    return u.indexOf('/')>=0?u:'';
+  }
+  function listItems(md){
+    // 先去掉整行前后空白，再判断第一个有效字符是否为 "-" 或 "*"
+    return String(md||'').split(/\r?\n/)
+      .map(l=>String(l).trim())
+      .filter(l=>/^[-*]/.test(l))
+      .map(l=>l.replace(/^[-*]\s*/,'').trim());
+  }
+  function fields(line,sep){return String(line).split(sep).map(s=>s.trim());}
+  function meta(fs){
+    let style='',hint='';
+    for(let i=fs.length-1;i>=1;i--){if(cssLike(fs[i])){style=fs[i];break;}}
+    for(let i=1;i<fs.length;i++){const f=fs[i];if(f&&f!==style&&!isUrl(f)&&!cssLike(f)){hint=f;break;}}
+    return {hint,style};
+  }
+
+  /* ---------- 每日格言 ---------- */
+  /* 每日格言：按当天日期确定性选择（每天不同、当天相同）；换一句随机；每小时检查跨天自动切换 */
+  let mottoState={list:[],current:0,dayIndex:-1,show:null};
+  function dayNumber(){
+    const now=new Date();
+    return Math.floor((now-new Date(now.getFullYear(),0,0))/86400000);
+  }
+  function renderMotto(md){
+    const list=listItems(md).map(l=>fields(l,'|')).filter(f=>f[0]);
+    const textEl=$('#mottoText'),hintEl=$('#mottoHint');
+    if(!list.length){textEl.textContent='暂无格言数据';hintEl.textContent='';mottoState.list=[];mottoState.show=null;return;}
+    const dayIndex=dayNumber();
+    const show=()=>{
+      const f=list[mottoState.current];
+      textEl.textContent=f[0];hintEl.textContent=f[1]||'';
+      textEl.style.cssText='';if(f[2])textEl.style.cssText=safeCss(f[2]);
+    };
+    mottoState.list=list;mottoState.dayIndex=dayIndex;mottoState.current=dayIndex%list.length;mottoState.show=show;
+    show();
+    $('#mottoRefresh').onclick=()=>{
+      mottoState.current=(mottoState.current+1+Math.floor(Math.random()*(list.length-1)))%list.length;
+      show();
+    };
+  }
+  // 每小时检查一次：仅跨天时切换到当天格言，当天内保留用户“换一句”的结果
+  setInterval(()=>{
+    if(!mottoState.list.length)return;
+    const idx=dayNumber();
+    if(idx===mottoState.dayIndex)return;
+    mottoState.dayIndex=idx;
+    mottoState.current=idx%mottoState.list.length;
+    if(mottoState.show)mottoState.show();
+  },3600000);
+
+  /* ---------- 节日倒计时（单行） ---------- */
+  let liveTimer=null;
+  let holidayFit=null; // 窗口尺寸变化时重新拟合未展开状态的卡片宽度
+  let holidayMdCache=''; // 缓存节日数据，供每分钟重算使用
+  let holidayExpanded=false; // 展开状态在定时重渲染时保留
+  window.addEventListener('resize',()=>{if(holidayFit)holidayFit();});
+  function renderHolidays(md){
+    holidayMdCache=md||'';
+    const grid=$('#holidayGrid');grid.innerHTML='';
+    const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const all=[];
+    // "*"开头 = 每年重复（过期自动顺延下一年）；"-"开头 = 只计时一次（过期不再显示）
+    // 日期支持不补零写法：2027-2-02 / 2027-02-2 / 2027-2-2 均可（月、日 1~2 位）
+    String(md||'').split(/\r?\n/).map(l=>l.trim()).filter(l=>/^[-*]/.test(l)).forEach(raw=>{
+      const repeat=raw.charAt(0)==='*';
+      const f=fields(raw.replace(/^[-*]\s*/,''),',');
+      if(!f[0]||!/^\d{4}-\d{1,2}-\d{1,2}$/.test(f[1]||''))return;
+      let [y,m,d]=f[1].split('-').map(Number);
+      // 校验日期合法性：归一化后须与原值一致，否则跳过（如 2027-02-31）
+      const chk=new Date(y,m-1,d);
+      if(chk.getFullYear()!==y||chk.getMonth()!==m-1||chk.getDate()!==d)return;
+      let target=new Date(y,m-1,d);let diff=Math.round((target-today)/86400000);let guard=0;
+      if(repeat){while(diff<0&&guard++<8){y+=1;target=new Date(y,m-1,d);diff=Math.round((target-today)/86400000);}}
+      if(diff<0)return; // "-"开头只计时一次：已过期即不再显示
+      let hint='',style='';
+      for(let i=2;i<f.length;i++){if(cssLike(f[i]))style=f[i];else if(!hint)hint=f[i];}
+      all.push({rawName:f[0],name:f[0].replace(/\b\d{4}\b/g,String(target.getFullYear())),hint,style,diff,target});
+    });
+    all.sort((a,b)=>a.diff-b.diff);
+    const seen=new Set(),list=[];
+    all.forEach(h=>{const key=h.rawName.replace(/^\d{4}年/,'');if(seen.has(key))return;seen.add(key);list.push(h);});
+    // 当天节日：在“全部展开”按钮后显示“今天是 xxxx”，多个以顿号连接
+    const note=$('#todayNote');
+    const todayNames=list.filter(h=>h.diff===0).map(h=>h.name);
+    if(todayNames.length){note.textContent='今天是 '+todayNames.join('、');note.title=note.textContent;note.hidden=false;}
+    else{note.textContent='';note.hidden=true;}
+    const btn=$('#holidayExpand');
+    if(!list.length){grid.appendChild(el('div','empty','暂无节日数据'));btn.textContent='';return;}
+    if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
+    const draw=n=>{
+      grid.classList.toggle('expanded',holidayExpanded);
+      grid.innerHTML='';
+      list.slice(0,n).forEach((h,i)=>{
+        const card=el('div','holiday-card'+(h.diff===0?' today':''));
+        if(h.style)card.style.cssText=safeCss(h.style);
+        const top=el('div','card-top');
+        const num=el('div','num');num.appendChild(document.createTextNode(String(h.diff)));num.appendChild(el('small','','天'));
+        top.appendChild(num);
+        if(i===0){const badge=el('div','live-badge','');badge.id='liveBadge';top.appendChild(badge);}
+        card.appendChild(top);card.appendChild(el('div','name',h.name));
+        const iso=h.target.getFullYear()+'-'+String(h.target.getMonth()+1).padStart(2,'0')+'-'+String(h.target.getDate()).padStart(2,'0');
+        card.appendChild(el('div','date',iso));
+        if(h.hint)card.appendChild(el('div','hint',h.hint));
+        grid.appendChild(card);
+      });
+      btn.textContent=list.length>12?(holidayExpanded?'收起':'全部展开 ('+list.length+')'):'';
+      if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
+      const target=list[0].target;
+      const tick=()=>{
+        const badge=$('#liveBadge');if(!badge)return;
+        const ms=target.getTime()-Date.now();
+        if(ms<=0){badge.textContent='🎉 已到来';return;}
+        const s=Math.floor(ms/1000);
+        const hh=String(Math.floor(s%86400/3600)).padStart(2,'0');
+        const mm=String(Math.floor(s%3600/60)).padStart(2,'0');
+        const ss=String(s%60).padStart(2,'0');
+        badge.textContent='⏳ '+hh+':'+mm+':'+ss;
+      };
+      tick();liveTimer=setInterval(tick,1000);
+    };
+    // 未展开时按容器宽度拟合卡片宽度：恰好容纳整数张，下一张完全落在容器外（不露边）
+    const fitCards=()=>{
+      const cards=grid.querySelectorAll('.holiday-card');
+      if(holidayExpanded){cards.forEach(c=>{c.style.flex='';c.style.width='';c.style.visibility='';});return;}
+      const gap=8,minW=174,avail=grid.clientWidth;
+      if(avail<=0||!cards.length)return;
+      const count=Math.max(1,Math.floor((avail+gap)/(minW+gap)));
+      const w=(avail-(count-1)*gap)/count;
+      cards.forEach((c,i)=>{
+        if(i<count){c.style.flex='0 0 '+w+'px';c.style.width=w+'px';c.style.visibility='';}
+        else{c.style.flex='0 0 '+minW+'px';c.style.width='';c.style.visibility='hidden';}
+      });
+    };
+    draw(holidayExpanded?list.length:12);fitCards();
+    btn.onclick=()=>{holidayExpanded=!holidayExpanded;draw(holidayExpanded?list.length:12);fitCards();};
+    holidayFit=()=>{if(!holidayExpanded)fitCards();};
+  }
+  // 每分钟重算节日数据：跨天后天数/日期/顺延/“今天是”提示自动更新，并保留展开/收起状态
+  setInterval(()=>{if(holidayMdCache)renderHolidays(holidayMdCache);},60000);
+
+  /* ---------- 网址导航 ---------- */
+  function renderNav(md){
+    const box=$('#navContainer');box.innerHTML='';let cat=null;let forceBreak=false;
+    listItems(md).map(l=>fields(l,'|')).forEach(fs=>{
+      // "-" 或 "*" 后无任何数据：作为换行指令，使其后的网址强制换行
+      if(!fs[0]&&!fs[1]){forceBreak=true;return;}
+      // 名称为空但网址有效：该网址自身强制换行
+      const brk=forceBreak||(!fs[0]&&isUrl(fs[1]));
+      if(fs.length===1||!isUrl(fs[1])){
+        const m=meta(fs);cat=el('div','nav-category');
+        const head=el('div','nav-cat-head');head.appendChild(el('span','nav-cat-bar'));
+        head.appendChild(el('span','nav-cat-name',fs[0]||'未命名'));
+        if(m.hint)head.appendChild(el('span','nav-cat-hint','— '+m.hint));
+        if(m.style)head.style.cssText=safeCss(m.style);
+        cat.appendChild(head);
+        const links=el('div','nav-links');cat.appendChild(links);cat._links=links;box.appendChild(cat);
+      }else if(cat){
+        forceBreak=false;
+        if(brk)cat._links.appendChild(el('div','nav-break'));
+        const a=el('a','nav-link',fs[0]);const u=safeUrl(fs[1]);
+        if(u){a.href=u;a.target='_blank';a.rel='noopener noreferrer';}else{a.href='#';a.style.opacity='.45';}
+        if(fs[2])a.title=fs[2];
+        if(fs[3])a.style.cssText+=safeCss(fs[3]);
+        cat._links.appendChild(a);
+      }
+    });
+    if(!box.children.length)box.appendChild(el('div','empty','暂无导航数据'));
+  }
+
+  /* ---------- 网络搜索 ---------- */
+  function renderSearch(md){
+    const box=$('#searchContainer');box.innerHTML='';let cat=null;
+    listItems(md).map(l=>fields(l,'|')).forEach(fs=>{
+      if(fs.length===1||!isUrl(fs[1])){
+        const m=meta(fs);cat=el('div','search-category');
+        const head=el('div','search-cat-name',fs[0]);if(m.style)head.style.cssText=safeCss(m.style);
+        cat.appendChild(head);
+        const grid=el('div','search-grid');cat.appendChild(grid);cat._grid=grid;box.appendChild(cat);
+      }else if(cat){
+        const url=fs[1],name=fs[0],hint=fs[2]||'';
+        const inputStyle=cssLike(fs[3])?fs[3]:'';const btnStyle=cssLike(fs[4])?fs[4]:'';
+        const item=el('div','search-item');item.appendChild(el('span','sname',name));
+        const input=el('input');input.type='text';input.placeholder=hint||('搜索 '+name);input.setAttribute('aria-label',name+' 搜索');
+        if(inputStyle)input.style.cssText=safeCss(inputStyle);
+        const btn=el('button','','搜索');if(btnStyle)btn.style.cssText=safeCss(btnStyle);
+        const go=()=>{
+          const q=input.value.trim();if(!q){input.focus();return;}
+          const target=url.includes('%1')?url.replace(/%1/g,encodeURIComponent(q)):url+encodeURIComponent(q);
+          window.open(target,'_blank','noopener,noreferrer');
+        };
+        btn.onclick=go;input.onkeydown=e=>{if(e.key==='Enter')go();};
+        item.appendChild(input);item.appendChild(btn);cat._grid.appendChild(item);
+      }
+    });
+    if(!box.children.length)box.appendChild(el('div','empty','暂无搜索数据'));
+  }
+
+  /* ---------- 壁纸（图片直链） ---------- */
+  function applyWallpaper(url,credit,link){
+    if(url&&/^https?:\/\//i.test(url))document.documentElement.style.setProperty('--bg-url','url("'+url.replace(/"/g,'%22')+'")');
+    const box=$('#wallpaperCredit');box.innerHTML='';
+    if(credit){
+      const a=el('a','','🌄 '+credit);
+      // title 提示由运行时从 ioliu 获取，获取不到则不设置（不显示提示）
+      const target=(link&&/^https?:\/\//i.test(link))?link:FIXED_WALLPAPER_LINK;
+      if(target&&/^https?:\/\//i.test(target)){a.href=target;a.target='_blank';a.rel='noopener noreferrer';}
+      box.appendChild(a);
+    }
+  }
+  async function refreshWallpaper(){
+    try{
+      const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);
+      const res=await fetch('https://bing.biturl.top/?resolution=1920&format=json&index=0&mkt=zh-CN',{signal:ctl.signal,cache:'no-store'});
+      clearTimeout(t);if(!res.ok)return;
+      const j=await res.json();
+      if(!j.url)return;
+      // file 模式保持固定入口链接；HTTP 模式尝试取当天精确说明页（支持 CORS，无需 build）
+      let pageUrl=FIXED_WALLPAPER_LINK;
+      if(IS_HTTP){
+        try{
+          const pr=await fetch('https://peapix.com/bing/feed',{cache:'no-store'});
+          if(pr.ok){
+            const items=await pr.json();
+            const d=new Date();
+            const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+            const hit=(items||[]).find(x=>x.date===today)||items[0];
+            if(hit&&hit.pageUrl)pageUrl=hit.pageUrl;
+          }
+        }catch(e){}
+      }
+      applyWallpaper(j.url,j.copyright||'',pageUrl);
+      // 尝试从 ioliu 运行时获取图片介绍（成功才显示到 title，失败静默）
+      fetchIoliuIntro(j.url||'');
+    }catch(e){}
+  }
+
+  /* ---------- 运行时从 ioliu 获取图片介绍（多代理回退，失败则不显示） ---------- */
+  const IOLIU_PROXIES=[
+    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+    u=>'https://api.allorigins.win/get?url='+encodeURIComponent(u),
+    u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),
+  ];
+  async function proxyText(url){
+    for(const make of IOLIU_PROXIES){
+      try{
+        const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),9000);
+        const r=await fetch(make(url),{signal:ctl.signal,cache:'no-store'});
+        clearTimeout(timer);if(!r.ok)continue;
+        let t=await r.text();
+        if(t.trim().charAt(0)==='{'){try{const o=JSON.parse(t);t=o.contents||o.content||'';}catch(e){}}
+        if(t&&t.length>100)return t;
+      }catch(e){}
+    }
+    return '';
+  }
+  async function fetchIoliuIntro(bingUrl){
+    try{
+      // 用必应图片ID(urlbase)在 ioliu 首页匹配当日对应条目；取不到则用首页第一条
+      const m=(bingUrl||'').match(/OHR\.([A-Za-z0-9]+)/i);
+      const urlbase=m?m[1]:'';
+      const home=await proxyText('https://bing.ioliu.cn/');
+      if(!home)return;
+      const blocks=home.split(/(?=<a href="\/wallpapers\/)/);
+      let target=blocks.find(b=>urlbase&&b.indexOf('OHR.'+urlbase)>=0)||blocks.find(b=>/home-atlas-title/.test(b));
+      if(!target)return;
+      const sm=target.match(/<a href="(\/wallpapers\/[^"]+)"/);
+      if(!sm)return;
+      const detail=await proxyText('https://bing.ioliu.cn'+sm[1]);
+      if(!detail)return;
+      const dm=detail.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/);
+      if(!dm)return;
+      const parts=dm[1].split(/\s*·\s*/);
+      const intro=parts.slice(3).map(s=>s.trim()).filter(s=>s.length>12).join(' ')
+        .replace(/\\n/g,' ').replace(/\n/g,' ').replace(/\s+/g,' ').trim();
+      if(!intro)return;
+      const a=$('#wallpaperCredit a');
+      if(a)a.title=intro;
+    }catch(e){}
+  }
+
+  /* ---------- HTTP 模式：自动检测 md 变化 ---------- */
+  const NAMES=['holidays','proverb','nav','search'];
+  let mdHashes={};
+  function hash(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return h;}
+  function applyData(t){renderMotto(t[1]);renderHolidays(t[0]);renderNav(t[2]);renderSearch(t[3]);}
+  function showToast(msg){
+    const t=$('#toast');t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),2400);
+  }
+  async function fetchAll(){
+    return Promise.all(NAMES.map(n=>fetch('data/'+n+'.md?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(n);return r.text();})));
+  }
+  async function loadFromHttp(){
+    if(location.protocol!=='http:'&&location.protocol!=='https:')return false;
+    try{
+      const t=await fetchAll();applyData(t);
+      NAMES.forEach((n,i)=>mdHashes[n]=hash(t[i]));
+      $('#sourceChip').textContent='🌐';$('#sourceChip').title='实时文件（HTTP 模式）';
+      return true;
+    }catch(e){return false;}
+  }
+  async function pollChanges(){
+    if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+    try{
+      const t=await fetchAll();let changed=false;
+      NAMES.forEach((n,i)=>{const h=hash(t[i]);if(mdHashes[n]!==undefined&&mdHashes[n]!==h){mdHashes[n]=h;changed=true;}});
+      if(changed){applyData(t);showToast('📄 md 文件已更新，页面已自动刷新');}
+    }catch(e){}
+  }
+
+  /* ---------- HTTP 模式：点击模块 emoji 在线编辑对应 md ---------- */
+  const EDIT_FILES={holidays:'holidays',motto:'proverb',nav:'nav',search:'search'};
+  const EDIT_TITLES={holidays:'📅 节日倒计时 · holidays.md',proverb:'📖 每日格言 · proverb.md',nav:'🧭 网址导航 · nav.md',search:'🔍 网络搜索 · search.md'};
+  let editingFile='';
+  // 候选保存接口：PHP 文件优先（适配各类 PHP 服务器），旧端点兜底以兼容已有部署
+  const SAVE_ENDPOINTS=[
+    {check:'api.php?action=check', save:'api.php?action=save'},
+    {check:'/api/check',           save:'/api/save'}
+  ];
+  let saveApiOk=null;  // null=未探测, true=支持在线保存, false=仅能下载
+  let saveBase='';     // 命中的接口地址
+  async function checkSaveApi(){
+    if(saveApiOk!==null)return saveApiOk;
+    for(const ep of SAVE_ENDPOINTS){
+      try{
+        const r=await fetch(ep.check,{cache:'no-store'});
+        if(r.ok){const j=await r.json().catch(()=>({}));if(j.ok===true&&j.auth===true){saveApiOk=true;saveBase=ep;return true;}}
+      }catch(e){}
+    }
+    saveApiOk=false;
+    return saveApiOk;
+  }
+  function closeEditor(){
+    $('#editorOverlay').classList.remove('show');
+    editingFile='';
+  }
+  async function openEditor(file){
+    editingFile=file;
+    $('#editorTitle').textContent=EDIT_TITLES[file]||('编辑 '+file+'.md');
+    const ta=$('#editorText');ta.value='';
+    try{
+      const r=await fetch('data/'+file+'.md?t='+Date.now(),{cache:'no-store'});
+      ta.value=r.ok?await r.text():'';
+    }catch(e){ta.value='';}
+    const ok=await checkSaveApi();
+    $('#editorPwd').value='';
+    $('#editorPwd').style.display=ok?'':'none'; // 下载模式无需密码
+    $('#editorSave').textContent=ok?'💾 保存':'📥 下载 md';
+    $('#editorTip').textContent=ok
+      ?'输入密码后点击保存，页面将自动更新'
+      :'当前为静态服务，无在线保存接口；点「下载 md」保存文件后手动替换，或部署 api.php 到支持 PHP 的服务器以支持直接保存';
+    $('#editorOverlay').classList.add('show');
+    setTimeout(()=>{ta.focus();ta.setSelectionRange(0,0);},60);
+  }
+  function downloadMd(name,content){
+    const blob=new Blob([content],{type:'text/markdown;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name+'.md';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function saveEditor(){
+    if(!editingFile)return;
+    const saved=editingFile;
+    const content=$('#editorText').value;
+    // 静态服务无保存接口：降级为下载文件，不报 404
+    if(!(await checkSaveApi())){
+      downloadMd(saved,content);
+      showToast('📥 已下载 '+saved+'.md，请手动替换 data/ 下的同名文件');
+      return;
+    }
+    const btn=$('#editorSave'),pwd=$('#editorPwd').value;
+    btn.disabled=true;btn.textContent='保存中…';
+    try{
+      const r=await fetch(saveBase.save||'/api/save',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({file:saved,content:content,password:pwd})
+      });
+      const j=await r.json().catch(()=>({}));
+      if(r.status===403){ // 密码错误：保留编辑界面，不降级下载
+        showToast('🔒 '+(j.error||'密码错误'));
+        $('#editorPwd').value='';
+        setTimeout(()=>$('#editorPwd').focus(),0);
+        return;
+      }
+      if(!r.ok||!j.ok){saveApiOk=false;throw new Error(j.error||('HTTP '+r.status));}
+      // 保存成功后重新读取全部 md 并渲染，同步哈希避免轮询重复提示
+      const t=await fetchAll();
+      applyData(t);
+      NAMES.forEach((n,i)=>mdHashes[n]=hash(t[i]));
+      $('#editorPwd').value='';
+      closeEditor();
+      showToast('💾 已保存并更新 '+saved+'.md');
+    }catch(e){
+      saveApiOk=false;
+      $('#editorSave').textContent='📥 下载 md';
+      $('#editorTip').textContent='在线保存失败，已切换为下载模式（请确认 api.php 已部署且 data/ 目录可写）';
+      downloadMd(saved,content);
+      showToast('⚠️ 在线保存失败，已下载 '+saved+'.md，请手动替换');
+    }finally{
+      btn.disabled=false;btn.textContent=saveApiOk?'💾 保存':'📥 下载 md';
+    }
+  }
+  function initEditor(){
+    // 仅 HTTP 模式开放在线编辑；file 模式无写文件能力
+    if(!IS_HTTP)return;
+    Object.keys(EDIT_FILES).forEach(id=>{
+      const em=$('#'+id+' .emoji');
+      if(!em)return;
+      em.dataset.edit=EDIT_FILES[id];
+      em.title='点击编辑 '+EDIT_FILES[id]+'.md';
+      em.onclick=e=>{e.stopPropagation();openEditor(EDIT_FILES[id]);};
+    });
+    $('#editorSave').onclick=saveEditor;
+    $('#editorCancel').onclick=closeEditor;
+    $('#editorClose').onclick=closeEditor;
+    const ov=$('#editorOverlay');
+    ov.onclick=e=>{if(e.target===ov)closeEditor();};
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('show'))closeEditor();});
+  }
+
+  /* ---------- 设置（localStorage 持久化） ---------- */
+  const SKEY='navPageSettings';
+  // 45% 透明 = 55% 不透明，与旧版默认观感一致
+  const DEFAULTS={opacity:45,bgOpacity:0,style:'default',theme:'light'};
+  let settings;
+  try{settings=Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(SKEY)||'{}'));}
+  catch(e){settings=Object.assign({},DEFAULTS);}
+  function applySettings(){
+    // 语义反转：0 = 不透明(alpha=1)，100 = 完全透明(alpha=0)
+    document.documentElement.style.setProperty('--card-opacity',(1-settings.opacity/100).toFixed(2));
+    // 背景图片透明度：0 = 清晰显示，100 = 完全透明
+    document.documentElement.style.setProperty('--bg-image-alpha',(1-settings.bgOpacity/100).toFixed(2));
+    document.body.classList.toggle('fully-transparent',settings.opacity>=100);
+    document.body.dataset.style=settings.style;
+    document.body.dataset.theme=settings.theme;
+    $('#opacityRange').value=settings.opacity;
+    $('#opacityValue').textContent=settings.opacity+'%';
+    $('#bgOpacityRange').value=settings.bgOpacity;
+    $('#bgOpacityValue').textContent=settings.bgOpacity+'%';
+    $$('#styleOptions .choice').forEach(b=>b.classList.toggle('active',b.dataset.style===settings.style));
+    $$('#themeOptions .choice').forEach(b=>b.classList.toggle('active',b.dataset.theme===settings.theme));
+    try{localStorage.setItem(SKEY,JSON.stringify(settings));}catch(e){}
+  }
+  function initSettings(){
+    applySettings();
+    $('#opacityRange').addEventListener('input',e=>{settings.opacity=+e.target.value;applySettings();});
+    $('#bgOpacityRange').addEventListener('input',e=>{settings.bgOpacity=+e.target.value;applySettings();});
+    $$('#styleOptions .choice').forEach(b=>b.onclick=()=>{settings.style=b.dataset.style;applySettings();});
+    $$('#themeOptions .choice').forEach(b=>b.onclick=()=>{settings.theme=b.dataset.theme;applySettings();});
+    $('#settingsReset').onclick=()=>{settings=Object.assign({},DEFAULTS);applySettings();showToast('已恢复默认设置');};
+    const overlay=$('#settingsOverlay');
+    $('#gearBtn').onclick=()=>overlay.classList.add('show');
+    // 🔗 快速跳转到搜索模块
+    $('#jumpSearch').onclick=()=>$('#search').scrollIntoView({behavior:'smooth',block:'start'});
+    $('#settingsClose').onclick=()=>overlay.classList.remove('show');
+    overlay.onclick=e=>{if(e.target===overlay)overlay.classList.remove('show');};
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.remove('show');});
+  }
+
+  /* ---------- 帆船波浪动画（多频率正弦叠加，模拟随机海浪） ---------- */
+  function initBoats(){
+    const small=$('#navBoat');
+    if(!small)return;
+    const t0=performance.now();
+    const loop=now=>{
+      const t=(now-t0)/1000;
+      // 导航模块帆船：扩大漂移/起伏/摇摆范围，模拟海浪中的大幅运动
+      const bx=Math.sin(t*0.55)*10+Math.sin(t*0.21+1)*5;
+      const by=Math.sin(t*1.7+0.8)*5+Math.sin(t*0.8)*3;
+      const br=Math.sin(t*1.4+0.4)*13+Math.sin(t*0.5)*5;
+      small.style.transform='translate('+bx.toFixed(1)+'px,'+by.toFixed(1)+'px) rotate('+br.toFixed(1)+'deg)';
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 初始化 ---------- */
+  function setDate(){
+    const d=new Date();
+    const w=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+    $('#dateChip').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+w;
+  }
+  function init(){
+    setDate();
+    initBoats();
+    applySettings();
+    renderMotto(EMBEDDED.proverb||'');renderHolidays(EMBEDDED.holidays||'');
+    renderNav(EMBEDDED.nav||'');renderSearch(EMBEDDED.search||'');
+    // 链接统一使用固定入口，避免 file 模式下 build 写入的链接过期
+    applyWallpaper(EMBEDDED.wallpaper&&EMBEDDED.wallpaper.url,EMBEDDED.wallpaper&&EMBEDDED.wallpaper.copyright,FIXED_WALLPAPER_LINK);
+    initSettings();
+    initEditor();
+    const bt=$('#backtop');
+    window.addEventListener('scroll',()=>bt.classList.toggle('show',window.scrollY>300),{passive:true});
+    bt.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+    loadFromHttp();
+    refreshWallpaper();
+    setInterval(pollChanges,2500);
+    setInterval(setDate,60000); // 右上角当前时间每分钟刷新，跨天/星期自动更新
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body>
+</html>
