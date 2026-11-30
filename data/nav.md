@@ -11,7 +11,6 @@
 - 新闻||网站|color:blue
     - 环球网| https://www.huanqiu.com/
     - 观察者网| https://www.guancha.cn/
-    - 联合早报| http://www.zaobao.com/
     - 央视新闻| https://news.cctv.com/china/
     - 界面新闻|https://www.jiemian.com/
     - 钛媒体|https://www.tmtpost.com/
@@ -47,7 +46,6 @@
     - 酷狗音乐| https://www.kugou.com/
     - Last.fm| https://www.last.fm/zh/
     - 千千音乐| https://music.91q.com/
-	- hao6v|https://www.hao6v.cc/
 - 📧📫︎|||color:green;
     - 126| https://126.com/|| color:green;font-weight:bold;
     - 163| https://mail.163.com/|| color:#DD081C;font-weight:bold;
@@ -71,12 +69,9 @@
     - 天翼云盘| https://cloud.189.cn/
     - 移动云盘| https://yun.139.com/
     - 联通云盘| https://pan.wo.cn/
-    - TeraCloud| https://teracloud.jp/en/||color:#E08200;
-    - OpenDrive| https://www.opendrive.com/
     - mydrive| https://www.mydrive.ch/||font-weight:bold;color:red;
     - bacloud|https://drive-01.bacloud.online
     - oppo|https://cloud.oppo.com/
-    - 光鸭云盘|https://www.guangyapan.com| | color:#FF6800;
 - 文档
     - 腾讯文档| https://docs.qq.com/
     - 金山文档| https://www.kdocs.cn/
@@ -96,6 +91,30 @@
     - 国家百科| https://www.countryreports.org/countries/World.htm
     - 生命百科| https://eol.org/
     - wikiHow| https://zh.wikihow.com/
+- 软件
+    - PortableApp| http://portableapps.com/
+    - 华军软件园| https://www.onlinedown.net/
+    - 360软件库| https://baoku.360.cn/
+    - 果核剥壳| https://www.ghxi.com/
+    - 小众软件| https://www.appinn.com/
+    - Portapps | https://portapps.io/
+    - Freeware| http://www.portablefreeware.com/
+    - CNET| https://download.cnet.com/
+    - FileHippo| https://filehippo.com/
+    - TechSpot| https://www.techspot.com/downloads/
+    - Softpedia| https://www.softpedia.com/
+- 购物
+    - 购物党| https://gwdang.com/
+    - 什么值得买| https://www.smzdm.com/
+    - 慢慢买| http://manmanbuy.com/
+    - 京东| https://www.jd.com/
+    - 淘宝| https://www.taobao.com/
+    - 当当网| http://www.dangdang.com/
+    - 亚马逊中国| https://www.amazon.cn/
+    - 亚马逊海外| https://www.amazon.com/
+    - 全球速卖通| https://www.aliexpress.com/
+    - 唯品会| https://www.vip.com/
+    - 网易严选| https://you.163.com/
 - AI
     - deepseek|https://chat.deepseek.com/
     - openrouter|https://openrouter.ai/
@@ -108,3 +127,17 @@
     - 豆包|https://doubao.com
     - 元宝|https://yuanbao.tencent.com
     - opencode|https://opencode.ai/zh
+- 电子
+	- EEWorld|https://bbs.eeworld.com.cn/forum.php
+    - BBRouter|https://bbrouter.com
+    - badgewa|https://try.badgewa.re/
+- MPY
+    - 官网|http://micropython.org/
+    - 文档|http://docs.micropython.org/en/latest/
+    - 固件|https://micropython.org/download/
+    - 源码|https://github.com/micropython/micropython
+    - 源码提交|https://github.com/micropython/micropython/commits/master
+    - 发行版|https://github.com/micropython/micropython/releases
+    - 讨论|https://github.com/orgs/micropython/discussions
+    - 里程碑|https://github.com/micropython/micropython/milestones
+    - circuitpython|http://circuitpython.org/
