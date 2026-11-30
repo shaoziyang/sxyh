@@ -1,17 +1,19 @@
 <?php
 /**
- * 轻量 md 在线保存接口（替代 server.py），适配常见 PHP 服务器环境：
+ * 轻量 md 在线保存接口 + 网址访问统计，适配常见 PHP 服务器环境：
  *   - PHP 内置服务器：php -S 127.0.0.1:8000
  *   - Apache / Nginx + PHP-FPM / 各类虚拟主机
  *
  * 接口：
- *   GET  api.php?action=check           -> {"ok":true}（不需密码，仅探测能力）
+ *   GET  api.php?action=check           -> {"ok":true,"auth":true,"stats":true}
  *   POST api.php?action=save            body: {"file":"nav","content":"...","password":"..."}
+ *   GET  api.php?action=top             -> {"ok":true,"top":[{"url","name","count"}...]}
+ *   POST api.php?action=hit             body: {"url":"...","name":"..."}（记录一次点击，无需密码）
  * 兼容写法：api.php/check、api.php/save（PATH_INFO），
- *          以及被 rewrite 到本文件的 /api/check、/api/save。
+ *          以及被 rewrite 到本文件的 /api/check、/api/save 等。
  *
  * 安全：仅允许白名单文件名，写入 data/ 目录；临时文件 + 原子重命名，避免半截写入；
- *       保存必须匹配密码，防止未授权修改。
+ *       保存必须匹配密码，防止未授权修改；统计仅记录合法网址，不含任何页面内容。
  */
 
 declare(strict_types=1);
@@ -22,6 +24,7 @@ header('X-Content-Type-Options: nosniff');
 
 $BASE_DIR = __DIR__;
 $DATA_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'data';
+$STATS_DB = $DATA_DIR . DIRECTORY_SEPARATOR . 'visits.sqlite';
 $ALLOWED  = ['holidays', 'proverb', 'nav', 'search'];
 
 /** 保存密码：修改此处即可更换（前端编辑框需同步输入）。 */
@@ -34,25 +37,112 @@ function respond(int $status, array $obj): void
     exit;
 }
 
+/* ---- 统计：SQLite ---- */
+function statsReady(): bool
+{
+    if (!class_exists('SQLite3')) {
+        return false;
+    }
+    $dir = is_dir($GLOBALS['DATA_DIR']) ? $GLOBALS['DATA_DIR'] : dirname($GLOBALS['DATA_DIR']);
+    return is_writable($dir);
+}
+
+function openStatsDb(): ?SQLite3
+{
+    if (!class_exists('SQLite3')) {
+        return null;
+    }
+    if (!is_dir($GLOBALS['DATA_DIR']) && !@mkdir($GLOBALS['DATA_DIR'], 0775, true) && !is_dir($GLOBALS['DATA_DIR'])) {
+        return null;
+    }
+    try {
+        $db = new SQLite3($GLOBALS['STATS_DB']);
+        $db->busyTimeout(3000);
+        $db->exec('CREATE TABLE IF NOT EXISTS visits ('
+            . 'url TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT "", '
+            . 'count INTEGER NOT NULL DEFAULT 0, last TEXT NOT NULL DEFAULT "")');
+        return $db;
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function readTop(int $limit = 50): array
+{
+    $db = openStatsDb();
+    if (!$db) {
+        return [];
+    }
+    $res = $db->query('SELECT url,name,count FROM visits WHERE count>0 '
+        . 'ORDER BY count DESC, last DESC LIMIT ' . $limit);
+    $out = [];
+    if ($res) {
+        while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
+            $out[] = ['url' => $row['url'], 'name' => $row['name'], 'count' => (int)$row['count']];
+        }
+    }
+    $db->close();
+    return $out;
+}
+
+function recordHit(string $url, string $name): void
+{
+    $db = openStatsDb();
+    if (!$db) {
+        return;
+    }
+    $stmt = $db->prepare('INSERT INTO visits(url,name,count,last) VALUES(:u,:n,1,:t) '
+        . 'ON CONFLICT(url) DO UPDATE SET count=count+1, name=excluded.name, last=excluded.last');
+    $stmt->bindValue(':u', $url, SQLITE3_TEXT);
+    $name = function_exists('mb_substr') ? mb_substr($name, 0, 200) : substr($name, 0, 200);
+    $stmt->bindValue(':n', $name, SQLITE3_TEXT);
+    $stmt->bindValue(':t', date('c'), SQLITE3_TEXT);
+    $stmt->execute();
+    $db->close();
+}
+
 /* ---- 解析 action：query > PATH_INFO > REQUEST_URI 末段（兼容 rewrite） ---- */
+$VALID = ['check', 'save', 'hit', 'top'];
 $action = isset($_GET['action']) ? (string)$_GET['action'] : '';
 if ($action === '' && isset($_SERVER['PATH_INFO'])) {
     $p = trim((string)$_SERVER['PATH_INFO'], '/');
-    if ($p === 'check' || $p === 'save') {
+    if (in_array($p, $VALID, true)) {
         $action = $p;
     }
 }
 if ($action === '') {
     $uriPath = strtok((string)($_SERVER['REQUEST_URI'] ?? ''), '?');
     $base = basename((string)$uriPath);
-    if ($base === 'check' || $base === 'save') {
+    if (in_array($base, $VALID, true)) {
         $action = $base;
     }
 }
 
 if ($action === 'check') {
-    // auth 标记：告知前端本接口支持密码校验，避免被无密码的旧端点绕过
-    respond(200, ['ok' => true, 'auth' => true]);
+    // auth 标记：告知前端本接口支持密码校验；stats 标记：支持访问统计（用于显示选项）
+    respond(200, ['ok' => true, 'auth' => true, 'stats' => statsReady()]);
+}
+
+if ($action === 'top') {
+    respond(200, ['ok' => true, 'top' => readTop()]);
+}
+
+if ($action === 'hit') {
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        respond(405, ['ok' => false, 'error' => '仅支持 POST']);
+    }
+    $raw = file_get_contents('php://input');
+    $payload = json_decode($raw === false ? '' : $raw, true);
+    if (!is_array($payload)) {
+        respond(400, ['ok' => false, 'error' => '无效的 JSON 请求体']);
+    }
+    $url  = isset($payload['url']) ? trim((string)$payload['url']) : '';
+    $name = isset($payload['name']) ? (string)$payload['name'] : '';
+    if ($url === '' || strlen($url) > 1000 || strpos($url, '/') === false || preg_match('/^\s*(javascript|data|vbscript)\s*:/i', $url)) {
+        respond(400, ['ok' => false, 'error' => '无效的网址']);
+    }
+    recordHit($url, $name);
+    respond(200, ['ok' => true]);
 }
 
 if ($action !== 'save') {

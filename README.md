@@ -7,6 +7,8 @@
 - GitHub：<https://github.com/shaoziyang/sxyh>
 - Gitee：<https://gitee.com/shaoziyang/sxyh>
 
+![](demo.webp)
+
 ## 功能特性
 
 - **节日倒计时**：按临近程度排序，首张卡片显示实时时分秒；当天节日在标题显示「今天是 xxx」；列表每分钟自动重算，跨天后天数、日期、顺延状态自动更新，无需刷新页面。

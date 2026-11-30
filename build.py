@@ -12,13 +12,17 @@
     页面直接 fetch data/*.md，改文件自动刷新；点模块左上角 emoji 可在线编辑并保存。
     保存需在编辑框标题旁输入密码（默认 sxyh，见 api.php 顶部 $SAVE_PASSWORD），
     密码正确才写入；只有带密码校验的端点才会被接受，否则降级为下载 md。
+    网址点击次数写入 data/visits.sqlite（需 PHP 开启 sqlite3 扩展），
+    页面顶部按次数降序显示“最常访问”，定期后台刷新。
   - file 模式：直接双击 index.html；修改 md 后需重新运行本脚本以更新内嵌数据。
+    本脚本会读取 data/visits.sqlite 的排行写入内嵌数据，使 file 模式也能显示“最常访问”。
 """
 
 import datetime
 import json
 import os
 import re
+import sqlite3
 import sys
 import urllib.request
 
@@ -45,6 +49,24 @@ def read_md(name):
         return ""
     with open(path, "r", encoding="utf-8") as f:
         return f.read()
+
+
+def read_top_visits(limit=50):
+    """从 data/visits.sqlite 读取访问排行（按次数降序），供 file 模式内嵌显示。"""
+    db_path = os.path.join(DATA_DIR, "visits.sqlite")
+    if not os.path.exists(db_path):
+        return []
+    try:
+        con = sqlite3.connect("file:" + db_path + "?mode=ro", uri=True)
+        rows = con.execute(
+            "SELECT url,name,count FROM visits WHERE count>0 "
+            "ORDER BY count DESC, last DESC LIMIT ?", (limit,)
+        ).fetchall()
+        con.close()
+        return [{"url": r[0], "name": r[1], "count": int(r[2])} for r in rows]
+    except Exception as exc:
+        print(f"[提示] 无法读取访问统计：{exc}")
+        return []
 
 
 def fetch_peapix_page_url():
@@ -90,6 +112,7 @@ def main():
 
     payload = {name: read_md(name) for name in FILES}
     payload["wallpaper"] = fetch_bing_wallpaper()
+    payload["topVisited"] = read_top_visits()
 
     # 转义 < 防止 </script> 提前闭合；ensure_ascii=False 保留中文
     text = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
@@ -116,6 +139,7 @@ def main():
     print(f"  - 壁纸：{payload['wallpaper']['url']}")
     print(f"  - 图片说明：{payload['wallpaper']['copyright']}")
     print(f"  - 图片链接：{payload['wallpaper'].get('link','')}")
+    print(f"  - 最常访问：{len(payload['topVisited'])} 条（来自 data/visits.sqlite）")
 
 
 if __name__ == "__main__":
