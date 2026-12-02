@@ -9,11 +9,13 @@
  *   POST api.php?action=save            body: {"file":"nav","content":"...","password":"..."}
  *   GET  api.php?action=top             -> {"ok":true,"top":[{"url","name","count"}...]}
  *   POST api.php?action=hit             body: {"url":"...","name":"..."}（记录一次点击，无需密码）
- * 兼容写法：api.php/check、api.php/save（PATH_INFO），
- *          以及被 rewrite 到本文件的 /api/check、/api/save 等。
+ *   POST api.php?action=hash            body: {"password":"..."} -> {"ok":true,"hash":"$2y$10$..."}（生成保存密码哈希）
+ * 兼容写法：api.php/check、api.php/save、api.php/hash（PATH_INFO），
+ *          以及被 rewrite 到本文件的 /api/check、/api/save、/api/hash 等。
  *
  * 安全：仅允许白名单文件名，写入 data/ 目录；临时文件 + 原子重命名，避免半截写入；
  *       保存必须匹配密码，防止未授权修改；统计仅记录合法网址，不含任何页面内容。
+ *       密码以 bcrypt 哈希保存（password_hash），不可逆；可用同目录的 pwd.php 网页生成哈希。
  */
 
 declare(strict_types=1);
@@ -27,8 +29,24 @@ $DATA_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'data';
 $STATS_DB = $DATA_DIR . DIRECTORY_SEPARATOR . 'visits.sqlite';
 $ALLOWED  = ['holidays', 'proverb', 'nav', 'search'];
 
-/** 保存密码：修改此处即可更换（前端编辑框需同步输入）。 */
-$SAVE_PASSWORD = 'sxyh';
+/**
+ * 保存密码哈希（不可逆）。请用同目录的 pwd.php 网页生成新的哈希后替换下方字符串。
+ * 默认值为密码 sxyh 的 bcrypt 哈希（$2y$10$...）。前端编辑框仍输入明文密码即可。
+ * 为兼容旧版本，也接受明文配置：若此处不是哈希格式，则按明文精确比对（不推荐，建议改为哈希）。
+ */
+$PASSWORD_HASH = '$2y$10$ga7qGx5rNsqFSZQzS7UD2uQcrkkw0iQCJnone7gK2LGsiIPPtsshi';
+
+/**
+ * 校验密码：优先用 password_verify 比对 bcrypt 哈希；若配置仍为明文则退回 hash_equals。
+ */
+function passwordMatches(string $input, string $stored): bool
+{
+    // 常见哈希前缀：$2y$ / $2a$ / $2b$（bcrypt）、$argon2i$ / $argon2id$（argon2）
+    if (preg_match('/^\$2[aby]\$\d{2}\$/', $stored) || strpos($stored, '$argon2') === 0) {
+        return password_verify($input, $stored);
+    }
+    return hash_equals($stored, $input); // 兼容旧明文配置
+}
 
 function respond(int $status, array $obj): void
 {
@@ -102,7 +120,7 @@ function recordHit(string $url, string $name): void
 }
 
 /* ---- 解析 action：query > PATH_INFO > REQUEST_URI 末段（兼容 rewrite） ---- */
-$VALID = ['check', 'save', 'hit', 'top'];
+$VALID = ['check', 'save', 'hit', 'top', 'hash'];
 $action = isset($_GET['action']) ? (string)$_GET['action'] : '';
 if ($action === '' && isset($_SERVER['PATH_INFO'])) {
     $p = trim((string)$_SERVER['PATH_INFO'], '/');
@@ -120,7 +138,29 @@ if ($action === '') {
 
 if ($action === 'check') {
     // auth 标记：告知前端本接口支持密码校验；stats 标记：支持访问统计（用于显示选项）
-    respond(200, ['ok' => true, 'auth' => true, 'stats' => statsReady()]);
+    // php 版本：仅 PHP 运行时存在时返回，前端据此决定是否展示 PHP 版本徽章
+    respond(200, ['ok' => true, 'auth' => true, 'stats' => statsReady(), 'hash' => true, 'php' => PHP_VERSION]);
+}
+
+if ($action === 'hash') {
+    // 生成保存密码的 bcrypt 哈希，供网页端粘贴到 $PASSWORD_HASH 使用。
+    // 该接口不泄露任何已有密码，仅对提交的字符串做单向哈希；无需鉴权。
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        respond(405, ['ok' => false, 'error' => '仅支持 POST']);
+    }
+    $raw = file_get_contents('php://input');
+    $payload = json_decode($raw === false ? '' : $raw, true);
+    if (!is_array($payload)) {
+        respond(400, ['ok' => false, 'error' => '无效的 JSON 请求体']);
+    }
+    $pwd = isset($payload['password']) ? (string)$payload['password'] : '';
+    if ($pwd === '') {
+        respond(400, ['ok' => false, 'error' => '密码不能为空']);
+    }
+    if (strlen($pwd) > 1024) {
+        respond(400, ['ok' => false, 'error' => '密码过长']);
+    }
+    respond(200, ['ok' => true, 'hash' => password_hash($pwd, PASSWORD_DEFAULT)]);
 }
 
 if ($action === 'top') {
@@ -161,7 +201,7 @@ if (!is_array($payload)) {
 
 /* ---- 密码校验：不匹配一律拒绝写入 ---- */
 $password = isset($payload['password']) ? (string)$payload['password'] : '';
-if (!hash_equals($SAVE_PASSWORD, $password)) {
+if (!passwordMatches($password, $PASSWORD_HASH)) {
     respond(403, ['ok' => false, 'error' => '密码错误，无权限修改文件']);
 }
 

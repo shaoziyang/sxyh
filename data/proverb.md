@@ -7,316 +7,504 @@
 3. 一行中数据之间以“|”分隔。
 4. 样式定义为 css，它具有最高优先级，如果不存在使用默认样式。
 
-- 所有过往，皆为序章。
-- 千里之行始于足下
-- 天行健，君子以自强不息。
-- 路曼曼其修远兮，吾将上下而求索。
-- 绳锯木断，水滴石穿。
-- 海纳百川，有容乃大；壁立千仞，无欲则刚。
-- 见贤思齐焉，见不贤而内自省也。
-- 三人行，必有我师焉，择其善者而从之，其不善者而改之。
-- 二人同心，其利断金
-- 满招损，谦受益。
-- 欲穷千里目，更上一层楼。
-- 温故而知新
-- 学而时习之
-- 生于忧患，死于安乐。
+- Know thyself|认识你自己
+- Nothing in excess|凡事勿过度
+- The unexamined life is not worth living|未经省察的人生不值得过
+- I know that I know nothing|我知道我一无所知
+- The journey of a thousand miles begins with a single step|千里之行，始于足下
+- Give me a place to stand and I will move the earth|给我一个支点，我就能撬动地球
+- Fortune favors the bold|命运眷顾勇者
+- What's past is prologue|所有过往，皆为序章
+- Education is the kindling of a flame, not the filling of a vessel|教育是点燃火焰，而非灌满容器
+- Quality is not an act, it is a habit|优秀不是一种行为，而是一种习惯
+- We are what we repeatedly do|我们由反复的行为所造就
+- Courage is the first of human qualities because it is the quality which guarantees the others|勇气是人的第一品质，因为它保证其余品质的实行
+- All men by nature desire to know|求知是人的天性
+- Friendship is a single soul dwelling in two bodies|友谊是一个灵魂寄居在两个身体里
+- Character is destiny|性格即命运
+- Practice makes perfect|熟能生巧
+- Haste makes waste|欲速则不达
+- Look before you leap|三思而后行
+- Time and tide wait for no man|时光与潮水不等人
+- To be, or not to be: that is the question|生存还是毁灭，这是个问题
+- All the world's a stage|全世界是一个舞台
+- All that glitters is not gold|闪光的未必都是金子
+- Brevity is the soul of wit|简洁是智慧的灵魂
+- This above all: to thine own self be true|最重要的一点：忠于你自己
+- The course of true love never did run smooth|真正的爱情之路从无坦途
+- There is nothing either good or bad, but thinking makes it so|世上本无好坏，皆因思想使然
+- Our doubts are traitors|我们的疑虑就是叛徒
+- Cowards die many times before their deaths|懦夫在死之前已死过许多次
+- The fool doth think he is wise, but the wise man knows himself to be a fool|愚人自以为聪明，智者自知是愚人
+- The fault, dear Brutus, is not in our stars, but in ourselves|问题不在星辰，而在我们自己
+- Truth is the daughter of time, not of authority|真理是时间的女儿，不是权威的女儿
+- Knowledge itself is power|知识本身就是力量
+- If I have seen further, it is by standing on the shoulders of giants|如果说我看得更远，那是因为我站在巨人的肩膀上
+- A lie can travel halfway around the world while the truth is putting on its shoes|谎言绕行半个世界时，真理还在穿鞋
+- Whenever you find yourself on the side of the majority, it is time to pause and reflect|当你发现自己站在多数人一边时，就该停下来想想
+- Truth is stranger than fiction|现实比虚构更离奇
+- Better to light one candle than to curse the darkness|与其诅咒黑暗，不如点亮一支蜡烛
+- He who has a why to live can bear almost any how|知道为什么而活的人，几乎能忍受任何一种活法
+- That which does not kill us makes us stronger|凡杀不死我的，必使我更强大
+- In the depth of winter, I finally learned that within me there lay an invincible summer|在隆冬，我终于明白，我心中有一个不可战胜的夏天
+- There is only one heroism in the world: to see the world as it is, and to love it|世上只有一种英雄主义：看清世界的本来面目，并且爱它
+- Any sufficiently advanced technology is indistinguishable from magic|任何足够先进的科技，都与魔法无异
+- The best way to predict the future is to invent it|预测未来的最好方式，就是创造未来
+- Simplicity is the ultimate sophistication|简约是终极的精致
+- Stay hungry, stay foolish|求知若饥，虚心若愚
+- It always seems impossible until it's done|事情在做成之前，总显得不可能
+- The only way to do great work is to love what you do|做出伟大工作的唯一方法，是热爱你所做的事
+- Imagination is more important than knowledge|想象力比知识更重要
+- Try not to become a man of success, but rather try to become a man of value|不要努力成为成功的人，而要努力成为有价值的人
+- A penny saved is a penny earned|省下一分钱，就是赚到一分钱
+- Birds of a feather flock together|物以类聚，人以群分
+- The apple never falls far from the tree|苹果不会落在离树太远的地方
+- Like father, like son|有其父必有其子
+- Blood is thicker than water|血浓于水
+- There is no place like home|没有比家更好的地方
+- Home is where the heart is|心安之处即是家
+- Every cloud has a silver lining|每朵乌云都镶着银边
+- It never rains but it pours|祸不单行
+- The grass is always greener on the other side of the hill|这山望着那山高
+- Don't count your chickens before they are hatched|蛋未孵出，别数小鸡
+- Don't put all your eggs in one basket|别把鸡蛋放在同一个篮子里
+- Don't cry over spilt milk|牛奶洒了，哭也没用
+- Let bygones be bygones|过去的就让它过去
+- One man's meat is another man's poison|甲之蜜糖，乙之砒霜
+- Beauty is in the eye of the beholder|美在观者眼中
+- Better late than never|迟做总比不做好
+- The devil is in the details|细节之中藏着魔鬼
+- The proof of the pudding is in the eating|布丁好不好，吃了才知道
+- Actions speak louder than words|行动胜于言辞
+- Easier said than done|说起来容易做起来难
+- The best-laid plans of mice and men often go awry|无论人或鼠，精心筹划常落空
+- Man proposes, God disposes|谋事在人，成事在天
+- Opportunity seldom knocks twice|机会很少敲第二次门
+- Seize the day|把握今天
+- Tomorrow is another day|明天又是新的一天
+- The night is darkest just before the dawn|黎明之前，夜最黑
+- Rome was not built in a day|罗马不是一天建成的
+- A jack of all trades is master of none|样样通，样样松
+- Curiosity killed the cat|好奇心害死猫
+- Many hands make light work|人手多，活儿轻
+- Two heads are better than one|三个臭皮匠，顶个诸葛亮
+- One swallow does not make a summer|一燕不成夏
+- The early bird catches the worm|早起的鸟儿有虫吃
+- It takes two to tango|一个巴掌拍不响
+- When one door closes, another opens|一扇门关上，另一扇门会打开
+- You reap what you sow|种瓜得瓜，种豆得豆
+- What goes around comes around|善恶终有报
+- Beggars can't be choosers|乞丐没有挑三拣四的份
+- Don't judge a book by its cover|不要以貌取人
+- An eye for an eye makes the whole world blind|以眼还眼，世界皆盲
+- Never put off till tomorrow what you can do today|今天能做的事，不要拖到明天
+- Procrastination is the thief of time|拖延是时间的窃贼
+- If a thing is worth doing, it is worth doing well|值得做的事，就值得做好
+- Where there's a will, there's a way|有志者，事竟成
+- Where there's smoke, there's fire|有烟必有火
+- Science is a way of thinking much more than it is a body of knowledge|科学是一种思维方式，远不止是一堆知识
+- The important thing is not to stop questioning|重要的是不要停止提问
+- Insanity is doing the same thing over and over and expecting different results|疯狂就是反复做同样的事，却期待不同的结果
+- The significant problems we face cannot be solved at the same level of thinking we were at when we created them|我们面临的重大问题，无法在制造它们时的思维层级上得到解决
+- The true sign of intelligence is not knowledge but imagination|智慧的真正标志不是知识，而是想象力
+- I have no special talent, I am only passionately curious|我没什么特殊天赋，只是极为好奇
+- The book of nature is written in the language of mathematics|自然之书是用数学的语言写成的
+- I think, therefore I am|我思故我在
+- A little learning is a dangerous thing|一知半解最危险
+- To err is human, to forgive divine|犯错是人之常情，宽恕是神性
+- Fools rush in where angels fear to tread|天使不敢踏足之处，愚人却贸然闯入
+- Hope springs eternal in the human breast|希望在人胸中永远涌流
+- The proper study of mankind is man|人类最恰当的研究对象是人
+- Nothing is so contagious as example|没有什么比榜样更有感染力
+- A word to the wise is enough|对智者说一句就够了
+- In the middle of difficulty lies opportunity|困难之中蕴藏着机会
+- The obstacle is the way|障碍即道路
+- We suffer more in imagination than in reality|我们在想象中受的苦，比现实中更多
+- The best revenge is not to be like your enemy|最好的报复，是不要成为像你敌人那样的人
+- You have power over your mind, not outside events. Realize this and you will find strength|你能掌控自己的心，而非外在的事。明白这点，你就会找到力量
+- No man is free who is not master of himself|不能主宰自己的人不自由
+- I've failed over and over again in my life. And that is why I succeed|我一生中一次又一次失败，这正是我成功的原因
+- Success is not final, failure is not fatal: it is the courage to continue that counts|成功非终点，失败非末日，重要的是继续前进的勇气
+- We make a living by what we get, but we make a life by what we give|我们靠所得谋生，靠付出成就人生
+- Life is what happens to you while you're busy making other plans|生活就是你在忙于制定其他计划时发生的事
+- The purpose of our lives is to be happy|我们生活的目的是幸福
+- Turn your wounds into wisdom|把伤口变成智慧
+- Twenty years from now you will be more disappointed by the things that you didn't do|二十年后，你会为没做过的事更感失望
+- Explore. Dream. Discover|去探索，去梦想，去发现
+- No man is an island, entire of itself|没有人是一座孤岛
+- Ask not for whom the bell tolls, it tolls for thee|不要问丧钟为谁而鸣，它为你而鸣
+- Death be not proud|死神，别得意
+- Do not go gentle into that good night|不要温顺地走进那良夜
+- Do not go where the path may lead, go instead where there is no path and leave a trail|不要走已有的路，去没有路的地方，留下一条路
+- Two roads diverged in a wood, and I took the one less traveled by|林中两条路分岔，我选择了人迹更少的一条
+- Nothing gold can stay|金色的东西无法长留
+- In three words I can sum up everything I've learned about life: it goes on|关于人生我学到的一切，可用三个字概括：它继续
+- Good fences make good neighbors|好篱笆造就好邻居
+- Poetry is what gets lost in translation|诗就是在翻译中失去的东西
+- We shall not cease from exploration|我们不会停止探索
+- April is the cruellest month|四月是最残忍的月份
+- This is the way the world ends, not with a bang but a whimper|世界就是这样终结的，不是轰然一声，而是一声呜咽
+- Humankind cannot bear very much reality|人类承受不了太多真实
+- Courage is grace under pressure|勇气是压力之下的优雅
+- A man can be destroyed but not defeated|一个人可以被毁灭，但不能被打败
+- There is no friend as loyal as a book|没有比书更忠诚的朋友
+- The sun also rises|太阳照常升起
+- The things you own end up owning you|你拥有的东西，最终会拥有你
+- The report of my death has been greatly exaggerated|关于我死讯的报道被大大夸大了
+- Loyalty to petrified opinion never yet broke a chain or freed a human soul|对僵化意见的忠诚，从未打断过一条锁链，也从未解放过一个人的灵魂
+- Truth is mighty and will prevail|真理强大，终将胜利
+- Dance like nobody's watching|去跳舞，就像无人观看
+- The difference between the right word and the almost right word is the difference between lightning and a lightning bug|用词准确与几乎准确之间，是闪电与萤火虫的区别
+- Love is patient, love is kind|爱是恒久忍耐，又有恩慈
+- Greater love has no one than this: to lay down one's life for one's friends|人为朋友舍命，没有比这更大的爱
+- Do unto others as you would have them do unto you|你希望别人怎样待你，你就要怎样待人
+- Love your neighbor as yourself|爱人如己
+- Love your enemies|爱你们的仇敌
+- Blessed are the meek, for they will inherit the earth|温柔的人有福了，因为他们必承受地土
+- Man shall not live by bread alone|人活着不是单靠食物
+- The love of money is a root of all kinds of evil|贪财是万恶之根
+- Judge not, that you be not judged|不要论断人，免得你们被论断
+- Ask and it will be given to you; seek and you will find|你们祈求，就给你们；寻找，就寻见
+- The truth will set you free|真理必叫你们得以自由
+- To everything there is a season, and a time to every purpose under heaven|凡事都有定期，天下万务都有定时
+- There is nothing new under the sun|太阳底下没有新鲜事
+- Vanity of vanities, all is vanity|虚空的虚空，凡事都是虚空
+- Two are better than one, because they have a good reward for their toil|两个人总比一个人好，因为劳碌有美好的果效
+- A soft answer turns away wrath|回答柔和，使怒消退
+- Pride goes before destruction, and a haughty spirit before a fall|骄傲在败坏以先，狂心在跌倒之前
+- Iron sharpens iron, and one man sharpens another|铁磨铁，磨出刃来；朋友相处也是如此
+- Love covers a multitude of sins|爱能遮掩许多的罪
+- Perfect love casts out fear|完全的爱把惧怕除去
+- The greatest of these is love|其中最伟大的，是爱
+- The heart has its reasons which reason knows nothing of|心有其理，非理性所能知
+- Man is but a reed, the weakest in nature, but he is a thinking reed|人只是一根芦苇，自然界最脆弱的东西，但他是一根会思想的芦苇
+- The only thing we have to fear is fear itself|我们唯一需要恐惧的，就是恐惧本身
+- Courage is not the absence of fear, but the triumph over it|勇气不是没有恐惧，而是战胜恐惧
+- Do what you can, with what you have, where you are|用你所有的，在你所在的地方，做你能做的事
+- Keep your eyes on the stars, and your feet on the ground|眼望星空，脚踏实地
+- The credit belongs to the man who is actually in the arena|荣誉属于真正站在竞技场上的人
+- Speak softly and carry a big stick|言语温和，手持大棒
+- Give me liberty or give me death|不自由，毋宁死
+- Eternal vigilance is the price of liberty|永恒的警惕是自由的代价
+- Those who would give up essential liberty to obtain a little temporary safety deserve neither|为了一点暂时的安全而放弃基本自由的人，两者都不配得到
+- The government that governs least governs best|管得最少的政府是最好的政府
+- A house divided against itself cannot stand|分裂之家无法立稳
+- You can fool all the people some of the time, and some of the people all the time, but you cannot fool all the people all the time|你可以一时骗所有人，也可以永远骗一部分人，但无法永远骗所有人
+- Nearly all men can stand adversity, but if you want to test a man's character, give him power|几乎所有人都能承受逆境，但要考验一个人的品格，就给他权力
+- That government of the people, by the people, for the people, shall not perish from the earth|使民有、民治、民享的政府不致从地球上消亡
+- I am a slow walker, but I never walk back|我走得很慢，但从不后退
+- Give me six hours to chop down a tree and I will spend the first four sharpening the axe|给我六小时砍树，我会用前四小时磨斧头
+- Do or do not. There is no try|做，或者不做，没有"试试"
+- The greatest glory in living lies not in never falling, but in rising every time we fall|生命中最伟大的荣耀，不在于从不跌倒，而在于每次跌倒后都能站起
+- It is not the mountain we conquer, but ourselves|我们征服的不是山峰，而是自己
+- Because it's there|因为山在那里
+- Management is doing things right; leadership is doing the right things|管理是把事做对，领导是做对的事
+- Alone we can do so little; together we can do so much|单凭自己，我们能做的极少；同心协力，我们能做的极多
+- If you want to go fast, go alone. If you want to go far, go together|想走得快，独自上路；想走得远，结伴同行
+- Seek first to understand, then to be understood|先求理解别人，再求被理解
+- Done is better than perfect|完成胜过完美
+- Perfect is the enemy of good|完美是好的敌人
+- Begin with the end in mind|以终为始
+- If you love what you are doing, you will be successful|如果你热爱所做的事，你就会成功
+- The harder I work, the luckier I get|我越努力，运气越好
+- Genius is one percent inspiration and ninety-nine percent perspiration|天才是百分之一的灵感加百分之九十九的汗水
+- Nothing in this world can take the place of persistence|世上没有任何东西可以取代坚持
+- Good is the enemy of great|"好"是"伟大"的敌人
+- Art washes away from the soul the dust of everyday life|艺术能洗去灵魂上日常生活的尘埃
+- Every child is an artist. The problem is how to remain an artist once we grow up|每个孩子都是艺术家，问题在于长大后如何仍是艺术家
+- Good artists copy, great artists steal|好的艺术家复制，伟大的艺术家窃取
+- Music is the universal language of mankind|音乐是人类共通的语言
+- Without music, life would be a mistake|没有音乐，生活将是一场错误
+- Beauty will save the world|美将拯救世界
+- Beauty is truth, truth beauty, that is all ye know on earth|美即是真，真即是美，这就是你在世上所知的一切
+- A thing of beauty is a joy forever|美的事物是永恒的喜悦
+- We are all in the gutter, but some of us are looking at the stars|我们都在阴沟里，但仍有人仰望星空
+- Be yourself; everyone else is already taken|做你自己，因为别人都有人做了
+- I can resist everything except temptation|除了诱惑，我什么都能抵抗
+- Education is the most powerful weapon which you can use to change the world|教育是你能用来改变世界的最强大的武器
+- A child's mind is not a vessel to be filled, but a fire to be kindled|孩子的心灵不是要灌满的容器，而是要点燃的火
+- A reader lives a thousand lives before he dies|读书的人在死前活过一千次
+- A room without books is like a body without a soul|没有书的房间，就像没有灵魂的身体
+- Reading is to the mind what exercise is to the body|阅读之于心灵，犹如运动之于身体
+- Tell me and I forget, teach me and I may remember, involve me and I learn|告诉我，我会忘记；教我，我可能记住；让我参与，我才真正学到
+- Live as if you were to die tomorrow. Learn as if you were to live forever|像明天就会死去那样生活，像永远活着那样学习
+- An investment in knowledge pays the best interest|对知识的投资，收益最高
+- Dare to know|敢于求知
+- Man is born free, and everywhere he is in chains|人生而自由，却无往不在枷锁之中
+- Injustice anywhere is a threat to justice everywhere|任何地方的不公，都是对所有地方正义的威胁
+- Darkness cannot drive out darkness; only light can do that|黑暗无法驱逐黑暗，只有光可以
+- Hate cannot drive out hate; only love can do that|仇恨无法驱除仇恨，只有爱可以
+- The time is always right to do what is right|做正确的事，时机永远正确
+- I have a dream that one day this nation will rise up and live out the true meaning of its creed|我梦想有一天，这个国家会站起来，真正实现其信条的含义
+- Happiness is not something ready made. It comes from your own actions|幸福不是现成的东西，它来自你自己的行动
+- The best way to find yourself is to lose yourself in the service of others|找到自己的最好方式，是在服务他人中忘掉自己
+- There is no path to happiness; happiness is the path|没有通往幸福的路，幸福本身就是路
+- Happiness is not having what you want, it is wanting what you have|幸福不是拥有你想要的，而是想要你拥有的
+- He is richest who is content with the least|满足于最少的人最富有
+- Money is a good servant but a bad master|金钱是好仆人，却是坏主人
+- The best time to plant a tree was twenty years ago. The second best time is now|种树最好的时间是二十年前，其次是现在
+- Never too old to learn|活到老，学到老
+- Youth is not a time of life; it is a state of mind|青春不是人生的某段时光，而是一种心境
+- Knowledge speaks, but wisdom listens|知识在说话，智慧在倾听
+- It is better to keep your mouth closed and let people think you are a fool|宁可闭嘴让人以为你是傻瓜
+- Silence is sometimes the best answer|有时沉默是最好的回答
+- Better to remain silent and be thought a fool than to speak and remove all doubt|保持沉默被人当作傻瓜，好过开口证明这一点
+- Gratitude is not only the greatest of virtues, but the parent of all others|感恩不仅是最伟大的美德，而且是其他一切美德之母
+- The deepest craving of human nature is the need to be appreciated|人性最深切的渴望，是被欣赏
+- Be curious, not judgmental|保持好奇，不做评判
+- In the middle of every difficulty lies opportunity|每个困难的中间，都藏着机会
+- Smooth seas never made a skilled sailor|平静的海面造就不出熟练的水手
+- There is a crack in everything, that's how the light gets in|万物皆有裂痕，那是光照进来的地方
+- The pen is mightier than the sword|笔胜于剑
+- Raise your words, not your voice. It is rain that grows flowers, not thunder|提高你的言辞，而非你的音量。滋养花朵的是雨，不是雷
+- 学而时习之，不亦说乎
+- 有朋自远方来，不亦乐乎
 - 吾日三省吾身
-- 长路漫漫任我闯，带一身胆色和热肠
-- 沧海一声笑，滔滔两岸潮，浮沉随浪只记今朝。
+- 温故而知新，可以为师矣
+- 学而不思则罔，思而不学则殆
+- 知之为知之，不知为不知，是知也
+- 见义不为，无勇也
+- 君子喻于义，小人喻于利
+- 见贤思齐焉，见不贤而内自省也
+- 敏而好学，不耻下问
+- 三思而后行
+- 知之者不如好之者，好之者不如乐之者
+- 三人行，必有我师焉
+- 君子坦荡荡，小人长戚戚
+- 鸟之将死，其鸣也哀；人之将死，其言也善
+- 士不可以不弘毅，任重而道远
+- 仁者不忧，知者不惑，勇者不惧
+- 逝者如斯夫，不舍昼夜
+- 岁寒，然后知松柏之后凋也
+- 己所不欲，勿施于人
+- 君子成人之美，不成人之恶
+- 其身正，不令而行；其身不正，虽令不从
+- 欲速则不达，见小利则大事不成
+- 君子和而不同，小人同而不和
+- 工欲善其事，必先利其器
+- 人无远虑，必有近忧
+- 过而不改，是谓过矣
+- 有教无类
+- 道不同，不相为谋
+- 既来之，则安之
+- 不患寡而患不均，不患贫而患不安
+- 不迁怒，不贰过
+- 不义而富且贵，于我如浮云
+- 道可道，非常道；名可名，非常名
+- 多言数穷，不如守中
+- 上善若水，水善利万物而不争
+- 金玉满堂，莫之能守；富贵而骄，自遗其咎
+- 功成身退，天之道也
+- 致虚极，守静笃
+- 大道废，有仁义；智慧出，有大伪
+- 见素抱朴，少私寡欲
+- 少则得，多则惑
+- 夫唯不争，故天下莫能与之争
+- 飘风不终朝，骤雨不终日
+- 人法地，地法天，天法道，道法自然
+- 知人者智，自知者明
+- 胜人者有力，自胜者强
+- 知足者富，强行者有志
+- 柔弱胜刚强
+- 道常无为而无不为
+- 反者道之动，弱者道之用
+- 大音希声，大象无形
+- 吾生也有涯，而知也无涯
+- 天地有大美而不言
+- 井蛙不可以语于海者，拘于虚也
+- 相濡以沫，不如相忘于江湖
+- 人生天地之间，若白驹之过隙，忽然而已
+- 朝菌不知晦朔，蟪蛄不知春秋
+- 天地与我并生，而万物与我为一
+- 彼窃钩者诛，窃国者为诸侯
+- 知者不言，言者不知
+- 得道者多助，失道者寡助
+- 天时不如地利，地利不如人和
+- 民为贵，社稷次之，君为轻
+- 富贵不能淫，贫贱不能移，威武不能屈
+- 生于忧患，死于安乐
+- 天将降大任于斯人也，必先苦其心志，劳其筋骨
+- 老吾老，以及人之老
+- 爱人者，人恒爱之；敬人者，人恒敬之
+- 穷则独善其身，达则兼善天下
+- 仰不愧于天，俯不怍于人
+- 二者不可得兼，舍生而取义者也
+- 恻隐之心，人皆有之
+- 尽信书，则不如无书
+- 不以规矩，不能成方圆
+- 人之患在好为人师
+- 学而不厌，诲人不倦
+- 锲而舍之，朽木不折；锲而不舍，金石可镂
+- 青，取之于蓝，而青于蓝
+- 不积跬步，无以至千里
+- 驽马十驾，功在不舍
+- 君子生非异也，善假于物也
+- 蓬生麻中，不扶而直
+- 与人善言，暖于布帛
+- 伤人以言，深于矛戟
+- 君者，舟也；庶人者，水也
+- 水则载舟，水则覆舟
+- 大学之道，在明明德，在亲民，在止于至善
+- 修身齐家治国平天下
+- 苟日新，日日新，又日新
+- 莫见乎隐，莫显乎微，故君子慎其独也
+- 好学近乎知，力行近乎仁，知耻近乎勇
+- 博学之，审问之，慎思之，明辨之，笃行之
+- 人一能之，己百之；人十能之，己千之
+- 上不怨天，下不尤人
+- 君子之道，辟如行远必自迩，辟如登高必自卑
+- 诚者，天之道也；诚之者，人之道也
+- 致广大而尽精微，极高明而道中庸
+- 万物并育而不相害，道并行而不相悖
+- 天行健，君子以自强不息
+- 地势坤，君子以厚德载物
+- 积善之家，必有余庆；积不善之家，必有余殃
+- 穷则变，变则通，通则久
+- 二人同心，其利断金
+- 亢龙有悔
+- 玉不琢，不成器；人不学，不知道
+- 学然后知不足，教然后知困
+- 教学相长也
+- 独学而无友，则孤陋而寡闻
+- 礼尚往来，往而不来，非礼也
+- 凡事豫则立，不豫则废
+- 君子之接如水，小人之接如醴
+- 多行不义必自毙
+- 居安思危，思则有备，有备无患
+- 从善如流，疾恶如仇
+- 不战而屈人之兵，善之善者也
+- 上兵伐谋，其次伐交，其次伐兵，其下攻城
+- 知彼知己，百战不殆
+- 攻其无备，出其不意
+- 路遥知马力，日久见人心
+- 近朱者赤，近墨者黑
+- 一寸光阴一寸金，寸金难买寸光阴
+- 良药苦口利于病，忠言逆耳利于行
+- 不入虎穴，焉得虎子
+- 路曼曼其修远兮，吾将上下而求索
+- 绳锯木断，水滴石穿
+- 海纳百川，有容乃大；壁立千仞，无欲则刚
+- 满招损，谦受益
+- 欲穷千里目，更上一层楼
 - 既然选择了远方，便只顾风雨兼程
-- 故立志者，为学之心也；为学者，立志之事也。
-- 君子慎独
-- 聪明人只要能认识自己，便什么也不会失去。
-- 黑夜无论怎样悠长，白昼总会到来。
-- 一个能思想的人，才真是一个力量无边的人。
-- 知识是珍宝，但实践是得到它的钥匙。
-- 我这个人走得很慢，但是我从不后退。
-- 不经巨大的困难，不会有伟大的事业。
-- 社会犹如一条船，每个人都要有掌舵的准备。
-- 读一切好书，就是和许多高尚的人谈话。
-- 世上无难事，只怕有心人。
-- 知识改变命运，学习成就未来。
+- 黑夜无论怎样悠长，白昼总会到来
+- 读一切好书，就是和许多高尚的人谈话
+- 世上无难事，只怕有心人
 - 不以物喜，不以己悲
-- 如烟往事俱忘却，心底无私天地宽。
-- 理想是人生的太阳。
-- 最灵繁的人也看不见自己的背脊。
-- 最困难的事情就是认识自己。
-- 有勇气承担命运这才是英雄好汉。
-- 书山有路勤为径，学海无涯苦作舟。
-- 莫等闲、白了少年头，空悲切。
-- 如烟往事俱忘却,心底无私天地宽。
-- 失败乃成功之母。
-- 天生我材必有用 千金散尽还复来
-- 纸上得来终觉浅 绝知此事要躬行
-- 虚室生白
-- 飞龙在天
-- 不鸣则已，一鸣惊人。
-- 高山仰止
-- 天外有天
+- 如烟往事俱忘却，心底无私天地宽
+- 书山有路勤为径，学海无涯苦作舟
+- 莫等闲、白了少年头，空悲切
+- 失败乃成功之母
+- 不鸣则已，一鸣惊人
 - 一叶障目，不见泰山
-- 万众一心
-- 事半功倍
-- 画龙点睛
-- 一丝不苟
-- 百折不挠
 - 塞翁失马
 - 破釜沉舟
 - 闻鸡起舞
-- 知识是通往自由的金钥匙。
-
-- 山不在高，有仙则名。水不在深，有龙则灵。
-- 大肚能容,容天下难容之事;笑口常开,笑世间可笑之人。
-- 悟以往之不谏，知来 者之可追；实迷途其未远，觉今是而昨非。
+- 山不在高，有仙则名。水不在深，有龙则灵
 - 先天下之忧而忧，后天下之乐而乐
+- 读书破万卷，下笔如有神
+- 宁为玉碎，不为瓦全
+- 读万卷书，行万里路
+- 人生若只如初见，何事秋风悲画扇
+- 人非圣贤，孰能无过？过而能改，善莫大焉
+- 与其抱怨黑暗，不如点燃蜡烛
+- 没有比脚更长的路，没有比人更高的山
+- 人生没有彩排，每一天都是现场直播
+- 人生最大的失败，就是放弃
+- 书读百遍，其义自见；事做千回，理自通明
+- 宁可枝头抱香死，何曾吹落北风中
+- 一失足成千古恨，再回头已百年身
+- 你不能改变风的方向，但你可以调整自己的帆
+- 人生的价值不在于长度，而在于宽度
+- 你不能决定生命的长度，但你可以拓展它的宽度
+- 人生不是等待风暴过去，而是学会在雨中起舞
+- 海内存知己，天涯若比邻
+- 落霞与孤鹜齐飞，秋水共长天一色
+- 前不见古人，后不见来者
+- 念天地之悠悠，独怆然而涕下
+- 海上生明月，天涯共此时
+- 羌笛何须怨杨柳，春风不度玉门关
+- 白日依山尽，黄河入海流
+- 醉卧沙场君莫笑，古来征战几人回
+- 秦时明月汉时关，万里长征人未还
+- 但使龙城飞将在，不教胡马度阴山
+- 洛阳亲友如相问，一片冰心在玉壶
+- 黄沙百战穿金甲，不破楼兰终不还
+- 忽如一夜春风来，千树万树梨花开
+- 莫愁前路无知己，天下谁人不识君
+- 举头望明月，低头思故乡
+- 飞流直下三千尺，疑是银河落九天
+- 两岸猿声啼不住，轻舟已过万重山
+- 长风破浪会有时，直挂云帆济沧海
+- 抽刀断水水更流，举杯消愁愁更愁
+- 安能摧眉折腰事权贵，使我不得开心颜
+- 人生得意须尽欢，莫使金樽空对月
+- 桃花潭水深千尺，不及汪伦送我情
+- 孤帆远影碧空尽，唯见长江天际流
+- 烽火连三月，家书抵万金
+- 会当凌绝顶，一览众山小
+- 安得广厦千万间，大庇天下寒士俱欢颜
+- 朱门酒肉臭，路有冻死骨
+- 好雨知时节，当春乃发生
+- 随风潜入夜，润物细无声
+- 无边落木萧萧下，不尽长江滚滚来
+- 出师未捷身先死，长使英雄泪满襟
+- 露从今夜白，月是故乡明
+- 独在异乡为异客，每逢佳节倍思亲
+- 空山新雨后，天气晚来秋
+- 行到水穷处，坐看云起时
+- 大漠孤烟直，长河落日圆
+- 劝君更尽一杯酒，西出阳关无故人
+- 红豆生南国，春来发几枝
+- 春眠不觉晓，处处闻啼鸟
+- 谁言寸草心，报得三春晖
+- 春风得意马蹄疾，一日看尽长安花
+- 曾经沧海难为水，除却巫山不是云
+- 业精于勤，荒于嬉；行成于思，毁于随
+- 千山鸟飞绝，万径人踪灭
+- 孤舟蓑笠翁，独钓寒江雪
+- 沉舟侧畔千帆过，病树前头万木春
+- 旧时王谢堂前燕，飞入寻常百姓家
+- 斯是陋室，惟吾德馨
+- 野火烧不尽，春风吹又生
+- 同是天涯沦落人，相逢何必曾相识
+- 天长地久有时尽，此恨绵绵无绝期
+- 日出江花红胜火，春来江水绿如蓝
+- 停车坐爱枫林晚，霜叶红于二月花
+- 夕阳无限好，只是近黄昏
+- 春蚕到死丝方尽，蜡炬成灰泪始干
+- 身无彩凤双飞翼，心有灵犀一点通
+- 此情可待成追忆，只是当时已惘然
+- 相见时难别亦难，东风无力百花残
+- 众里寻他千百度，蓦然回首，那人却在灯火阑珊处
+- 稻花香里说丰年，听取蛙声一片
+- 昨夜西风凋碧树，独上高楼，望尽天涯路
+- 无可奈何花落去，似曾相识燕归来
+- 衣带渐宽终不悔，为伊消得人憔悴
+- 今宵酒醒何处，杨柳岸，晓风残月
+- 人有悲欢离合，月有阴晴圆缺，此事古难全
+- 但愿人长久，千里共婵娟
+- 竹杖芒鞋轻胜马，谁怕，一蓑烟雨任平生
+- 回首向来萧瑟处，归去，也无风雨也无晴
+- 不识庐山真面目，只缘身在此山中
+- 欲把西湖比西子，淡妆浓抹总相宜
+- 春宵一刻值千金，花有清香月有阴
+- 人生如逆旅，我亦是行人
+- 生当作人杰，死亦为鬼雄
+- 此情无计可消除，才下眉头，却上心头
+- 莫道不销魂，帘卷西风，人比黄花瘦
+- 知否，知否，应是绿肥红瘦
+- 山重水复疑无路，柳暗花明又一村
+- 夜阑卧听风吹雨，铁马冰河入梦来
+- 人生自古谁无死，留取丹心照汗青
+- 三十功名尘与土，八千里路云和月
+- 不畏浮云遮望眼，只缘身在最高层
+- 春风又绿江南岸，明月何时照我还
+- 墙角数枝梅，凌寒独自开
+- 醉翁之意不在酒，在乎山水之间也
+- 两情若是久长时，又岂在朝朝暮暮
+- 问君能有几多愁，恰似一江春水向东流
+- 春花秋月何时了，往事知多少
+- 流水落花春去也，天上人间
+- 无言独上西楼，月如钩
 
-- 光芒随着一天的辛勤劳动消逝了，它奔向远方去寻找新的生命之邦；啊，但愿我能插上翅膀脱离大地，跟随这光芒飞翔，飞翔！||color:#F0EA10
-
-- What's past is prologue|所有过往，皆为序章|color:#FF2020
-- For man is man and master of his fate.|人就是人，是自己命运的主人
-- A lazy youth, a lousy age.| 少壮不努力，老大徒伤悲。
-- Do one thing at a time, and do well.|一次只做一件事，做到最好！
-- Youth means limitless possibilities.|年轻就是无限的可能。
-- Knowledge makes humble, ignorance makes proud.|博学使人谦逊，无知使人骄傲。
-- If winter comes , can spring be far behind ?|冬天来了，春天还会远吗？
-- Sharp tools make good work.|工欲善其事，必先利其器。
-- Journey of a thousand miles begins with single step.|千里之行，始于足下。
-- Failure is the mother of success.|失败乃成功之母。
-- Suffering is the most powerful teacher of life.|苦难是人生最伟大的老师。
-- I am a slow walker,but I never walk backwards.|我走得很慢，但是我从来不会后退。
-- Where there is a will, there is a way.|有志者事竟成。
-- If the short cut to learning, it also must be diligent.|如果说学习有捷径可走，那也一定是勤奋。
-- Time is a bird for ever on the wing.|时间是一只永远在飞翔的鸟。
-- Nothing is impossible!|没有什么不可能！
-- Winners do what losers don't want to do.|胜利者做失败者不愿意做的事！
-- Adversity is the midwife of genius.|逆境造就天才。|color:#8F00F0;font-size:2.5em
-- Every noble work is at first impossible.|每一个伟大的工程最初看起来都是不可能做到的！
-- How do we treat the life, the life how we treat.|我们怎样对待生活，生活就怎样对待我们。
-- While there is life there is hope.|一息若存，希望不灭。
-- Cease to struggle and you cease to live.|生命不止，奋斗不息。
-- A bird in the hand is worth two in the bush. | 双鸟在林不如一鸟在手。
-- A chain is only as strong as its weakest link. | 一个链条的强度取决于最弱的一环。
-- A friend in need is a friend indeed. | 患难见真情。
-- Actions speak louder than words. | 行动胜于言语。
-- Adversity reveals genius, prosperity conceals it. | 逆境出人才，顺境埋没之。
-- All that glitters is not gold. | 闪光的未必都是金子。
-- An apple a day keeps the doctor away. | 一天一苹果，医生远离我。
-- As you sow, so shall you reap. | 种瓜得瓜，种豆得豆。
-- Better late than never. | 迟做总比不做好。
-- Birds of a feather flock together. | 物以类聚，人以群分。
-- Charity begins at home. | 慈善从家庭开始。
-- Every cloud has a silver lining. | 每朵乌云都有银边（每件事都有好的一面）。
-- Failure is the mother of success. | 失败乃成功之母。
-- Give a man a fish and you feed him for a day; teach a man to fish and you feed him for a lifetime. | 授人以鱼仅供一日之需；授人以渔，则终身受用无穷。
-- God helps those who help themselves. | 上帝帮助自助的人。
-- Haste makes waste. | 欲速则不达。
-- He who laughs last laughs best. | 谁笑到最后，谁笑得最好。
-- If you want to live a happy life, tie it to a goal, not to people or things. | 如果你想过上幸福的生活，把你的生活与目标联系起来，而不是与人或物。
-- In the middle of difficulty lies opportunity. | 困难之中蕴含着机会。
-- It's better to be safe than sorry. | 安全第一，预防为主。
-- Knowledge is power. | 知识就是力量。
-- Let bygones be bygones. | 往事就让它过去吧。
-- Look before you leap. | 三思而后行。
-- Many hands make light work. | 众人拾柴火焰高。
-- Necessity is the mother of invention. | 需要是发明之母。
-- ideologies separate us, dreams and anguish bring us together|意识使我们分离, 梦想与痛苦让我们团结在一起
-
-- 每一个不曾起舞的日子，都是对生命的辜负。
-- 读书破万卷，下笔如有神。
-- 勤奋是成功的必经之路。
-- 能够克服困难的人，才能享受胜利的喜悦。
-- 不积跬步，无以至千里；不积小流，无以成江海。
-- 心静自然凉，心安即是福。
-- 生活最大的危险在于一个空虚的心。
-- 只有不断前行，才能遇见更好的自己。
-- 机会是留给有准备的人的。
-- 成功并非终点，勇气才是继续前行的持续意愿。
-- 世界上没有绝对的公平公正，只有适者生存。
-- 逆境中成长，风雨后见彩虹。
-- 人生如逆水行舟，不进则退。
-- 一寸光阴一寸金，寸金难买寸光阴。
-- 宁为玉碎，不为瓦全。
-- 真正的强者，不是没有眼泪，而是含着眼泪奔跑。
-- 行动是成功的开始，等待只会让机会溜走。
-- 伟大的成就总是伴随着巨大的风险。
-- 梦想是指引前行的灯塔。
-- 乐观是一切成功的基础。
-- 人因梦想而伟大，也因行动而成真。
-- 学习是进步的阶梯，知识是智慧的源泉。
-- 失败乃成功之母，经验是最好的老师。
-- 世上无难事，只怕有心人。
-- 一日看尽长安花，一生阅遍人间事。
-- 读万卷书，行万里路。
-- 真诚是最有效的沟通语言。
-- 人生若只如初见，何事秋风悲画扇。
-- 人非圣贤，孰能无过？过而能改，善莫大焉。
-- 与其抱怨黑暗，不如点燃蜡烛。
-- 真正的友谊，经得起时间的考验。
-- 世间万物皆有裂痕，那是光照进来的地方。
-- 快乐不是因为拥有的多，而是计较的少。
-- 人生的每一次选择，都是一次自我塑造的机会。
-- 有时候，失去是为了更好的获得。
-- 最大的敌人不是别人，而是自己。
-- 保持好奇心，世界永远为你敞开。
-- 用宽容的心去接纳他人，你会发现自己更加宽广。
-- 知足常乐，得失随缘。
-- 愿景指引方向，目标决定高度。
-- 成功来自努力，努力造就成功。
-- 今日之事今日毕，明日复明日，万事成蹉跎。
-- 一个人的价值，不应看他取得了什么，而应看他贡献了什么。
-- 青出于蓝而胜于蓝，学然后知不足。
-- 没有比脚更长的路，没有比人更高的山。
-- 世间的美好，往往来自于不经意间的相遇。
-- 人的一切行为，都是内心世界的外在表现。
-- 善良是一种美德，也是一种力量。
-- 你无法改变过去，但你可以影响未来。
-- 爱是理解的别名，理解是爱的桥梁。
-- 人生就像骑自行车，要保持平衡就得往前走。
-- 每一天都是一个新的开始，不要浪费一分一秒。
-- 成功的路上并不拥挤，因为坚持的人不多。
-- 人生最遗憾的，莫过于轻易地放弃了不该放弃的，固执地坚持了不该坚持的。
-- 你现在的努力，是你未来幸福的模样。
-- 任何值得去的地方，都没有捷径。
-- 世界上最长的路是走不完的路，最短的路是从手到嘴的距离。
-- 一棵树不会太在意另一棵树的果实，它只关注自己的成长。
-- 你今天的努力，是幸运的伏笔。
-- 人与人之间的差异，在于是否愿意为了梦想而奋斗。
-- 你的态度决定了你的高度。
-- 机会是留给那些相信自己梦想的人的。
-- 人的一生，重要的不是站得多高，而是心中有多远的梦想。
-- 即使慢，驰而不息，纵会落后，纵会失败，但一定可以达到他所向往的目标。
-- 人的一切痛苦，归根结底都是源于对自己无能的愤怒。
-- 人生就像海洋，只有意志坚强的人，才能到达彼岸。
-- 人生中最艰难的两场考验：等待时机到来和把握时机。
-- 人生没有彩排，每一天都是现场直播。
-- 人的一切行为，都由思想先行。
-- 你不能决定生命的长度，但你可以拓宽它的宽度。
-- 人生最大的错误就是不断担心会犯错。
-- 今天不为学习买单，明天就要为贫穷买单。
-- 世界上没有绝对的公平公正，只有适者生存。
-- 人的一切烦恼，来源于内心的执着。
-- 人生如茶，不会苦一辈子，但总会苦一阵子。
-- 无论遇到什么困难，都要勇敢面对，因为逃避解决不了问题。
-- 人生最美好的东西，往往是免费的。
-- 人的一切恐惧，都来自于未知。
-- 人生就像一场旅行，不必在乎目的地，在乎的是沿途的风景以及看风景的心情。
-- 你不能左右天气，但你可以改变心情。
-- 人生最重要的不是拥有多少财富，而是拥有多少快乐。
-- 人的一切行为，都始于动机。
-- 人生最大的失败，就是放弃。
-- 人的一切行为，都受到习惯的影响。
-- 人生如同钟摆，摇晃于痛苦与无聊之间。
-- 人的一切烦恼，都源自于欲望。
-- 人生最大的冒险之一，就是没有任何保障地去做你热爱的事情。
-- 人的一切行为，都是为了寻求内心的平静。
-- 人生没有回头路，但可以总结经验教训。
-- 人的一切行为，都是为了满足某种需求。
-- 人生的意义在于不断地探索未知。
-- 人的一切行为，都受制于环境。
-- 人生最宝贵的财富，不是金钱，而是健康。
-- 人的一切行为，都是为了证明自己的价值。
-- 人生如逆水行舟，不进则退。
-- 人的一切行为，都受到思想的支配。
-- 人生最深刻的智慧，往往来自于最简单的道理。
-
-- 机遇总是垂青于有准备的心灵。
-- 真正的勇气不是无所畏惧，而是即使害怕也勇往直前。
-- 智慧如水，柔能克刚；智慧之人，善解人意。
-- 学习不止是获取知识，更是学会思考的方式。
-- 每一个不曾起舞的日子，都是对生命的辜负。
-- 责任不是一个负担，而是一种成长的机会。
-- 人生没有彩排，每一天都是现场直播。
-- 心若止水，则无波澜；心若明镜，则无尘埃。
-- 最深的孤独不是身处人群之中，而是心灵的隔阂。
-- 爱与被爱，是人类最美好的礼物。
-- 成功并非终点，勇敢继续前行的意志才是。
-- 生活中最大的危险在于一个“懒”字。
-- 书读百遍，其义自见；事做千回，理自通明。
-- 逆境是成长的必经之路，只有通过它，才能见到彩虹。
-- 幸福不在于拥有多少，而在于珍惜所拥有的。
-- 伟大的梦想往往始于小小的一步。
-- 宁可枝头抱香死，何曾吹落北风中。
-- 选择比努力更重要，方向错了，再努力也只是徒劳。
-- 人生如逆水行舟，不进则退。
-- 知足者常乐，但知足不应成为停止前进的理由。
-- 梦想是指引前行的灯塔，信念是驶向彼岸的动力。
-- 真正的友谊如同美酒，越陈越香。
-- 做自己，不忘初心，砥砺前行。
-- 时间是最公正的裁判，它会给每个人公平的机会。
-- 生命的意义在于不断探索未知，发现新的可能性。
-- 一失足成千古恨，再回头已百年身。
-- 不积跬步，无以至千里；不积小流，无以成江海。
-- 与其诅咒黑暗，不如点亮烛光。
-- 世界上没有绝对的公平正义，只有适者生存。
-- 你不能改变风的方向，但你可以调整自己的帆。
-- 行动是成功的开始，也是唯一的途径。
-- 没有人可以回到过去重新开始，但每个人都可以从现在开始创造全新的未来。
-- 真诚待人，才能赢得真正的尊重。
-- 有时候放弃也是一种收获。
-- 人生就像一杯茶，不会苦一辈子，但总会苦一阵子。
-- 保持一颗好奇心，世界就会为你打开更多的门。
-- 机会是留给那些相信自己梦想的人的。
-- 即使是最微小的努力，也会带来巨大的变化。
-- 成功来自持续不断的积累，而非一时的冲动。
-- 乐观是心灵的阳光，照亮生活的每一个角落。
-- 知识是通往自由的金钥匙。
-- 伟大的成就往往源于平凡的努力。
-- 人生是一场旅行，重要的不是目的地，而是沿途的风景以及看风景的心情。
-- 人生最大的错误就是不断地担心会犯错。
-- 每个人都有潜力，关键在于是否愿意挖掘。
-- 人最大的敌人不是别人，而是自己。
-- 有时候，失去是为了更好的得到。
-- 世间万物皆有裂痕，那是光照进来的地方。
-- 人生的道路上，失败是不可避免的老师。
-- 你的态度决定了你的高度。
-- 勇敢不是不害怕，而是即便害怕也要面对。
-- 真正的财富不是你拥有多少，而是你给予了多少。
-- 人生没有如果，只有后果和结果。
-- 只要心中有梦，脚下就有路。
-- 成功的关键在于坚持不懈地追求目标。
-- 用微笑面对生活，你会发现生活也在对你微笑。
-- 一切困难都是暂时的，只要坚持下去，就能看到希望。
-- 你今天的努力，就是明天的实力。
-- 人生最遗憾的事情莫过于轻易放弃了不该放弃的，执着了不该执着的。
-- 伟大的事业需要耐心等待，也需要积极行动。
-- 人的价值并不取决于他人的评价，而在于自身的成长和进步。
-- 人生路上，我们既是过客，也是归人。
-- 信任是关系的基石，一旦崩塌，难以重建。
-- 真正的朋友是在你跌倒时扶你起来的人。
-- 人生的价值不在于长度，而在于宽度。
-- 每一天都是一个新的起点，每一次失败都是接近成功的一次尝试。
-- 人生最宝贵的财富是健康，其次是快乐，最后是财富。
-- 真正的强者，不是没有眼泪的人，而是含着泪奔跑的人。
-- 人生就像一场戏，重要的是演好自己的角色。
-- 你无法控制天气，但可以选择心情。
-- 人生最大的冒险之一就是毫无保留地相信一个人。
-- 有时候，我们需要停下来，反思走过的路，以便更好地前进。
-- 人生没有永远的黑夜，黎明总会在不经意间到来。
-- 无论遇到什么困难，都不要忘记最初的梦想。
-- 人生最好的状态，不是拥有最多，而是享受过程。
-- 真正的智慧在于知道何时该说话，何时该沉默。
-- 人生最幸福的事，莫过于做自己喜欢的事，并且能够以此为生。
-- 世界上最长的距离，不是生与死，而是心与心之间的距离。
-- 你不能决定生命的长度，但你可以拓展它的宽度。
-- 人生就像一本书，愚蠢的人只会匆匆翻过，聪明的人则会细细品味。
-- 人生最大的挑战，不是战胜别人，而是超越自己。
-- 有时候，最深刻的教训来自于最简单的道理。
-- 人生是一场马拉松，而不是短跑，持久力远比爆发力重要。
-- 人生最美丽的风景，往往是那些未曾预料到的意外。
-- 你今天种下的种子，决定了明天的收成。
-- 人生的价值，在于你能为他人带来多少光明。
-- 人生的真谛不在于追求完美，而在于接受不完美。
-- 人生中最难能可贵的，是保持一颗赤子之心。
-- 人生最大的遗憾，不是未能实现梦想，而是从未有过梦想。
-- 人生最珍贵的财富，是你所经历的一切，无论是甜还是苦。
-- 人生不是等待风暴过去，而是学会在雨中起舞。
-- 人生如棋，落子无悔；人生如画，泼墨挥毫。
-- 人生最明智的投资，是对自己的投资。
-- 人生就像海洋，只有强者才能乘风破浪。
-- 人生最大的风险，是不敢冒险。
-- 人生最宝贵的时刻，是当你意识到你拥有选择的权利时。
-- 人生最大的幸运，是找到一群志同道合的朋友。
-- 人生最深刻的领悟，往往发生在最意想不到的时刻。
-- 人生最美的事情，是经过一番努力后，终于实现了自己的梦想。
-
-- Per aspera ad astra.|穿过逆境抵达繁星。
