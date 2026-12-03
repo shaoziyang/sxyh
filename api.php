@@ -10,7 +10,11 @@
  *   GET  api.php?action=top             -> {"ok":true,"top":[{"url","name","count"}...]}
  *   POST api.php?action=hit             body: {"url":"...","name":"..."}（记录一次点击，无需密码）
  *   POST api.php?action=hash            body: {"password":"..."} -> {"ok":true,"hash":"$2y$10$..."}（生成保存密码哈希）
- * 兼容写法：api.php/check、api.php/save、api.php/hash（PATH_INFO），
+ *   POST api.php?action=savewallpaper   body: {"url":"...","desc":"...","day":"YYYY-MM-DD"} -> {"ok":true,"path":"./image/..."}
+ *                                       （下载必应每日壁纸到 image/ 目录，文件名含日期、说明文字与必应原文件名）
+ *   GET  api.php?action=wallpapers      -> {"ok":true,"wallpapers":[{"name","path","desc","day","size","mtime"}...]}
+ *                                       （列出 image/ 目录下所有壁纸，供照片墙展示）
+ * 兼容写法：api.php/check、api.php/save、api.php/hash、api.php/savewallpaper（PATH_INFO），
  *          以及被 rewrite 到本文件的 /api/check、/api/save、/api/hash 等。
  *
  * 安全：仅允许白名单文件名，写入 data/ 目录；临时文件 + 原子重命名，避免半截写入；
@@ -27,6 +31,7 @@ header('X-Content-Type-Options: nosniff');
 $BASE_DIR = __DIR__;
 $DATA_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'data';
 $STATS_DB = $DATA_DIR . DIRECTORY_SEPARATOR . 'visits.sqlite';
+$IMAGE_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'image';
 $ALLOWED  = ['holidays', 'proverb', 'nav', 'search'];
 
 /**
@@ -119,8 +124,100 @@ function recordHit(string $url, string $name): void
     $db->close();
 }
 
+/* ---- 必应壁纸下载：仅允许必应官方图片域名，防止 SSRF ---- */
+function wallpaperHostAllowed(string $url): bool
+{
+    $host = strtolower((string)parse_url($url, PHP_URL_HOST));
+    if ($host === '') {
+        return false;
+    }
+    $suffixes = ['.bing.com', '.bing.net', '.microsoft.com', '.akamaihd.net', '.bingvisualsearch.com'];
+    foreach ($suffixes as $sfx) {
+        if (substr($host, -strlen($sfx)) === $sfx || $host === ltrim($sfx, '.')) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * 从必应图片 URL 提取原始文件名，便于日后按必应 OHR 编号检索。
+ * 例：https://www.bing.com/th?id=OHR.FicasBenghalensis_ZH-CN3012138144_1920x1080.jpg
+ *     -> OHR.FicasBenghalensis_ZH-CN3012138144_1920x1080
+ */
+function originalWallpaperName(string $url): string
+{
+    $q = (string)parse_url($url, PHP_URL_QUERY);
+    parse_str($q, $params);
+    $id = isset($params['id']) ? (string)$params['id'] : '';
+    if ($id === '') {
+        // 兜底：取 URL 路径最后一段
+        $path = (string)parse_url($url, PHP_URL_PATH);
+        $id = basename($path);
+    }
+    $id = preg_replace('/\.(jpe?g|png|webp|bmp)$/i', '', $id);
+    // 只保留安全字符，防止路径注入
+    $id = preg_replace('/[^A-Za-z0-9._-]/', '', $id);
+    return $id;
+}
+
+function cleanWallpaperDesc(string $desc, int $maxLen = 40): string
+{
+    // 去掉必应版权尾注（© 及之后）、控制字符与文件名非法字符，压缩空白
+    $desc = preg_replace('/[\r\n\t]+/u', ' ', $desc);
+    // 去掉结尾的版权段，如 " (© Vincent Grafhorst/Minden Pictures)" 或 " © xxx"
+    $desc = preg_replace('/\s*[（(]\s*©[^）)]*[）)]\s*$/u', '', $desc);
+    $desc = preg_replace('/\s*©.*$/u', '', $desc);
+    $desc = preg_replace('/[\\\\\/:*?"<>|\x00-\x1f]/u', '', $desc);
+    $desc = preg_replace('/\s+/u', ' ', trim($desc));
+    $desc = str_replace(['©', '®'], '', $desc);
+    if (function_exists('mb_substr')) {
+        $desc = mb_substr($desc, 0, $maxLen, 'UTF-8');
+    } else {
+        $desc = substr($desc, 0, $maxLen * 3);
+    }
+    return trim($desc, ' .');
+}
+
+function downloadWallpaper(string $url): string
+{
+    // 优先 curl，其次 allow_url_fopen
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        if ($ch !== false) {
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_MAXREDIRS => 3,
+                CURLOPT_CONNECTTIMEOUT => 8,
+                CURLOPT_TIMEOUT => 25,
+                CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; BingWallpaperSaver/1.0)',
+                CURLOPT_SSL_VERIFYPEER => true,
+            ]);
+            $data = curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($data !== false && $code >= 200 && $code < 300 && strlen($data) > 1024) {
+                return (string)$data;
+            }
+            return '';
+        }
+    }
+    if (ini_get('allow_url_fopen')) {
+        $ctx = stream_context_create(['http' => [
+            'timeout' => 25,
+            'header' => "User-Agent: Mozilla/5.0 (compatible; BingWallpaperSaver/1.0)\r\n",
+        ]]);
+        $data = @file_get_contents($url, false, $ctx);
+        if (is_string($data) && strlen($data) > 1024) {
+            return $data;
+        }
+    }
+    return '';
+}
+
 /* ---- 解析 action：query > PATH_INFO > REQUEST_URI 末段（兼容 rewrite） ---- */
-$VALID = ['check', 'save', 'hit', 'top', 'hash'];
+$VALID = ['check', 'save', 'hit', 'top', 'hash', 'savewallpaper', 'wallpapers'];
 $action = isset($_GET['action']) ? (string)$_GET['action'] : '';
 if ($action === '' && isset($_SERVER['PATH_INFO'])) {
     $p = trim((string)$_SERVER['PATH_INFO'], '/');
@@ -139,7 +236,7 @@ if ($action === '') {
 if ($action === 'check') {
     // auth 标记：告知前端本接口支持密码校验；stats 标记：支持访问统计（用于显示选项）
     // php 版本：仅 PHP 运行时存在时返回，前端据此决定是否展示 PHP 版本徽章
-    respond(200, ['ok' => true, 'auth' => true, 'stats' => statsReady(), 'hash' => true, 'php' => PHP_VERSION]);
+    respond(200, ['ok' => true, 'auth' => true, 'stats' => statsReady(), 'hash' => true, 'wallpaper' => true, 'php' => PHP_VERSION]);
 }
 
 if ($action === 'hash') {
@@ -161,6 +258,120 @@ if ($action === 'hash') {
         respond(400, ['ok' => false, 'error' => '密码过长']);
     }
     respond(200, ['ok' => true, 'hash' => password_hash($pwd, PASSWORD_DEFAULT)]);
+}
+
+if ($action === 'savewallpaper') {
+    // 下载必应每日壁纸到 image/ 目录；无需密码（公开资源，仅接受官方域名图片）。
+    // 幂等：同名文件（按日期+说明）已存在则直接返回。
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        respond(405, ['ok' => false, 'error' => '仅支持 POST']);
+    }
+    $raw = file_get_contents('php://input');
+    $payload = json_decode($raw === false ? '' : $raw, true);
+    if (!is_array($payload)) {
+        respond(400, ['ok' => false, 'error' => '无效的 JSON 请求体']);
+    }
+    $url = isset($payload['url']) ? trim((string)$payload['url']) : '';
+    $day = isset($payload['day']) ? (string)$payload['day'] : '';
+    $desc = isset($payload['desc']) ? (string)$payload['desc'] : '';
+    if (!preg_match('/^https?:\/\//i', $url) || strlen($url) > 2000 || !wallpaperHostAllowed($url)) {
+        respond(400, ['ok' => false, 'error' => '只允许必应官方图片地址']);
+    }
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
+        $day = date('Y-m-d');
+    }
+    if (!is_dir($IMAGE_DIR) && !@mkdir($IMAGE_DIR, 0775, true) && !is_dir($IMAGE_DIR)) {
+        respond(500, ['ok' => false, 'error' => '无法创建 image 目录，请检查目录权限']);
+    }
+    $clean = cleanWallpaperDesc($desc);
+    $orig = originalWallpaperName($url);
+    // 文件名：日期_说明_必应原文件名，兼顾可读性与按 OHR 编号检索
+    $parts = [$day];
+    if ($clean !== '') $parts[] = $clean;
+    if ($orig !== '') $parts[] = $orig;
+    $baseName = implode('_', $parts);
+    // 推断扩展名：优先从 URL 路径判断，再用必应 id 文件名判断，默认 jpg
+    $pathPart = (string)parse_url($url, PHP_URL_PATH);
+    $ext = 'jpg';
+    if (preg_match('/\.(jpe?g|png|webp|bmp)$/i', $pathPart, $m)) {
+        $ext = strtolower($m[1]);
+    } elseif (preg_match('/\.(jpe?g|png|webp|bmp)$/i', $url, $m)) {
+        $ext = strtolower($m[1]);
+    }
+    if ($ext === 'jpeg') $ext = 'jpg';
+    // 控制文件名总长（文件系统单文件名通常上限 255 字节），优先保留原文件名
+    $maxBase = 200; // 留余量给扩展名
+    if (function_exists('mb_strlen') && mb_strlen($baseName, 'UTF-8') > $maxBase) {
+        $keep = $day . ($orig !== '' ? '_' . $orig : '');
+        if (function_exists('mb_substr')) {
+            $allowDesc = $maxBase - mb_strlen($keep, 'UTF-8') - 1;
+            $baseName = $day . '_' . mb_substr($clean, 0, max(0, $allowDesc)) . ($orig !== '' ? '_' . $orig : '');
+        } else {
+            $baseName = $keep;
+        }
+    }
+    $fileName = $baseName . '.' . $ext;
+    $target = $IMAGE_DIR . DIRECTORY_SEPARATOR . $fileName;
+    // 幂等：同一天只保留一张壁纸。先按日期前缀查找当天已保存的图片（描述文字可能变化）。
+    $existing = glob($IMAGE_DIR . DIRECTORY_SEPARATOR . $day . '_*');
+    if ($existing === false) $existing = [];
+    foreach ($existing as $f) {
+        if (preg_match('/\.(jpe?g|png|webp|bmp)$/i', $f) && is_file($f) && filesize($f) > 1024) {
+            respond(200, ['ok' => true, 'path' => './image/' . basename($f), 'cached' => true]);
+        }
+    }
+    if (is_file($target) && filesize($target) > 1024) {
+        respond(200, ['ok' => true, 'path' => './image/' . $fileName, 'cached' => true]);
+    }
+    $bytes = downloadWallpaper($url);
+    if ($bytes === '') {
+        respond(502, ['ok' => false, 'error' => '壁纸下载失败']);
+    }
+    $tmp = $target . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(4));
+    if (@file_put_contents($tmp, $bytes, LOCK_EX) === false) {
+        respond(500, ['ok' => false, 'error' => '写入图片失败，请检查 image/ 目录权限']);
+    }
+    if (!@rename($tmp, $target)) {
+        @unlink($tmp);
+        respond(500, ['ok' => false, 'error' => '保存图片失败，请检查 image/ 目录权限']);
+    }
+    respond(200, ['ok' => true, 'path' => './image/' . $fileName, 'bytes' => strlen($bytes)]);
+}
+
+if ($action === 'wallpapers') {
+    // 列出 image/ 目录下所有图片，供前端照片墙展示。只读，无需密码。
+    $out = [];
+    if (is_dir($IMAGE_DIR)) {
+        $files = glob($IMAGE_DIR . DIRECTORY_SEPARATOR . '*.{jpg,jpeg,png,webp,bmp}', GLOB_BRACE);
+        if ($files === false) $files = [];
+        foreach ($files as $f) {
+            if (!is_file($f)) continue;
+            $name = basename($f);
+            // 名称规范化：路径安全（避免目录穿越），URL 编码交给前端
+            $day = '';
+            $desc = '';
+            if (preg_match('/^(\d{4}-\d{2}-\d{2})_(.*)$/', $name, $m)) {
+                $day = $m[1];
+                $desc = preg_replace('/\.(jpe?g|png|webp|bmp)$/i', '', $m[2]);
+                $desc = preg_replace('/\s*_OHR\..*$/', '', $desc); // 去掉必应原文件名段
+                $desc = preg_replace('/_/', ' ', $desc);
+            }
+            $out[] = [
+                'name' => $name,
+                'path' => './image/' . $name,
+                'desc' => $desc,
+                'day' => $day,
+                'size' => filesize($f),
+                'mtime' => filemtime($f),
+            ];
+        }
+        // 按日期倒序、同日按修改时间倒序
+        usort($out, function ($a, $b) {
+            if ($a['day'] !== $b['day']) return strcmp($b['day'], $a['day']);
+            return $b['mtime'] <=> $a['mtime'];
+        });
+    }
+    respond(200, ['ok' => true, 'wallpapers' => $out]);
 }
 
 if ($action === 'top') {
