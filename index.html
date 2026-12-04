@@ -350,10 +350,15 @@
     scrollbar-width:none;-ms-overflow-style:none;
   }
   .settings-head,.settings-foot{grid-column:1/-1;}
+  /* 两列各自独立垂直堆叠；两列等高等宽，最后一个透明度行贴底对齐 */
+  .settings-col{display:flex;flex-direction:column;min-width:0;}
+  .settings-col .setting-row:last-child{margin-top:auto;}
   .setting-row.wide{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;}
   .setting-row.wide>label{grid-column:1/-1;}
   @media (max-width:640px){
     .settings-modal{grid-template-columns:1fr;}
+    .settings-col{display:block;}
+    .settings-col .setting-row:last-child{margin-top:0;}
     .setting-row.wide{grid-template-columns:1fr;}
   }
   .settings-modal::-webkit-scrollbar{display:none;width:0;height:0;}
@@ -705,7 +710,7 @@
   </section>
 
   <div class="wallpaper-credit" id="wallpaperCredit"></div>
-  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.8.18</a></footer>
+  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.10.0</a></footer>
 </div>
 
 <button class="backtop" id="backtop" title="返回顶部">↑</button>
@@ -718,29 +723,27 @@
       <h3>⚙️ 页面设置</h3>
       <button class="settings-close" id="settingsClose" aria-label="关闭">✕</button>
     </div>
-    <div class="setting-row">
-      <label>模块透明度 <span id="opacityValue">45%</span></label>
-      <input type="range" id="opacityRange" min="0" max="100" value="45">
-      <div style="font-size:.68rem;color:var(--muted);margin-top:4px">0 = 不透明，100 = 完全透明</div>
-    </div>
-    <div class="setting-row">
-      <label>背景图片透明度 <span id="bgOpacityValue">0%</span></label>
-      <input type="range" id="bgOpacityRange" min="0" max="100" value="0">
-      <div style="font-size:.68rem;color:var(--muted);margin-top:4px">0 = 不透明，100 = 完全透明</div>
-    </div>
-    <div class="setting-row">
-      <label>显示样式</label>
-      <div class="choice-grid" id="styleOptions">
+    <div class="settings-col">
+      <div class="setting-row">
+        <label>语言</label>
+        <div class="choice-grid" id="langOptions">
+        <button class="choice" data-lang="zh">🇨🇳 中文</button>
+        <button class="choice" data-lang="en">🇬🇧 English</button>
+      </div>
+      </div>
+      <div class="setting-row">
+        <label>显示样式</label>
+        <div class="choice-grid" id="styleOptions">
         <button class="choice" data-style="default">默认</button>
         <button class="choice" data-style="glass">玻璃拟态</button>
         <button class="choice" data-style="flat">扁平</button>
         <button class="choice" data-style="rounded">圆润</button>
         <button class="choice" data-style="outline">描边</button>
       </div>
-    </div>
-    <div class="setting-row">
-      <label>按钮样式</label>
-      <div class="choice-grid" id="btnStyleOptions">
+      </div>
+      <div class="setting-row">
+        <label>按钮样式</label>
+        <div class="choice-grid" id="btnStyleOptions">
         <button class="choice" data-btnstyle="default">默认</button>
         <button class="choice" data-btnstyle="pill">胶囊</button>
         <button class="choice" data-btnstyle="square">方形</button>
@@ -749,17 +752,24 @@
         <button class="choice" data-btnstyle="shadow">立体</button>
         <button class="choice" data-btnstyle="transparent">透明</button>
       </div>
+      </div>
+      <div class="setting-row">
+        <label>模块透明度 <span id="opacityValue">45%</span></label>
+        <input type="range" id="opacityRange" min="0" max="100" value="45">
+        <div style="font-size:.68rem;color:var(--muted);margin-top:4px">0 = 不透明，100 = 完全透明</div>
+      </div>
     </div>
-    <div class="setting-row">
-      <label>主题</label>
-      <div class="choice-grid" id="themeOptions">
+    <div class="settings-col">
+      <div class="setting-row">
+        <label>主题</label>
+        <div class="choice-grid" id="themeOptions">
         <button class="choice" data-theme="light">☀️ 亮色</button>
         <button class="choice" data-theme="dark">🌙 暗色</button>
       </div>
-    </div>
-    <div class="setting-row">
-      <label>主题色</label>
-      <div class="choice-grid color-grid" id="colorOptions">
+      </div>
+      <div class="setting-row">
+        <label>主题色</label>
+        <div class="choice-grid color-grid" id="colorOptions">
         <button class="choice color-choice" data-color="cyan" title="青色"><span class="color-dot" style="background:#0ea5a4"></span>青</button>
         <button class="choice color-choice" data-color="blue" title="蓝色"><span class="color-dot" style="background:#2563eb"></span>蓝</button>
         <button class="choice color-choice" data-color="violet" title="紫色"><span class="color-dot" style="background:#7c3aed"></span>紫</button>
@@ -772,6 +782,12 @@
         <button class="choice color-choice" data-color="amber" title="琥珀 · 温暖"><span class="color-dot" style="background:#d97706"></span>琥珀</button>
         <button class="choice color-choice" data-color="lime" title="青柠 · 活力"><span class="color-dot" style="background:#65a30d"></span>青柠</button>
         <button class="choice color-choice" data-color="slate" title="石板灰 · 极简"><span class="color-dot" style="background:#475569"></span>灰</button>
+      </div>
+      </div>
+      <div class="setting-row">
+        <label>背景图片透明度 <span id="bgOpacityValue">0%</span></label>
+        <input type="range" id="bgOpacityRange" min="0" max="100" value="0">
+        <div style="font-size:.68rem;color:var(--muted);margin-top:4px">0 = 不透明，100 = 完全透明</div>
       </div>
     </div>
     <div class="setting-row wide">
@@ -830,7 +846,7 @@
       </div>
       <p class="about-desc">一个轻量、开箱即用的本地导航主页。由四个 Markdown 文件驱动，配合可选的 PHP 接口即可在线编辑保存；支持节日倒计时、每日格言、网址导航、网络搜索与必应每日壁纸。</p>
       <div class="about-badges">
-        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.8.18</span></span>
+        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.10.0</span></span>
         <span class="about-badge" id="aboutPhpBadge" hidden><span class="k">PHP 版本</span><span class="v v-orange" id="aboutPhpVer">—</span></span>
         <span class="about-badge"><span class="k">数据文件</span><span class="v v-purple">4 项</span></span>
         <span class="about-badge"><span class="k">运行模式</span><span class="v v-teal" id="aboutMode">本地</span></span>
@@ -941,6 +957,182 @@
   const $$ = (s,root=document)=>Array.from(root.querySelectorAll(s));
   const el = (tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
 
+  /* ---------- 多语言界面（中 / 英） ---------- */
+  const I18N={
+    zh:{
+      pageTitle:'随心远航 · 导航',holidaysTitle:'节日倒计时',mottoTitle:'每日格言',navTitle:'网址导航',searchTitle:'网络搜索',
+      timeFlow:'时间流转',dataSource:'数据来源',wallTitle:'壁纸照片墙',jumpSearch:'跳转到搜索',settingsTitlePlain:'页面设置',
+      aboutTitle:'关于随心远航',mottoRefresh:'🔄 换一句',mottoLoading:'正在加载格言…',footerData:'数据来自',
+      footerEdit:'HTTP 模式下点击模块图标可在线编辑',hashTitle:'生成保存密码哈希',backTop:'返回顶部',
+      settingsTitle:'⚙️ 页面设置',close:'关闭',opacityLabel:'模块透明度',opacityHint:'0 = 不透明，100 = 完全透明',
+      bgOpacityLabel:'背景图片透明度',styleLabel:'显示样式',styleDefault:'默认',styleGlass:'玻璃拟态',styleFlat:'扁平',
+      styleRounded:'圆润',styleOutline:'描边',btnStyleLabel:'按钮样式',btnPill:'胶囊',btnSquare:'方形',btnGradient:'渐变',
+      btnShadow:'立体',btnTransparent:'透明',themeLabel:'主题',themeLight:'☀️ 亮色',themeDark:'🌙 暗色',colorLabel:'主题色',
+      cCyan:'青',cBlue:'蓝',cViolet:'紫',cRose:'玫红',cOrange:'橙',cGreen:'绿',cSky:'天蓝',cIndigo:'靛蓝',cPink:'粉',
+      cAmber:'琥珀',cLime:'青柠',cSlate:'灰',cCyanTitle:'青色',cBlueTitle:'蓝色',cVioletTitle:'紫色',cRoseTitle:'玫红',
+      cOrangeTitle:'橙色',cGreenTitle:'绿色',cSkyTitle:'天蓝 · 清爽',cIndigoTitle:'靛蓝 · 沉稳',cPinkTitle:'粉色 · 柔和',
+      cAmberTitle:'琥珀 · 温暖',cLimeTitle:'青柠 · 活力',cSlateTitle:'石板灰 · 极简',
+      langLabel:'语言',bgStatsLabel:'背景与统计',wallSwitch:'必应每日壁纸',wallSwitchHint:'以 Bing 每日图片作为页面背景',
+      saveWallSwitch:'保存壁纸到服务器',saveWallHint:'仅 api.php 可用时生效，存入 image/ 目录',topSwitch:'显示最常访问',
+      topHint:'在网址导航顶部按点击次数排序列出',trackSwitch:'记录网址访问次数',trackHint:'仅 HTTP 模式且服务器支持时可用',
+      resetSettings:'恢复默认设置',resetDone:'已恢复默认设置',
+      editorAria:'编辑数据文件',editorTitle:'编辑数据',editPwdPlaceholder:'输入密码',savePwdAria:'保存密码',
+      fileContentAria:'文件内容',editorTip:'修改后点击保存，页面将自动更新',editorCancel:'放弃',editorSave:'💾 保存',
+      editorDownload:'📥 下载 md',editorTipHttp:'输入密码后点击保存，页面将自动更新',
+      editorTipStatic:'当前为静态服务，无在线保存接口；点「下载 md」保存文件后手动替换，或部署 api.php 到支持 PHP 的服务器以支持直接保存',
+      downloaded:'📥 已下载 {f}.md，请手动替换 data/ 下的同名文件',saving:'保存中…',wrongPwd:'密码错误',
+      saved:'💾 已保存并更新 {f}.md',saveFailTip:'在线保存失败，已切换为下载模式（请确认 api.php 已部署且 data/ 目录可写）',
+      saveFailToast:'⚠️ 在线保存失败，已下载 {f}.md，请手动替换',editFileTitle:'点击编辑 {f}.md',
+      editGeneric:'编辑 {f}.md',editHolidays:'📅 节日倒计时 · holidays.md',editProverb:'📖 每日格言 · proverb.md',
+      editNav:'🧭 网址导航 · nav.md',editSearch:'🔍 网络搜索 · search.md',httpMode:'🌐 HTTP',localMode:'📄 本地',
+      aboutDesc:'一个轻量、开箱即用的本地导航主页。由四个 Markdown 文件驱动，配合可选的 PHP 接口即可在线编辑保存；支持节日倒计时、每日格言、网址导航、网络搜索与必应每日壁纸。',
+      versionLabel:'程序版本',phpVersionLabel:'PHP 版本',dataFilesLabel:'数据文件',dataFilesCount:'4 项',
+      runModeLabel:'运行模式',dataCountsAria:'当前数据数量',countHolidays:'📅节日:',countMotto:'📖格言:',
+      countNav:'🧭网址:',countSearch:'🔍搜索:',featuresTitle:'主要功能',shortcutsTitle:'快捷键',
+      feature1:'节日倒计时：显示临近节日',feature2:'每日格言：每天显示一条格言警句',
+      feature3:'网址导航 / 网络搜索：分类展示，支持自定义样式',feature4:'键盘导航：字母 / 拼音 / 短语定位，方向键跳转',
+      feature5:'在线编辑与访问统计（需 PHP 支持）',feature6:'亮暗主题、透明度与壁纸自由调节',
+      shortcut1:'输入字母或拼音（如 <kbd>migu</kbd>或<kbd>mg</kbd>）定位“咪咕”按钮',
+      shortcut2:'<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 在匹配项间跳转',
+      shortcut3:'<kbd>Enter</kbd> 打开网址 / 进入搜索框',shortcut4:'<kbd>Backspace</kbd> 退格重新匹配',
+      shortcut5:'<kbd>Esc</kbd> 清除定位 / 关闭弹窗',
+      hashTip:'输入新密码生成 bcrypt 哈希（不可逆），复制后替换 <code class="pw-code-gray">api.php</code> 中的 <code class="pw-code-orange">$PASSWORD_HASH</code>；前端编辑框仍输入明文密码。',
+      hashPwdPlaceholder:'输入要设置的保存密码',hashPwdAria:'输入要生成哈希的密码',hashGen:'生成哈希',hashCopy:'📋 复制',
+      hashNa:'当前为本地/静态模式，无法在线生成哈希。请将页面部署到支持 PHP 的服务器后使用。',
+      hashNoPwd:'请先输入密码',hashGenerating:'生成中…',hashDone:'已生成，复制后替换 api.php 的 $PASSWORD_HASH',
+      hashFail:'生成失败（HTTP {n}）',hashRequestFail:'请求失败，请确认接口可用',hashCopied:'已复制到剪贴板',
+      hashCopyFail:'复制失败，请手动选择哈希文本',
+      wallLoading:'加载中…',wallEmpty:'暂无保存的壁纸。开启「保存壁纸到服务器」后，每天必应壁纸会自动存入 <code>image/</code> 目录。',
+      wallFail:'读取失败，请确认 api.php 可访问且 image/ 目录可读。',wallCount:'· {n} 张',wallView:'点击在新窗口查看大图：',
+      wallDefaultLabel:'必应每日壁纸',liveFile:'实时文件（HTTP 模式）',noMotto:'暂无格言数据',todayIs:'今天是 {n}',
+      noHoliday:'暂无节日数据',days:'天',collapse:'收起',expandAll:'全部展开 ({n})',arrived:'🎉 已到来',
+      mostVisited:'最常访问',byClicks:'· 按点击次数',visits:'{n} 次访问',unnamed:'未命名',noNav:'暂无导航数据',
+      searchPlaceholder:'搜索 {n}',searchAria:'{n} 搜索',searchBtn:'搜索',noSearch:'暂无搜索数据',
+      weekdays:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],dateFmt:'{y}年{m}月{d}日 {w}'
+    },
+    en:{
+      pageTitle:'Sailing · Navigation',holidaysTitle:'Countdown',mottoTitle:'Daily Quote',navTitle:'Bookmarks',searchTitle:'Web Search',
+      timeFlow:'Time flow',dataSource:'Data source',wallTitle:'Wallpaper Gallery',jumpSearch:'Jump to search',settingsTitlePlain:'Settings',
+      aboutTitle:'About Sailing',mottoRefresh:'🔄 Another',mottoLoading:'Loading quote…',footerData:'Data from',
+      footerEdit:'Click module icons to edit online in HTTP mode',hashTitle:'Generate save-password hash',backTop:'Back to top',
+      settingsTitle:'⚙️ Settings',close:'Close',opacityLabel:'Panel opacity',opacityHint:'0 = opaque, 100 = fully transparent',
+      bgOpacityLabel:'Background opacity',styleLabel:'Display style',styleDefault:'Default',styleGlass:'Glass',styleFlat:'Flat',
+      styleRounded:'Rounded',styleOutline:'Outline',btnStyleLabel:'Button style',btnPill:'Pill',btnSquare:'Square',btnGradient:'Gradient',
+      btnShadow:'Raised',btnTransparent:'Transparent',themeLabel:'Theme',themeLight:'☀️ Light',themeDark:'🌙 Dark',colorLabel:'Accent color',
+      cCyan:'Cyan',cBlue:'Blue',cViolet:'Violet',cRose:'Rose',cOrange:'Orange',cGreen:'Green',cSky:'Sky',cIndigo:'Indigo',cPink:'Pink',
+      cAmber:'Amber',cLime:'Lime',cSlate:'Slate',cCyanTitle:'Cyan',cBlueTitle:'Blue',cVioletTitle:'Violet',cRoseTitle:'Rose',
+      cOrangeTitle:'Orange',cGreenTitle:'Green',cSkyTitle:'Sky · fresh',cIndigoTitle:'Indigo · calm',cPinkTitle:'Pink · soft',
+      cAmberTitle:'Amber · warm',cLimeTitle:'Lime · lively',cSlateTitle:'Slate · minimal',
+      langLabel:'Language',bgStatsLabel:'Background & stats',wallSwitch:'Bing daily wallpaper',wallSwitchHint:'Use Bing daily image as page background',
+      saveWallSwitch:'Save wallpaper to server',saveWallHint:'Requires api.php; stored in image/',topSwitch:'Show most visited',
+      topHint:'List top-clicked links above bookmarks',trackSwitch:'Track link clicks',trackHint:'Available in HTTP mode with server support',
+      resetSettings:'Reset to defaults',resetDone:'Settings restored to defaults',
+      editorAria:'Edit data file',editorTitle:'Edit data',editPwdPlaceholder:'Enter password',savePwdAria:'Save password',
+      fileContentAria:'File content',editorTip:'Click Save to update the page',editorCancel:'Discard',editorSave:'💾 Save',
+      editorDownload:'📥 Download md',editorTipHttp:'Enter password and click Save to update the page',
+      editorTipStatic:'Static hosting detected: no online save. Download the md and replace it manually, or deploy api.php on PHP to enable direct saving.',
+      downloaded:'📥 Downloaded {f}.md; replace the file in data/ manually',saving:'Saving…',wrongPwd:'Wrong password',
+      saved:'💾 Saved and updated {f}.md',saveFailTip:'Online save failed; switched to download mode (check api.php and data/ permissions)',
+      saveFailToast:'⚠️ Online save failed; downloaded {f}.md, replace it manually',editFileTitle:'Click to edit {f}.md',
+      editGeneric:'Edit {f}.md',editHolidays:'📅 Countdown · holidays.md',editProverb:'📖 Daily Quote · proverb.md',
+      editNav:'🧭 Bookmarks · nav.md',editSearch:'🔍 Web Search · search.md',httpMode:'🌐 HTTP',localMode:'📄 Local',
+      aboutDesc:'A lightweight, ready-to-use local navigation page. Driven by four Markdown files, with an optional PHP API for online editing. Includes countdown, daily quote, bookmarks, web search and Bing daily wallpaper.',
+      versionLabel:'Version',phpVersionLabel:'PHP version',dataFilesLabel:'Data files',dataFilesCount:'4 files',
+      runModeLabel:'Mode',dataCountsAria:'Current data counts',countHolidays:'📅 Holidays:',countMotto:'📖 Quotes:',
+      countNav:'🧭 Links:',countSearch:'🔍 Searches:',featuresTitle:'Features',shortcutsTitle:'Shortcuts',
+      feature1:'Countdown: upcoming holidays',feature2:'Daily quote: one quote each day',
+      feature3:'Bookmarks / search: grouped, customizable styles',feature4:'Keyboard nav: letters / pinyin / phrases, arrow keys',
+      feature5:'Online editing & click stats (requires PHP)',feature6:'Light/dark theme, opacity and wallpaper controls',
+      shortcut1:'Type letters or pinyin (e.g. <kbd>migu</kbd> or <kbd>mg</kbd>) to locate a button',
+      shortcut2:'<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move between matches',
+      shortcut3:'<kbd>Enter</kbd> open link / focus search',shortcut4:'<kbd>Backspace</kbd> backspace to rematch',
+      shortcut5:'<kbd>Esc</kbd> clear match / close dialog',
+      hashTip:'Enter a new password to generate a bcrypt hash (irreversible), then copy it to replace <code class="pw-code-gray">api.php</code> > <code class="pw-code-orange">$PASSWORD_HASH</code>; the editor still takes the plain password.',
+      hashPwdPlaceholder:'Enter new save password',hashPwdAria:'Password to hash',hashGen:'Generate hash',hashCopy:'📋 Copy',
+      hashNa:'Local/static mode: online hash generation unavailable. Deploy to a PHP server first.',
+      hashNoPwd:'Enter a password first',hashGenerating:'Generating…',hashDone:'Generated; copy and replace $PASSWORD_HASH in api.php',
+      hashFail:'Generation failed (HTTP {n})',hashRequestFail:'Request failed; check API availability',hashCopied:'Copied to clipboard',
+      hashCopyFail:'Copy failed; select the hash manually',
+      wallLoading:'Loading…',wallEmpty:'No saved wallpapers yet. Enable "Save wallpaper to server" to store daily Bing images in image/.',
+      wallFail:'Load failed; check api.php access and image/ readability.',wallCount:'· {n} images',wallView:'Click to open full image in a new tab: ',
+      wallDefaultLabel:'Bing daily wallpaper',liveFile:'Live file (HTTP mode)',noMotto:'No quote data',todayIs:'Today: {n}',
+      noHoliday:'No holiday data',days:' days',collapse:'Collapse',expandAll:'Show all ({n})',arrived:'🎉 Today',
+      mostVisited:'Most visited',byClicks:'· by clicks',visits:'{n} visits',unnamed:'Untitled',noNav:'No link data',
+      searchPlaceholder:'Search {n}',searchAria:'{n} search',searchBtn:'Search',noSearch:'No search data',
+      weekdays:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dateFmt:'{m}/{d}/{y} {w}'
+    }
+  };
+  const COLOR_KEYS=['cCyan','cBlue','cViolet','cRose','cOrange','cGreen','cSky','cIndigo','cPink','cAmber','cLime','cSlate'];
+  function t(key,vars){
+    const dict=(settings&&settings.lang==='en')?I18N.en:I18N.zh;
+    let s=dict[key]||I18N.zh[key]||key;
+    if(vars)Object.keys(vars).forEach(k=>{s=s.split('{'+k+'}').join(String(vars[k]));});
+    return s;
+  }
+  function _setText(e,key){if(e)e.textContent=t(key);}
+  function _setAttr(e,attr,key){if(e)e.setAttribute(attr,t(key));}
+  function _firstText(e,val){if(!e)return;for(const n of e.childNodes){if(n.nodeType===3&&n.nodeValue.trim()){n.nodeValue=val;return;}}}
+  function applyLang(){
+    const lang=(settings&&settings.lang==='en')?'en':'zh';
+    document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+    document.title=t('pageTitle');
+    const titles={'#holidays .panel-title':'holidaysTitle','#motto .panel-title':'mottoTitle','#nav .panel-title':'navTitle','#search .panel-title':'searchTitle'};
+    Object.keys(titles).forEach(sel=>{const e=$(sel);if(e)_firstText(e,t(titles[sel]));});
+    _setAttr($('.yin-yang'),'title','timeFlow');
+    _setAttr($('#sourceChip'),'title','dataSource');
+    [['#wallpaperBtn','wallTitle'],['#jumpSearch','jumpSearch'],['#gearBtn','settingsTitlePlain'],['#navBoat','aboutTitle']].forEach(p=>{
+      _setAttr($(p[0]),'title',p[1]);_setAttr($(p[0]),'aria-label',p[1]);
+    });
+    _setText($('#mottoRefresh'),'mottoRefresh');
+    // 格言正文是数据内容，不随界面语言翻译；仅在尚未加载时显示占位文案
+    if(!mottoState.list.length)_setText($('#mottoText'),'mottoLoading');
+    const foot=$('footer');
+    if(foot){const ns=[];for(const n of foot.childNodes)if(n.nodeType===3&&n.nodeValue.trim())ns.push(n);
+      if(ns[0])ns[0].nodeValue=t('footerData')+' ';if(ns[1])ns[1].nodeValue=' · '+t('footerEdit')+' · ';}
+    _setAttr($('#backtop'),'title','backTop');
+    _setAttr($('.settings-modal'),'aria-label','settingsTitlePlain');
+    _setText($('.settings-head h3'),'settingsTitle');
+    $$('[aria-label="关闭"]').forEach(e=>_setAttr(e,'aria-label','close'));
+    const labels=$$('#settingsOverlay .setting-row > label');
+    ['langLabel','styleLabel','btnStyleLabel','opacityLabel','themeLabel','colorLabel','bgOpacityLabel','bgStatsLabel'].forEach((k,i)=>{
+      if(i===3||i===6)_firstText(labels[i],t(k));else _setText(labels[i],k);
+    });
+    $$('#settingsOverlay .setting-row > div[style]').forEach(e=>_setText(e,'opacityHint'));
+    const pick=(sel,keys)=>{$$(sel).forEach((e,i)=>{if(keys[i])_setText(e,keys[i]);});};
+    pick('#styleOptions .choice',['styleDefault','styleGlass','styleFlat','styleRounded','styleOutline']);
+    pick('#btnStyleOptions .choice',['styleDefault','btnPill','btnSquare','styleOutline','btnGradient','btnShadow','btnTransparent']);
+    pick('#themeOptions .choice',['themeLight','themeDark']);
+    $$('#colorOptions .choice').forEach((e,i)=>{const k=COLOR_KEYS[i];if(!k)return;
+      const ns=[];for(const n of e.childNodes)if(n.nodeType===3&&n.nodeValue.trim())ns.push(n);
+      if(ns[0])ns[0].nodeValue=t(k);_setAttr(e,'title',k+'Title');});
+    const sws=$$('.sw-label');
+    [['wallSwitch','wallSwitchHint'],['saveWallSwitch','saveWallHint'],['topSwitch','topHint'],['trackSwitch','trackHint']].forEach((pair,i)=>{
+      const e=sws[i];if(!e)return;_firstText(e,t(pair[0]));const sm=e.querySelector('small');if(sm)_setText(sm,pair[1]);
+    });
+    _setText($('#settingsReset'),'resetSettings');
+    $$('#langOptions .choice').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+    _setAttr($('.editor-modal'),'aria-label','editorAria');
+    _setText($('#editorTitle'),'editorTitle');
+    _setAttr($('#editorPwd'),'placeholder','editPwdPlaceholder');_setAttr($('#editorPwd'),'aria-label','savePwdAria');
+    _setAttr($('#editorText'),'aria-label','fileContentAria');
+    _setText($('#editorTip'),'editorTip');_setText($('#editorCancel'),'editorCancel');_setText($('#editorSave'),'editorSave');
+    _setAttr($('.about-modal'),'aria-label','aboutTitle');_setText($('.about-modal h3'),'aboutTitle');
+    _setText($('.about-desc'),'aboutDesc');
+    const ks=$$('.about-badge .k');['versionLabel','phpVersionLabel','dataFilesLabel','runModeLabel'].forEach((k,i)=>_setText(ks[i],k));
+    const vs=$$('.about-badge .v');_setText(vs[2],'dataFilesCount');
+    _setAttr($('.about-data-counts'),'aria-label','dataCountsAria');
+    const cs=$$('.about-data-counts>span:not(.dot)');['countHolidays','countMotto','countNav','countSearch'].forEach((k,i)=>_firstText(cs[i],t(k)));
+    const hs=$$('.about-cols h4');_setText(hs[0],'featuresTitle');_setText(hs[1],'shortcutsTitle');
+    const fl=$$('.about-cols>div:first-child li');['feature1','feature2','feature3','feature4','feature5','feature6'].forEach((k,i)=>_setText(fl[i],k));
+    const sl=$$('.about-cols>div:last-child li');['shortcut1','shortcut2','shortcut3','shortcut4','shortcut5'].forEach((k,i)=>{if(sl[i])sl[i].innerHTML=t(k);});
+    _setAttr($('.pw-modal'),'aria-label','hashTitle');_setText($('.pw-modal h3'),'hashTitle');
+    const ptip=$('.pw-tip');if(ptip)ptip.innerHTML=t('hashTip');
+    _setAttr($('#hashPwd'),'placeholder','hashPwdPlaceholder');_setAttr($('#hashPwd'),'aria-label','hashPwdAria');
+    _setText($('#hashGen'),'hashGen');_setText($('#hashCopy'),'hashCopy');_setText($('#pwNa'),'hashNa');
+    _setAttr($('.wall-modal'),'aria-label','wallTitle');_setText($('.wall-modal h3'),'wallTitle');
+    _setText($('#wallLoading'),'wallLoading');const we=$('#wallEmpty');if(we)we.innerHTML=t('wallEmpty');
+  }
+
   // 网址判定：只要包含 "/" 即为有效网址（含相对 URL，如 ./a.html、/path、search?q=a/b）
   function isUrl(s){return String(s||'').indexOf('/')>=0;}
   function cssLike(s){return /(color|background|border|font|radius|padding|margin|width|height|shadow|opacity|display|align|weight)\s*[:;]/i.test(String(s||''));}
@@ -998,7 +1190,7 @@
     const list=listItems(md).map(l=>fields(l,'|')).filter(f=>f[0]);
     dataCounts.motto=list.length;updateDataBadges();
     const textEl=$('#mottoText'),hintEl=$('#mottoHint');
-    if(!list.length){textEl.textContent='暂无格言数据';hintEl.textContent='';mottoState.list=[];mottoState.show=null;return;}
+    if(!list.length){textEl.textContent=t('noMotto');hintEl.textContent='';mottoState.list=[];mottoState.show=null;return;}
     const dayIndex=dayNumber();
     const show=()=>{
       const f=list[mottoState.current];
@@ -1058,10 +1250,10 @@
     // 当天节日：在“全部展开”按钮后显示“今天是 xxxx”，多个以顿号连接
     const note=$('#todayNote');
     const todayNames=list.filter(h=>h.diff===0).map(h=>h.name);
-    if(todayNames.length){note.textContent='今天是 '+todayNames.join('、');note.title=note.textContent;note.hidden=false;}
+    if(todayNames.length){note.textContent=t('todayIs',{n:todayNames.join('、')});note.title=note.textContent;note.hidden=false;}
     else{note.textContent='';note.hidden=true;}
     const btn=$('#holidayExpand');
-    if(!list.length){grid.innerHTML='';grid.appendChild(el('div','empty','暂无节日数据'));btn.textContent='';return;}
+    if(!list.length){grid.innerHTML='';grid.appendChild(el('div','empty',t('noHoliday')));btn.textContent='';return;}
     // 结构签名：名称 + 目标时间戳序列（不含天数）——天数每天变但结构不变
     const sig=list.map(h=>h.rawName+'@'+h.target.getTime()).join('|');
     // 分钟级刷新且结构未变：只更新数字与"今天"样式，不重建 DOM / 不重新拟合宽度，避免时间方块跳动
@@ -1085,7 +1277,7 @@
         const card=el('div','holiday-card'+(h.diff===0?' today':''));
         if(h.style)card.style.cssText=safeCss(h.style);
         const top=el('div','card-top');
-        const num=el('div','num');num.appendChild(document.createTextNode(String(h.diff)));num.appendChild(el('small','','天'));
+        const num=el('div','num');num.appendChild(document.createTextNode(String(h.diff)));num.appendChild(el('small','',t('days')));
         top.appendChild(num);
         if(i===0){const badge=el('div','live-badge','');badge.id='liveBadge';top.appendChild(badge);}
         card.appendChild(top);card.appendChild(el('div','name',h.name));
@@ -1094,13 +1286,13 @@
         if(h.hint)card.appendChild(el('div','hint',h.hint));
         grid.appendChild(card);
       });
-      btn.textContent=list.length>12?(holidayExpanded?'收起':'全部展开 ('+list.length+')'):'';
+      btn.textContent=list.length>12?(holidayExpanded?t('collapse'):t('expandAll',{n:list.length})):'';
       if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
       const target=list[0].target;
       const tick=()=>{
         const badge=$('#liveBadge');if(!badge)return;
         const ms=target.getTime()-Date.now();
-        if(ms<=0){badge.textContent='🎉 已到来';return;}
+        if(ms<=0){badge.textContent=t('arrived');return;}
         const s=Math.floor(ms/1000);
         const hh=String(Math.floor(s%86400/3600)).padStart(2,'0');
         const mm=String(Math.floor(s%3600/60)).padStart(2,'0');
@@ -1180,8 +1372,8 @@
       const topCat=el('div','nav-category');
       const head=el('div','nav-cat-head');
       head.appendChild(el('span','nav-cat-bar'));
-      head.appendChild(el('span','nav-cat-name','最常访问'));
-      head.appendChild(el('span','nav-cat-hint count','· 按点击次数'));
+      head.appendChild(el('span','nav-cat-name',t('mostVisited')));
+      head.appendChild(el('span','nav-cat-hint count',t('byClicks')));
       topCat.appendChild(head);
       const links=el('div','nav-links top-links');
       topVisited.forEach(item=>{
@@ -1192,7 +1384,7 @@
         if(u){a.href=u;a.target='_blank';a.rel='noopener noreferrer';}else{a.href='#';a.style.opacity='.45';}
         if(orig&&orig.hint)a.title=orig.hint;                 // 原始提示
         if(orig&&orig.style)a.style.cssText+=safeCss(orig.style); // 原始自定义样式
-        if(!a.title)a.title=(item.count||0)+' 次访问';
+        if(!a.title)a.title=t('visits',{n:item.count||0});
         // 与分类内链接一致：点击「最常访问」项同样上报统计并刷新排行
         if(u)a.addEventListener('click',()=>recordVisit(u,name));
         links.appendChild(a);
@@ -1207,7 +1399,7 @@
       if(fs.length===1||!isUrl(fs[1])){
         const m=meta(fs);cat=el('div','nav-category');
         const head=el('div','nav-cat-head');head.appendChild(el('span','nav-cat-bar'));
-        head.appendChild(el('span','nav-cat-name',fs[0]||'未命名'));
+        head.appendChild(el('span','nav-cat-name',fs[0]||t('unnamed')));
         if(m.hint)head.appendChild(el('span','nav-cat-hint','— '+m.hint));
         if(m.style)head.style.cssText=safeCss(m.style);
         cat.appendChild(head);
@@ -1223,11 +1415,13 @@
         cat._links.appendChild(a);
       }
     });
-    if(!box.children.length)box.appendChild(el('div','empty','暂无导航数据'));
+    if(!box.children.length)box.appendChild(el('div','empty',t('noNav')));
   }
 
   /* ---------- 网络搜索 ---------- */
+  let searchMdCache=''; // 缓存搜索数据，供切换语言时重绘
   function renderSearch(md){
+    searchMdCache=md||'';
     const box=$('#searchContainer');box.innerHTML='';let cat=null;
     const rowsSearch=listItems(md).map(l=>fields(l,'|'));
     dataCounts.search=rowsSearch.filter(fs=>fs.length>=2&&isUrl(fs[1])).length;updateDataBadges();
@@ -1241,9 +1435,9 @@
         const url=fs[1],name=fs[0],hint=fs[2]||'';
         const inputStyle=cssLike(fs[3])?fs[3]:'';const btnStyle=cssLike(fs[4])?fs[4]:'';
         const item=el('div','search-item');item.appendChild(el('span','sname',name));
-        const input=el('input');input.type='text';input.placeholder=hint||('搜索 '+name);input.setAttribute('aria-label',name+' 搜索');
+        const input=el('input');input.type='text';input.placeholder=hint||t('searchPlaceholder',{n:name});input.setAttribute('aria-label',t('searchAria',{n:name}));
         if(inputStyle)input.style.cssText=safeCss(inputStyle);
-        const btn=el('button','','搜索');if(btnStyle)btn.style.cssText=safeCss(btnStyle);
+        const btn=el('button','',t('searchBtn'));if(btnStyle)btn.style.cssText=safeCss(btnStyle);
         const go=()=>{
           const q=input.value.trim();if(!q){input.focus();return;}
           const target=url.includes('%1')?url.replace(/%1/g,encodeURIComponent(q)):url+encodeURIComponent(q);
@@ -1253,7 +1447,7 @@
         item.appendChild(input);item.appendChild(btn);cat._grid.appendChild(item);
       }
     });
-    if(!box.children.length)box.appendChild(el('div','empty','暂无搜索数据'));
+    if(!box.children.length)box.appendChild(el('div','empty',t('noSearch')));
   }
 
   /* ---------- 壁纸（图片直链 + 可选本地保存） ---------- */
@@ -1322,10 +1516,12 @@
       }
     }catch(e){}
   }
+  // 底部壁纸说明文字随界面语言：英文界面取 en-US 市场，中文取 zh-CN
+  const wallMkt=()=>(settings&&settings.lang==='en')?'en-US':'zh-CN';
   async function refreshWallpaper(){
     try{
       const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);
-      const res=await fetch('https://bing.biturl.top/?resolution=1920&format=json&index=0&mkt=zh-CN',{signal:ctl.signal,cache:'no-store'});
+      const res=await fetch('https://bing.biturl.top/?resolution=1920&format=json&index=0&mkt='+wallMkt(),{signal:ctl.signal,cache:'no-store'});
       clearTimeout(t);if(!res.ok)return;
       const j=await res.json();
       if(!j.url)return;
@@ -1424,14 +1620,13 @@
     if(location.protocol!=='http:'&&location.protocol!=='https:')return false;
     try{
       const t=await fetchAll();applyData(t);
-      $('#sourceChip').textContent='🌐';$('#sourceChip').title='实时文件（HTTP 模式）';
+      $('#sourceChip').textContent='🌐';$('#sourceChip').title=t('liveFile');
       return true;
     }catch(e){return false;}
   }
 
   /* ---------- HTTP 模式：点击模块 emoji 在线编辑对应 md ---------- */
   const EDIT_FILES={holidays:'holidays',motto:'proverb',nav:'nav',search:'search'};
-  const EDIT_TITLES={holidays:'📅 节日倒计时 · holidays.md',proverb:'📖 每日格言 · proverb.md',nav:'🧭 网址导航 · nav.md',search:'🔍 网络搜索 · search.md'};
   let editingFile='';
   // 候选保存接口：PHP 文件优先（适配各类 PHP 服务器），旧端点兜底以兼容已有部署
   const SAVE_ENDPOINTS=[
@@ -1477,7 +1672,7 @@
   }
   // 统一更新关于框徽章：phpVersion 可能由异步探测稍后填充，故在探测完成后也会再次调用
   function updateAboutBadges(){
-    if($('#aboutMode'))$('#aboutMode').textContent=IS_HTTP?'🌐 HTTP':'📄 本地';
+    if($('#aboutMode'))$('#aboutMode').textContent=t(IS_HTTP?'httpMode':'localMode');
     // 🔑 按钮仅在 HTTP 模式且探测到 api.php 接口时显示，否则隐藏
     const apiReady=IS_HTTP&&saveApiOk===true;
     const ptr=$('#pwTrigger');if(ptr)ptr.hidden=!apiReady;
@@ -1522,7 +1717,8 @@
   }
   async function openEditor(file){
     editingFile=file;
-    $('#editorTitle').textContent=EDIT_TITLES[file]||('编辑 '+file+'.md');
+    const EDIT_TITLES={holidays:t('editHolidays'),proverb:t('editProverb'),nav:t('editNav'),search:t('editSearch')};
+    $('#editorTitle').textContent=EDIT_TITLES[file]||t('editGeneric',{f:file});
     const ta=$('#editorText');ta.value='';
     try{
       const r=await fetch('data/'+file+'.md?t='+Date.now(),{cache:'no-store'});
@@ -1531,10 +1727,8 @@
     const ok=await checkSaveApi();
     $('#editorPwd').value='';
     $('#editorPwd').style.display=ok?'':'none'; // 下载模式无需密码
-    $('#editorSave').textContent=ok?'💾 保存':'📥 下载 md';
-    $('#editorTip').textContent=ok
-      ?'输入密码后点击保存，页面将自动更新'
-      :'当前为静态服务，无在线保存接口；点「下载 md」保存文件后手动替换，或部署 api.php 到支持 PHP 的服务器以支持直接保存';
+    $('#editorSave').textContent=t(ok?'editorSave':'editorDownload');
+    $('#editorTip').textContent=t(ok?'editorTipHttp':'editorTipStatic');
     $('#editorOverlay').classList.add('show');
     setTimeout(()=>{ta.focus();ta.setSelectionRange(0,0);},60);
   }
@@ -1552,11 +1746,11 @@
     // 静态服务无保存接口：降级为下载文件，不报 404
     if(!(await checkSaveApi())){
       downloadMd(saved,content);
-      showToast('📥 已下载 '+saved+'.md，请手动替换 data/ 下的同名文件');
+      showToast(t('downloaded',{f:saved}));
       return;
     }
     const btn=$('#editorSave'),pwd=$('#editorPwd').value;
-    btn.disabled=true;btn.textContent='保存中…';
+    btn.disabled=true;btn.textContent=t('saving');
     try{
       const r=await fetch(saveBase.save||'/api/save',{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -1564,7 +1758,7 @@
       });
       const j=await r.json().catch(()=>({}));
       if(r.status===403){ // 密码错误：保留编辑界面，不降级下载
-        showToast('🔒 '+(j.error||'密码错误'));
+        showToast('🔒 '+(j.error||t('wrongPwd')));
         $('#editorPwd').value='';
         setTimeout(()=>$('#editorPwd').focus(),0);
         return;
@@ -1575,15 +1769,15 @@
       applyData(t);
       $('#editorPwd').value='';
       closeEditor();
-      showToast('💾 已保存并更新 '+saved+'.md');
+      showToast(t('saved',{f:saved}));
     }catch(e){
       saveApiOk=false;
-      $('#editorSave').textContent='📥 下载 md';
-      $('#editorTip').textContent='在线保存失败，已切换为下载模式（请确认 api.php 已部署且 data/ 目录可写）';
+      $('#editorSave').textContent=t('editorDownload');
+      $('#editorTip').textContent=t('saveFailTip');
       downloadMd(saved,content);
-      showToast('⚠️ 在线保存失败，已下载 '+saved+'.md，请手动替换');
+      showToast(t('saveFailToast',{f:saved}));
     }finally{
-      btn.disabled=false;btn.textContent=saveApiOk?'💾 保存':'📥 下载 md';
+      btn.disabled=false;btn.textContent=t(saveApiOk?'editorSave':'editorDownload');
     }
   }
   function initEditor(){
@@ -1593,7 +1787,7 @@
       const em=$('#'+id+' .emoji');
       if(!em)return;
       em.dataset.edit=EDIT_FILES[id];
-      em.title='点击编辑 '+EDIT_FILES[id]+'.md';
+      em.title=t('editFileTitle',{f:EDIT_FILES[id]});
       em.onclick=e=>{e.stopPropagation();openEditor(EDIT_FILES[id]);};
     });
     $('#editorSave').onclick=saveEditor;
@@ -1607,12 +1801,17 @@
   /* ---------- 设置（localStorage 持久化） ---------- */
   const SKEY='navPageSettings';
   // 45% 透明 = 55% 不透明，与旧版默认观感一致
-  const DEFAULTS={opacity:45,bgOpacity:0,style:'default',btnStyle:'default',theme:'light',color:'cyan',showTop:true,trackHits:true,useWallpaper:true,saveWallpaper:true};
+  const DEFAULTS={opacity:45,bgOpacity:0,style:'default',btnStyle:'default',theme:'light',color:'cyan',lang:'zh',showTop:true,trackHits:true,useWallpaper:true,saveWallpaper:true};
   // 主题色对应的浏览器主题色（meta theme-color）
   const COLOR_META={cyan:'#0ea5a4',blue:'#2563eb',violet:'#7c3aed',rose:'#e11d48',orange:'#ea580c',green:'#16a34a',sky:'#0284c7',indigo:'#4f46e5',pink:'#db2777',amber:'#d97706',lime:'#65a30d',slate:'#475569'};
   let settings;
   try{settings=Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(SKEY)||'{}'));}
   catch(e){settings=Object.assign({},DEFAULTS);}
+  // 首次运行：按系统/浏览器语言选择界面语言（优先取偏好语言列表首项），英文环境用英文，其余回退中文
+  if(!localStorage.getItem(SKEY)){
+    const sysLang=(navigator.languages&&navigator.languages[0])||navigator.language||'';
+    settings.lang=/^en([-_]|$)/i.test(sysLang)?'en':'zh';
+  }
   function applySettings(){
     // 语义反转：0 = 不透明(alpha=1)，100 = 完全透明(alpha=0)
     document.documentElement.style.setProperty('--card-opacity',(1-settings.opacity/100).toFixed(2));
@@ -1666,6 +1865,16 @@
     $$('#styleOptions .choice').forEach(b=>b.onclick=()=>{settings.style=b.dataset.style;applySettings();});
     $$('#btnStyleOptions .choice').forEach(b=>b.onclick=()=>{settings.btnStyle=b.dataset.btnstyle;applySettings();});
     $$('#themeOptions .choice').forEach(b=>b.onclick=()=>{settings.theme=b.dataset.theme;applySettings();});
+    // 切换语言不关闭设置弹窗：即时重绘所有含翻译文本的模块，并重新拉取对应语种的壁纸说明
+    $$('#langOptions .choice').forEach(b=>b.onclick=()=>{
+      if(settings.lang===b.dataset.lang)return;
+      settings.lang=b.dataset.lang;applySettings();applyLang();setDate();
+      if(mottoState.list.length&&mottoState.show)mottoState.show();
+      if(holidayMdCache)renderHolidays(holidayMdCache);
+      if(lastNavMd)renderNav(lastNavMd);
+      if(searchMdCache)renderSearch(searchMdCache);
+      refreshWallpaper();
+    });
     $$('#colorOptions .choice').forEach(b=>b.onclick=()=>{settings.color=b.dataset.color;applySettings();});
     const bindSwitch=(sel,key,after)=>{
       const row=$(sel);if(!row)return;
@@ -1683,7 +1892,7 @@
       if(settings.useWallpaper)refreshWallpaper(); // 重新开启时拉取壁纸
     });
     bindSwitch('#rowSaveWallpaper','saveWallpaper');
-    $('#settingsReset').onclick=()=>{settings=Object.assign({},DEFAULTS);applySettings();loadTop().then(()=>renderNav(lastNavMd));refreshWallpaper();showToast('已恢复默认设置');};
+    $('#settingsReset').onclick=()=>{settings=Object.assign({},DEFAULTS);applySettings();loadTop().then(()=>renderNav(lastNavMd));refreshWallpaper();showToast(t('resetDone'));};
     const overlay=$('#settingsOverlay');
     $('#gearBtn').onclick=()=>overlay.classList.add('show');
     // 🔗 快速跳转到搜索模块
@@ -1716,15 +1925,15 @@
       loading.hidden=true;
       if(!r.ok||!j.ok||!Array.isArray(j.wallpapers))throw new Error('bad');
       const list=j.wallpapers;
-      count.textContent='· '+list.length+' 张';
+      count.textContent=t('wallCount',{n:list.length});
       if(!list.length){empty.hidden=false;return;}
       list.forEach(w=>{
         const src=encodeURI(w.path||('./image/'+w.name));
-        const label=w.desc||w.name||'必应每日壁纸';
+        const label=w.desc||w.name||t('wallDefaultLabel');
         const item=el('div','wall-item');
         const link=el('a','wall-frame');
         link.href=src;link.target='_blank';link.rel='noopener noreferrer';
-        link.title='点击在新窗口查看大图：'+label;
+        link.title=t('wallView')+label;
         link.setAttribute('aria-label',link.title);
         const img=el('img');img.src=src;img.alt=label;img.loading='lazy';
         link.appendChild(img);item.appendChild(link);
@@ -1735,7 +1944,7 @@
       });
     }catch(e){
       loading.hidden=true;empty.hidden=false;
-      empty.textContent='读取失败，请确认 api.php 可访问且 image/ 目录可读。';
+      empty.textContent=t('wallFail');
     }
   }
 
@@ -1949,20 +2158,20 @@
     function showHashMsg(text,cls){hashMsg.textContent=text||'';hashMsg.className='ht-msg'+(cls?' '+cls:'');}
     if($('#hashGen'))$('#hashGen').onclick=async()=>{
       const pwd=hashPwd?hashPwd.value:'';
-      if(!pwd){showHashMsg('请先输入密码','err');return;}
-      showHashMsg('生成中…');
+      if(!pwd){showHashMsg(t('hashNoPwd'),'err');return;}
+      showHashMsg(t('hashGenerating'));
       try{
         const r=await fetch(hashEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({password:pwd})});
         const j=await r.json().catch(()=>({}));
         if(r.ok&&j.ok&&j.hash){
           hashOut.textContent=j.hash;hashOut.hidden=false;hashCopy.hidden=false;
-          showHashMsg('已生成，复制后替换 api.php 的 $PASSWORD_HASH','ok');
+          showHashMsg(t('hashDone'),'ok');
         }else{
           hashOut.hidden=true;hashCopy.hidden=true;
-          showHashMsg(j.error||('生成失败（HTTP '+r.status+'）'),'err');
+          showHashMsg(j.error||t('hashFail',{n:r.status}),'err');
         }
-      }catch(e){hashOut.hidden=true;hashCopy.hidden=true;showHashMsg('请求失败，请确认接口可用','err');}
+      }catch(e){hashOut.hidden=true;hashCopy.hidden=true;showHashMsg(t('hashRequestFail'),'err');}
     };
     if(hashCopy)hashCopy.onclick=async()=>{
       const text=hashOut&&!hashOut.hidden?hashOut.textContent.trim():'';
@@ -1970,8 +2179,8 @@
       try{
         if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
         else{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);}
-        showHashMsg('已复制到剪贴板','ok');
-      }catch(e){showHashMsg('复制失败，请手动选择哈希文本','err');}
+        showHashMsg(t('hashCopied'),'ok');
+      }catch(e){showHashMsg(t('hashCopyFail'),'err');}
     };
 
     function start(){
@@ -2748,10 +2957,11 @@
   /* ---------- 初始化 ---------- */
   function setDate(){
     const d=new Date();
-    const w=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
-    $('#dateChip').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+w;
+    const w=t('weekdays')[d.getDay()];
+    $('#dateChip').textContent=t('dateFmt',{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),w:w});
   }
   function init(){
+    applyLang();
     setDate();
     initBoats();
     applySettings();
