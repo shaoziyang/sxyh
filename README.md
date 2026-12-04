@@ -1,6 +1,6 @@
 # 随心远航 · 导航
 
-![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![版本](https://img.shields.io/badge/version-v1.8.12-brightgreen.svg)
+![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![版本](https://img.shields.io/badge/version-v1.8.18-brightgreen.svg)
 
 一个轻量、干净、开箱即用的网址导航页。**单个 HTML 文件即可运行，无需数据库、无需后端服务**；内容由四个 Markdown 文件驱动，配合一个可选的 PHP 接口即可在线编辑保存。适合部署在 **NAS、个人主页、家庭服务器** 或任意静态空间，也可以直接双击本地打开。
 

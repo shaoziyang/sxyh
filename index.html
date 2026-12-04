@@ -8,9 +8,17 @@
 <title>随心远航 · 导航</title>
 <style>
   :root{
+    /* 默认青色色板（主题色可通过 body[data-color] 覆盖） */
     --primary:#0ea5a4;
     --primary-dark:#0b7f7e;
+    --primary-rgb:14,165,164;
+    --primary-light:#38bdf8;
+    --primary-light-rgb:56,189,248;
+    --primary-soft:#d9f4ee;
     --countdown-ink:#4aa8a5;
+    --grad-a:#dff2ef;
+    --grad-b:#bedfda;
+    --grad-ink:#0a655f;
     --accent:#2563eb;
     --ink:#1f2937;
     --ink-soft:#374151;
@@ -34,13 +42,48 @@
   body[data-style="outline"]{--radius:12px;--blur:4px;--shadow:none;--border-w:2px;}
   /* ===== 暗色主题 ===== */
   body[data-theme="dark"]{
-    --primary:#2dd4bf;--primary-dark:#5eead4;--countdown-ink:#7dd3d0;--accent:#60a5fa;
+    --primary:#2dd4bf;--primary-dark:#5eead4;--primary-rgb:45,212,191;--countdown-ink:#7dd3d0;--accent:#60a5fa;
+    --primary-soft:#10302e;--grad-a:#2a6560;--grad-b:#1d4d49;--grad-ink:#e2f7f4;
     --ink:#f3f4f6;--ink-soft:#e5e7eb;--muted:#9ca3af;
     --card:rgba(17,24,39,var(--card-opacity));
     --card-border:rgba(148,163,184,.25);
     --yy-light:#1e293b;
     --veil:linear-gradient(180deg,rgba(15,23,42,.70) 0%,rgba(17,24,39,.60) 50%,rgba(15,23,42,.74) 100%);
   }
+  /* ===== 主题色板：body[data-color] 覆盖主色（青色为默认，无需规则） ===== */
+  /* 蓝 */
+  body[data-color="blue"]{--primary:#2563eb;--primary-dark:#1d4ed8;--primary-rgb:37,99,235;--primary-light:#60a5fa;--primary-soft:#dbeafe;--countdown-ink:#2563eb;--grad-a:#dbeafe;--grad-b:#bfdbfe;--grad-ink:#1e40af;}
+  body[data-theme="dark"][data-color="blue"]{--primary:#60a5fa;--primary-dark:#93c5fd;--primary-rgb:96,165,250;--countdown-ink:#7dd3fc;--primary-soft:#1e293b;--grad-a:#1e3a8a;--grad-b:#172554;--grad-ink:#dbeafe;}
+  /* 紫 */
+  body[data-color="violet"]{--primary:#7c3aed;--primary-dark:#6d28d9;--primary-rgb:124,58,237;--primary-light:#a78bfa;--primary-soft:#ede9fe;--countdown-ink:#7c3aed;--grad-a:#ede9fe;--grad-b:#ddd6fe;--grad-ink:#5b21b6;}
+  body[data-theme="dark"][data-color="violet"]{--primary:#a78bfa;--primary-dark:#c4b5fd;--primary-rgb:167,139,250;--countdown-ink:#a78bfa;--primary-soft:#2e1065;--grad-a:#4c1d95;--grad-b:#2e1065;--grad-ink:#ede9fe;}
+  /* 玫红 */
+  body[data-color="rose"]{--primary:#e11d48;--primary-dark:#be123c;--primary-rgb:225,29,72;--primary-light:#fb7185;--primary-soft:#ffe4e6;--countdown-ink:#e11d48;--grad-a:#ffe4e6;--grad-b:#fecdd3;--grad-ink:#9f1239;}
+  body[data-theme="dark"][data-color="rose"]{--primary:#fb7185;--primary-dark:#fda4af;--primary-rgb:251,113,133;--countdown-ink:#fb7185;--primary-soft:#4c0519;--grad-a:#881337;--grad-b:#4c0519;--grad-ink:#ffe4e6;}
+  /* 橙 */
+  body[data-color="orange"]{--primary:#ea580c;--primary-dark:#c2410c;--primary-rgb:234,88,12;--primary-light:#fb923c;--primary-soft:#ffedd5;--countdown-ink:#ea580c;--grad-a:#ffedd5;--grad-b:#fed7aa;--grad-ink:#9a3412;}
+  body[data-theme="dark"][data-color="orange"]{--primary:#fb923c;--primary-dark:#fdba74;--primary-rgb:251,146,60;--countdown-ink:#fb923c;--primary-soft:#431407;--grad-a:#7c2d12;--grad-b:#431407;--grad-ink:#ffedd5;}
+  /* 绿 */
+  body[data-color="green"]{--primary:#16a34a;--primary-dark:#15803d;--primary-rgb:22,163,74;--primary-light:#4ade80;--primary-soft:#dcfce7;--countdown-ink:#16a34a;--grad-a:#dcfce7;--grad-b:#bbf7d0;--grad-ink:#166534;}
+  body[data-theme="dark"][data-color="green"]{--primary:#4ade80;--primary-dark:#86efac;--primary-rgb:74,222,128;--countdown-ink:#4ade80;--primary-soft:#052e16;--grad-a:#14532d;--grad-b:#052e16;--grad-ink:#dcfce7;}
+  /* 天蓝：清爽明亮，适合偏好轻松感的用户 */
+  body[data-color="sky"]{--primary:#0284c7;--primary-dark:#0369a1;--primary-rgb:2,132,199;--primary-light:#38bdf8;--primary-soft:#e0f2fe;--countdown-ink:#0284c7;--grad-a:#e0f2fe;--grad-b:#bae6fd;--grad-ink:#075985;}
+  body[data-theme="dark"][data-color="sky"]{--primary:#38bdf8;--primary-dark:#7dd3fc;--primary-rgb:56,189,248;--countdown-ink:#7dd3fc;--primary-soft:#0c4a6e;--grad-a:#075985;--grad-b:#0c4a6e;--grad-ink:#e0f2fe;}
+  /* 靛蓝：沉稳理性，适合办公与学习场景 */
+  body[data-color="indigo"]{--primary:#4f46e5;--primary-dark:#4338ca;--primary-rgb:79,70,229;--primary-light:#818cf8;--primary-soft:#e0e7ff;--countdown-ink:#4f46e5;--grad-a:#e0e7ff;--grad-b:#c7d2fe;--grad-ink:#3730a3;}
+  body[data-theme="dark"][data-color="indigo"]{--primary:#818cf8;--primary-dark:#a5b4fc;--primary-rgb:129,140,248;--countdown-ink:#a5b4fc;--primary-soft:#1e1b4b;--grad-a:#3730a3;--grad-b:#1e1b4b;--grad-ink:#e0e7ff;}
+  /* 粉：柔和温暖，适合偏好甜美风格的用户 */
+  body[data-color="pink"]{--primary:#db2777;--primary-dark:#be185d;--primary-rgb:219,39,119;--primary-light:#f472b6;--primary-soft:#fce7f3;--countdown-ink:#db2777;--grad-a:#fce7f3;--grad-b:#fbcfe8;--grad-ink:#9d174d;}
+  body[data-theme="dark"][data-color="pink"]{--primary:#f472b6;--primary-dark:#f9a8d4;--primary-rgb:244,114,182;--countdown-ink:#f9a8d4;--primary-soft:#500724;--grad-a:#831843;--grad-b:#500724;--grad-ink:#fce7f3;}
+  /* 琥珀：温暖醒目，适合活力与教育场景 */
+  body[data-color="amber"]{--primary:#d97706;--primary-dark:#b45309;--primary-rgb:217,119,6;--primary-light:#fbbf24;--primary-soft:#fef3c7;--countdown-ink:#d97706;--grad-a:#fef3c7;--grad-b:#fde68a;--grad-ink:#92400e;}
+  body[data-theme="dark"][data-color="amber"]{--primary:#fbbf24;--primary-dark:#fcd34d;--primary-rgb:251,191,36;--countdown-ink:#fcd34d;--primary-soft:#451a03;--grad-a:#78350f;--grad-b:#451a03;--grad-ink:#fef3c7;}
+  /* 青柠：清新有活力，适合年轻用户 */
+  body[data-color="lime"]{--primary:#65a30d;--primary-dark:#4d7c0f;--primary-rgb:101,163,13;--primary-light:#a3e635;--primary-soft:#ecfccb;--countdown-ink:#65a30d;--grad-a:#ecfccb;--grad-b:#d9f99d;--grad-ink:#3f6212;}
+  body[data-theme="dark"][data-color="lime"]{--primary:#a3e635;--primary-dark:#bef264;--primary-rgb:163,230,53;--countdown-ink:#bef264;--primary-soft:#1a2e05;--grad-a:#3f6212;--grad-b:#1a2e05;--grad-ink:#ecfccb;}
+  /* 石板灰：中性极简，适合长时间浏览与商务风格 */
+  body[data-color="slate"]{--primary:#475569;--primary-dark:#334155;--primary-rgb:71,85,105;--primary-light:#94a3b8;--primary-soft:#e2e8f0;--countdown-ink:#475569;--grad-a:#f1f5f9;--grad-b:#e2e8f0;--grad-ink:#1e293b;}
+  body[data-theme="dark"][data-color="slate"]{--primary:#94a3b8;--primary-dark:#cbd5e1;--primary-rgb:148,163,184;--countdown-ink:#cbd5e1;--primary-soft:#0f172a;--grad-a:#334155;--grad-b:#0f172a;--grad-ink:#e2e8f0;}
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
   body{
@@ -95,9 +138,9 @@
   }
   .yin-yang svg{width:100%;height:100%;display:block;}
   @keyframes yy-spin{to{transform:rotate(360deg)}}
-  .panel-line{height:3px;width:30px;border-radius:3px;background:linear-gradient(90deg,var(--primary),#38bdf8);margin-top:4px;}
+  .panel-line{height:3px;width:30px;border-radius:3px;background:linear-gradient(90deg,var(--primary),rgba(var(--primary-rgb),.5));margin-top:4px;}
   .inline-btn{
-    border:1px solid rgba(14,165,164,.35);background:rgba(255,255,255,calc(var(--card-opacity) * .91));
+    border:1px solid rgba(var(--primary-rgb),.35);background:rgba(255,255,255,calc(var(--card-opacity) * .91));
     color:var(--primary-dark);padding:2px 9px;border-radius:999px;cursor:pointer;
     font-size:.66rem;line-height:1.6;transition:.2s;backdrop-filter:blur(6px);white-space:nowrap;
   }
@@ -134,7 +177,7 @@
   .holiday-card .name{font-size:.82rem;font-weight:700;margin-top:4px;}
   .holiday-card .date{font-size:.6rem;color:var(--muted);margin-top:1px;}
   .holiday-card .hint{font-size:.58rem;color:var(--accent);margin-top:2px;}
-  .holiday-card.today{background:linear-gradient(135deg,rgba(14,165,164,.2),rgba(56,189,248,.16));border-color:rgba(14,165,164,.45);}
+  .holiday-card.today{background:linear-gradient(135deg,rgba(var(--primary-rgb),.2),rgba(var(--primary-rgb),.1));border-color:rgba(var(--primary-rgb),.45);}
   .holiday-card.today .num{color:#dc2626;}
   /* 卡片顶部：天数与时分秒并排两端对齐，避免遮挡 */
   .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
@@ -149,7 +192,7 @@
   .motto-panel{padding:11px 20px 10px;text-align:center;position:relative;overflow:hidden;}
   .motto-panel::before{
     content:"“";position:absolute;left:12px;top:-18px;font-size:80px;line-height:1;
-    color:rgba(14,165,164,.08);font-family:Georgia,serif;
+    color:rgba(var(--primary-rgb),.08);font-family:Georgia,serif;
   }
   .motto-text{font-size:clamp(.96rem,1.45vw,1.2rem);font-weight:600;line-height:1.45;margin:2px auto 3px;max-width:900px;}
   .motto-hint{font-size:.76rem;color:var(--ink-soft);margin:0 auto;max-width:900px;}
@@ -170,9 +213,9 @@
   }
   body[data-theme="dark"] .nav-link{background:rgba(255,255,255,calc(var(--card-opacity) * .11));}
   .nav-link::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary);opacity:.6;}
-  .nav-link:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(15,23,42,.12);border-color:rgba(14,165,164,.5);}
+  .nav-link:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(15,23,42,.12);border-color:rgba(var(--primary-rgb),.5);}
   /* 键盘导航聚焦的网址按钮 */
-  .nav-link.kbd-active{outline:2px solid var(--primary);outline-offset:2px;transform:translateY(-2px);box-shadow:0 5px 16px rgba(14,165,164,.35);border-color:var(--primary);background:var(--primary);color:#fff;}
+  .nav-link.kbd-active{outline:2px solid var(--primary);outline-offset:2px;transform:translateY(-2px);box-shadow:0 5px 16px rgba(var(--primary-rgb),.35);border-color:var(--primary);background:var(--primary);color:#fff;}
   .nav-link.kbd-active::before{background:#fff;opacity:.9;}
   body[data-theme="dark"] .nav-link.kbd-active{color:#0b1220;}
   /* ===== 按钮风格（设置面板可选，作用于网址按钮与搜索按钮） ===== */
@@ -187,23 +230,24 @@
   body[data-btnstyle="outline"] .search-item button{background:transparent;color:var(--primary);}
   body[data-theme="dark"][data-btnstyle="outline"] .nav-link{color:var(--primary);}
   body[data-theme="dark"][data-btnstyle="outline"] .search-item button{color:var(--primary);}
-  /* 渐变：低饱和同色系青绿，沉稳柔和，与整体淡雅半透明风格协调 */
-  body[data-btnstyle="gradient"] .nav-link{background:linear-gradient(135deg,#13938d,#0c746f);color:#fff;border-color:transparent;}
-  body[data-btnstyle="gradient"] .nav-link::before{background:#fff;opacity:.9;}
-  body[data-btnstyle="gradient"] .nav-link:hover{color:#fff;filter:brightness(1.08);}
-  body[data-btnstyle="gradient"] .search-item button{background:linear-gradient(135deg,#13938d,#0c746f);border-color:transparent;}
+  /* 渐变：淡雅青绿渐变 + 深色文字，浅底也能清晰可读 */
+  body[data-btnstyle="gradient"] .nav-link{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--grad-ink);border-color:rgba(var(--primary-rgb),.28);}
+  body[data-btnstyle="gradient"] .nav-link::before{background:var(--primary-dark);opacity:.7;}
+  body[data-btnstyle="gradient"] .nav-link:hover{color:var(--grad-ink);filter:brightness(.96);}
+  body[data-btnstyle="gradient"] .search-item button{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--grad-ink);border-color:rgba(var(--primary-rgb),.28);}
   body[data-theme="dark"][data-btnstyle="gradient"] .nav-link,
-  body[data-theme="dark"][data-btnstyle="gradient"] .search-item button{background:linear-gradient(135deg,#0f7e79,#0a5f5b);}
+  body[data-theme="dark"][data-btnstyle="gradient"] .search-item button{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--grad-ink);border-color:rgba(var(--primary-rgb),.22);}
+  body[data-theme="dark"][data-btnstyle="gradient"] .nav-link::before{background:var(--primary-dark);opacity:.85;}
   /* 立体 */
   body[data-btnstyle="shadow"] .nav-link{box-shadow:0 3px 10px rgba(15,23,42,.16);border-color:transparent;}
   body[data-btnstyle="shadow"] .nav-link:hover{box-shadow:0 6px 18px rgba(15,23,42,.24);}
-  body[data-btnstyle="shadow"] .search-item button{box-shadow:0 3px 10px rgba(14,165,164,.35);}
+  body[data-btnstyle="shadow"] .search-item button{box-shadow:0 3px 10px rgba(var(--primary-rgb),.35);}
   /* 透明 */
   body[data-btnstyle="transparent"] .nav-link{background:rgba(255,255,255,0)!important;border-color:transparent!important;color:var(--ink-soft);}
   body[data-btnstyle="transparent"] .nav-link::before{opacity:.35;}
-  body[data-btnstyle="transparent"] .nav-link:hover{background:rgba(14,165,164,.12)!important;border-color:rgba(14,165,164,.3)!important;}
+  body[data-btnstyle="transparent"] .nav-link:hover{background:rgba(var(--primary-rgb),.12)!important;border-color:rgba(var(--primary-rgb),.3)!important;}
   body[data-btnstyle="transparent"] .search-item button{background:rgba(255,255,255,0)!important;border-color:transparent!important;color:var(--primary-dark);}
-  body[data-btnstyle="transparent"] .search-item button:hover{background:rgba(14,165,164,.12)!important;}
+  body[data-btnstyle="transparent"] .search-item button:hover{background:rgba(var(--primary-rgb),.12)!important;}
   body[data-theme="dark"][data-btnstyle="transparent"] .search-item button{color:var(--primary);}
   /* "-" / "*" 后无数据的空行：让下一个网址强制换行（空占位撑满一行） */
   .nav-break{flex-basis:100%;height:0;margin:0;padding:0;line-height:0;}
@@ -228,7 +272,7 @@
     border:1px solid rgba(148,163,184,.42);background:rgba(255,255,255,calc(var(--card-opacity) * .68));outline:none;color:var(--ink);
   }
   body[data-theme="dark"] .search-item input{background:rgba(0,0,0,calc(var(--card-opacity) * .45));color:var(--ink);border-color:rgba(148,163,184,.3);}
-  .search-item input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,165,164,.12);}
+  .search-item input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(var(--primary-rgb),.12);}
   .search-item button{
     padding:5px 11px;font-size:.74rem;border-radius:6px;border:1px solid var(--primary);
     background:var(--primary);color:#fff;cursor:pointer;white-space:nowrap;transition:.2s;
@@ -237,7 +281,7 @@
   /* 键盘导航定位高亮：搜索引擎项 */
   .search-item.kbd-active{
     outline:2px solid var(--primary);outline-offset:2px;transform:translateY(-2px);
-    box-shadow:0 5px 16px rgba(14,165,164,.35);border-color:var(--primary);background:var(--primary);
+    box-shadow:0 5px 16px rgba(var(--primary-rgb),.35);border-color:var(--primary);background:var(--primary);
   }
   .search-item.kbd-active .sname,.search-item.kbd-active button{color:#fff;}
   body[data-theme="dark"] .search-item.kbd-active .sname,body[data-theme="dark"] .search-item.kbd-active button{color:#0b1220;}
@@ -289,17 +333,46 @@
   .settings-overlay{
     position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);
     backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;
+    overflow-y:auto;
   }
   .settings-overlay.show{display:flex;}
   .settings-modal{
-    width:min(420px,100%);background:rgba(255,255,255,.95);
+    width:min(720px,100%);background:rgba(255,255,255,.95);
     border:1px solid rgba(255,255,255,.8);border-radius:18px;
     box-shadow:0 24px 60px rgba(0,0,0,.25);padding:20px 22px 18px;
     color:var(--ink);animation:pop .22s ease-out;
+    /* 两列布局：更宽更矮 */
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-content:start;
+    /* 视口较矮时限制高度并在弹窗内滚动，避免选项被裁切 */
+    max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);
+    overflow-y:auto;overscroll-behavior:contain;
+    /* 隐藏原生滚动条，避免方角滚动条破坏弹窗圆角；滚动仍可用滚轮/触控 */
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .settings-head,.settings-foot{grid-column:1/-1;}
+  .setting-row.wide{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;}
+  .setting-row.wide>label{grid-column:1/-1;}
+  @media (max-width:640px){
+    .settings-modal{grid-template-columns:1fr;}
+    .setting-row.wide{grid-template-columns:1fr;}
+  }
+  .settings-modal::-webkit-scrollbar{display:none;width:0;height:0;}
+  .settings-overlay{scrollbar-width:none;-ms-overflow-style:none;}
+  .settings-overlay::-webkit-scrollbar{display:none;width:0;height:0;}
+  @media (max-height:560px){
+    .settings-overlay{padding:12px;}
+    .settings-modal{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:14px 18px 12px;}
+    .settings-head{margin:-14px -18px 10px;padding:14px 18px 8px;top:-14px;}
+    .setting-row{margin-bottom:11px;}
   }
   body[data-theme="dark"] .settings-modal{background:rgba(30,41,59,.96);border-color:rgba(148,163,184,.25);color:var(--ink);}
   @keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0}to{transform:none;opacity:1}}
-  .settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .settings-head{
+    display:flex;align-items:center;justify-content:space-between;margin:-20px -22px 16px;
+    padding:20px 22px 10px;position:sticky;top:-20px;z-index:2;
+    background:#fff;border-radius:18px 18px 0 0;
+  }
+  body[data-theme="dark"] .settings-head{background:#1e293b;}
   .settings-head h3{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px;}
   .settings-close{border:none;background:rgba(148,163,184,.18);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.9rem;color:var(--ink-soft);}
   .settings-close:hover{background:rgba(148,163,184,.35);}
@@ -316,6 +389,11 @@
   .choice:hover{border-color:var(--primary);}
   .choice.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;}
   body[data-theme="dark"] .choice.active{color:#0b1220;}
+  /* 主题色选择：色点 + 选中态用主色描边而非填充，突出色块本身 */
+  .color-choice{display:inline-flex;align-items:center;gap:5px;}
+  .color-dot{width:13px;height:13px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.12);}
+  .color-choice.active{background:rgba(var(--primary-rgb),.12);color:var(--primary-dark);border-color:var(--primary);}
+  body[data-theme="dark"] .color-choice.active{background:rgba(255,255,255,.1);color:var(--primary);}
   /* 开关选项 */
   .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid rgba(148,163,184,.32);border-radius:10px;background:rgba(255,255,255,.45);margin-bottom:9px;cursor:pointer;}
   body[data-theme="dark"] .switch-row{background:rgba(255,255,255,.05);}
@@ -350,7 +428,7 @@
     flex:0 0 auto;width:110px;padding:5px 10px;font-size:.72rem;border-radius:8px;
     border:1px solid rgba(148,163,184,.5);background:rgba(255,255,255,.75);color:var(--ink);outline:none;transition:.18s;
   }
-  .editor-pwd:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,165,164,.15);}
+  .editor-pwd:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(var(--primary-rgb),.15);}
   .editor-pwd::placeholder{color:var(--muted);}
   body[data-theme="dark"] .editor-pwd{background:rgba(255,255,255,.08);color:#e5e7eb;}
   body[data-theme="dark"] .editor-pwd::placeholder{color:#94a3b8;}
@@ -398,7 +476,7 @@
   }
   .about-brand h3{margin:0;font-size:1.12rem;font-weight:800;letter-spacing:.2px;}
   .about-powered{
-    font-size:.66rem;font-weight:700;color:#0b7f7e;background:#d9f4ee;
+    font-size:.66rem;font-weight:700;color:var(--primary-dark);background:var(--primary-soft);
     padding:3px 9px;border-radius:999px;white-space:nowrap;
   }
   .about-close{
@@ -434,7 +512,7 @@
   .hash-tool .ht-row{display:flex;gap:6px;flex-wrap:wrap;}
   .hash-tool input[type=password]{flex:1;min-width:140px;padding:6px 9px;font-size:.76rem;border:1px solid rgba(148,163,184,.42);border-radius:7px;outline:none;background:rgba(255,255,255,.7);color:var(--ink);}
   body[data-theme="dark"] .hash-tool input[type=password]{background:rgba(0,0,0,.35);color:var(--ink);}
-  .hash-tool input[type=password]:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,165,164,.12);}
+  .hash-tool input[type=password]:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(var(--primary-rgb),.12);}
   .hash-tool button{padding:6px 12px;font-size:.74rem;font-weight:600;border:1px solid var(--primary);border-radius:7px;background:var(--primary);color:#fff;cursor:pointer;white-space:nowrap;}
   .hash-tool button:hover{background:var(--primary-dark);}
   .hash-tool .ht-out{display:block;margin-top:8px;padding:8px 10px;border-radius:7px;background:rgba(148,163,184,.16);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.7rem;line-height:1.6;word-break:break-all;user-select:all;}
@@ -497,7 +575,7 @@
   .wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;}
   .wall-item{margin:0;display:flex;flex-direction:column;gap:0;}
   .wall-frame{
-    display:block;position:relative;padding:6px 6px 20px;
+    display:block;position:relative;padding:6px 6px 20px;cursor:zoom-in;
     background:linear-gradient(160deg,#fff,#eef2f7);
     border:1px solid rgba(148,163,184,.55);border-radius:6px;
     box-shadow:0 6px 16px rgba(15,23,42,.18),inset 0 0 0 1px rgba(255,255,255,.7);
@@ -538,8 +616,8 @@
 
   .backtop{
     position:fixed;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;
-    border:none;background:linear-gradient(135deg,var(--primary),#38bdf8);color:#fff;
-    font-size:17px;cursor:pointer;box-shadow:0 8px 18px rgba(14,165,164,.4);
+    border:none;background:linear-gradient(135deg,var(--primary),rgba(var(--primary-rgb),.7));color:#fff;
+    font-size:17px;cursor:pointer;box-shadow:0 8px 18px rgba(var(--primary-rgb),.4);
     opacity:0;pointer-events:none;transition:.25s;z-index:20;
   }
   .backtop.show{opacity:1;pointer-events:auto;}
@@ -627,7 +705,7 @@
   </section>
 
   <div class="wallpaper-credit" id="wallpaperCredit"></div>
-  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.8.12</a></footer>
+  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.8.18</a></footer>
 </div>
 
 <button class="backtop" id="backtop" title="返回顶部">↑</button>
@@ -680,6 +758,23 @@
       </div>
     </div>
     <div class="setting-row">
+      <label>主题色</label>
+      <div class="choice-grid color-grid" id="colorOptions">
+        <button class="choice color-choice" data-color="cyan" title="青色"><span class="color-dot" style="background:#0ea5a4"></span>青</button>
+        <button class="choice color-choice" data-color="blue" title="蓝色"><span class="color-dot" style="background:#2563eb"></span>蓝</button>
+        <button class="choice color-choice" data-color="violet" title="紫色"><span class="color-dot" style="background:#7c3aed"></span>紫</button>
+        <button class="choice color-choice" data-color="rose" title="玫红"><span class="color-dot" style="background:#e11d48"></span>玫红</button>
+        <button class="choice color-choice" data-color="orange" title="橙色"><span class="color-dot" style="background:#ea580c"></span>橙</button>
+        <button class="choice color-choice" data-color="green" title="绿色"><span class="color-dot" style="background:#16a34a"></span>绿</button>
+        <button class="choice color-choice" data-color="sky" title="天蓝 · 清爽"><span class="color-dot" style="background:#0284c7"></span>天蓝</button>
+        <button class="choice color-choice" data-color="indigo" title="靛蓝 · 沉稳"><span class="color-dot" style="background:#4f46e5"></span>靛蓝</button>
+        <button class="choice color-choice" data-color="pink" title="粉色 · 柔和"><span class="color-dot" style="background:#db2777"></span>粉</button>
+        <button class="choice color-choice" data-color="amber" title="琥珀 · 温暖"><span class="color-dot" style="background:#d97706"></span>琥珀</button>
+        <button class="choice color-choice" data-color="lime" title="青柠 · 活力"><span class="color-dot" style="background:#65a30d"></span>青柠</button>
+        <button class="choice color-choice" data-color="slate" title="石板灰 · 极简"><span class="color-dot" style="background:#475569"></span>灰</button>
+      </div>
+    </div>
+    <div class="setting-row wide">
       <label>背景与统计</label>
       <div class="switch-row on" id="rowUseWallpaper">
         <div class="sw-label">必应每日壁纸<small>以 Bing 每日图片作为页面背景</small></div>
@@ -735,7 +830,7 @@
       </div>
       <p class="about-desc">一个轻量、开箱即用的本地导航主页。由四个 Markdown 文件驱动，配合可选的 PHP 接口即可在线编辑保存；支持节日倒计时、每日格言、网址导航、网络搜索与必应每日壁纸。</p>
       <div class="about-badges">
-        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.8.12</span></span>
+        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.8.18</span></span>
         <span class="about-badge" id="aboutPhpBadge" hidden><span class="k">PHP 版本</span><span class="v v-orange" id="aboutPhpVer">—</span></span>
         <span class="about-badge"><span class="k">数据文件</span><span class="v v-purple">4 项</span></span>
         <span class="about-badge"><span class="k">运行模式</span><span class="v v-teal" id="aboutMode">本地</span></span>
@@ -1512,7 +1607,9 @@
   /* ---------- 设置（localStorage 持久化） ---------- */
   const SKEY='navPageSettings';
   // 45% 透明 = 55% 不透明，与旧版默认观感一致
-  const DEFAULTS={opacity:45,bgOpacity:0,style:'default',btnStyle:'default',theme:'light',showTop:true,trackHits:true,useWallpaper:true,saveWallpaper:true};
+  const DEFAULTS={opacity:45,bgOpacity:0,style:'default',btnStyle:'default',theme:'light',color:'cyan',showTop:true,trackHits:true,useWallpaper:true,saveWallpaper:true};
+  // 主题色对应的浏览器主题色（meta theme-color）
+  const COLOR_META={cyan:'#0ea5a4',blue:'#2563eb',violet:'#7c3aed',rose:'#e11d48',orange:'#ea580c',green:'#16a34a',sky:'#0284c7',indigo:'#4f46e5',pink:'#db2777',amber:'#d97706',lime:'#65a30d',slate:'#475569'};
   let settings;
   try{settings=Object.assign({},DEFAULTS,JSON.parse(localStorage.getItem(SKEY)||'{}'));}
   catch(e){settings=Object.assign({},DEFAULTS);}
@@ -1525,6 +1622,9 @@
     document.body.dataset.style=settings.style;
     document.body.dataset.btnstyle=settings.btnStyle||'default';
     document.body.dataset.theme=settings.theme;
+    const color=COLOR_META[settings.color]?settings.color:'cyan';
+    document.body.dataset.color=color;
+    const metaTheme=$('meta[name="theme-color"]');if(metaTheme)metaTheme.content=COLOR_META[color];
     $('#opacityRange').value=settings.opacity;
     $('#opacityValue').textContent=settings.opacity+'%';
     $('#bgOpacityRange').value=settings.bgOpacity;
@@ -1532,6 +1632,7 @@
     $$('#styleOptions .choice').forEach(b=>b.classList.toggle('active',b.dataset.style===settings.style));
     $$('#btnStyleOptions .choice').forEach(b=>b.classList.toggle('active',b.dataset.btnstyle===(settings.btnStyle||'default')));
     $$('#themeOptions .choice').forEach(b=>b.classList.toggle('active',b.dataset.theme===settings.theme));
+    $$('#colorOptions .choice').forEach(b=>b.classList.toggle('active',b.dataset.color===color));
     // 最常访问 / 记录访问次数 / 壁纸 开关 UI
     const syncSw=(row,on)=>{row.classList.toggle('on',on);const sw=row.querySelector('.switch');if(sw)sw.setAttribute('aria-checked',on?'true':'false');};
     const rowTop=$('#rowShowTop'),rowTrack=$('#rowTrackHits');
@@ -1565,6 +1666,7 @@
     $$('#styleOptions .choice').forEach(b=>b.onclick=()=>{settings.style=b.dataset.style;applySettings();});
     $$('#btnStyleOptions .choice').forEach(b=>b.onclick=()=>{settings.btnStyle=b.dataset.btnstyle;applySettings();});
     $$('#themeOptions .choice').forEach(b=>b.onclick=()=>{settings.theme=b.dataset.theme;applySettings();});
+    $$('#colorOptions .choice').forEach(b=>b.onclick=()=>{settings.color=b.dataset.color;applySettings();});
     const bindSwitch=(sel,key,after)=>{
       const row=$(sel);if(!row)return;
       const toggle=()=>{
@@ -1618,13 +1720,15 @@
       if(!list.length){empty.hidden=false;return;}
       list.forEach(w=>{
         const src=encodeURI(w.path||('./image/'+w.name));
+        const label=w.desc||w.name||'必应每日壁纸';
         const item=el('div','wall-item');
         const link=el('a','wall-frame');
         link.href=src;link.target='_blank';link.rel='noopener noreferrer';
-        link.title=(w.desc||w.name||'点击查看大图');
-        const img=el('img');img.src=src;img.alt=w.desc||w.name||'壁纸';img.loading='lazy';
+        link.title='点击在新窗口查看大图：'+label;
+        link.setAttribute('aria-label',link.title);
+        const img=el('img');img.src=src;img.alt=label;img.loading='lazy';
         link.appendChild(img);item.appendChild(link);
-        const cap=el('div','wall-caption',w.desc||w.name||'必应每日壁纸');
+        const cap=el('div','wall-caption',label);
         if(w.day){const d=el('span','wall-date',w.day);cap.appendChild(d);}
         item.appendChild(cap);
         grid.appendChild(item);
