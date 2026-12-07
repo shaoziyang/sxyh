@@ -1,6 +1,6 @@
 # 随心远航 · 导航
 
-![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![版本](https://img.shields.io/badge/version-v1.10.0-brightgreen.svg)
+![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![版本](https://img.shields.io/badge/version-v1.10.14-brightgreen.svg)
 
 一个轻量、干净、开箱即用的网址导航页。**单个 HTML 文件即可运行，无需数据库、无需后端服务**；内容由四个 Markdown 文件驱动，配合一个可选的 PHP 接口即可在线编辑保存。适合部署在 **NAS、个人主页、家庭服务器** 或任意静态空间，也可以直接双击本地打开。
 
@@ -15,6 +15,19 @@
 
 项目从「随心远航」系统（[webnav2](https://github.com/shaoziyang/webnav2)）简化重构而来，主要代码由 WorkBuddy 编写。
 
+
+## 在线演示
+
+静态页面演示（无 PHP）：
+- **github**：https://shaoziyang.github.io/sxyh/
+- **netlify**：https://sxyhnav.netlify.app/
+
+完整功能演示（免费虚拟主机可能会不稳定）：
+- **lxi**：https://sxyh.lxi.be/
+- **googiehost**：https://mpy.cu.ma/sxyh/
+- **infinityfree**：https://webnav.free.nf/sxyh/
+
+
 ## 功能特性
 
 - **节日倒计时**：按临近程度排序，首张卡片显示实时时分秒；当天节日在标题显示「今天是 xxx」；列表每分钟自动重算，跨天后天数、日期、顺延状态自动更新，无需刷新页面。
@@ -26,7 +39,7 @@
 - **个性化**：右上角 ⚙️ 设置模块透明度、背景图片透明度、显示样式、亮暗主题，配置保存在浏览器 `localStorage`。
 - **必应每日壁纸**：可选自动获取必应每日壁纸，作为系统背景。HTTP 模式下还可设置自动保存壁纸到 `image` 目录，点击右上角 🖼️ 可展示为照片墙。
 - **关于框**：点击「网址导航」模块右上角随波浪运动的小船即可打开。
-- **视觉**：必应每日壁纸淡化背景、帆船与太极动画、生成式动画 logo、内联 favicon、响应式布局。
+- **视觉**：必应每日壁纸淡化背景、帆船与太极动画、生成式动画 logo、亮暗主题、多种风格、内联 favicon、响应式布局。
 - **中英文语言**：支持切换中文/英文语言显示。
 
 ## 目录结构
