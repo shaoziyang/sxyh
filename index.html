@@ -255,7 +255,7 @@
   body[data-btnstyle="train"] .nav-link,
   body[data-btnstyle="car"] .nav-link{
     position:relative;padding:5px 12px 8px;background:var(--veh-bg,#eef2f7);
-    border:1px solid var(--veh-line,#cbd5e1);color:#1e293b;font-weight:700;
+    border:1px solid var(--veh-line,#cbd5e1);color:#1e293b;font-weight:400;
     text-shadow:0 1px 0 rgba(255,255,255,.9);
   }
   /* 火车：方正车厢 + 车顶特征 + 框外下方固定数量小轮 */
@@ -276,22 +276,25 @@
     background:radial-gradient(circle at 50% 4px,var(--veh-wheel,#94a3b8) 0 3px,transparent 3.2px) repeat-x;
     background-size:var(--veh-wgap,12px) 9px;
   }
-  /* 汽车：流线弧顶车身 + 前后两个大轮 */
-  body[data-btnstyle="car"] .nav-link{border-radius:var(--veh-radius,40% 40% 7px 7px / 55% 55% 7px 7px);}
-  body[data-btnstyle="car"] .nav-link::before,
-  body[data-btnstyle="car"] .nav-link::after{
-    content:"";position:absolute;bottom:-2px;width:var(--veh-ws,10px);height:var(--veh-ws,10px);
-    border-radius:50%;background:var(--veh-wheel,#94a3b8);
-    border:2px solid var(--veh-bg,#eef2f7);box-sizing:border-box;opacity:1;
+  /* 汽车：SVG 车身（细线描边+纯色填充），随文字长度贴合、车头统一朝左 */
+  body[data-btnstyle="car"] .nav-link{
+    display:inline-block;position:relative;padding:0;border:none;background:transparent;
+    border-radius:0;margin:2px 0;vertical-align:middle;box-shadow:none;
   }
-  body[data-btnstyle="car"] .nav-link::before{left:10px;}
-  body[data-btnstyle="car"] .nav-link::after{right:10px;}
-  /* 键盘导航高亮：保留车轮，按钮填充主题色 */
-  body[data-btnstyle="train"] .nav-link.kbd-active,
-  body[data-btnstyle="car"] .nav-link.kbd-active{background:var(--primary);color:#fff;border-color:var(--primary);text-shadow:none;}
+  body[data-btnstyle="car"] .nav-link::before{display:none;}
+  body[data-btnstyle="car"] .nav-link .carshape{display:block;}
+  body[data-btnstyle="car"] .nav-link:hover{box-shadow:none;transform:translateY(-2px);}
+  body[data-btnstyle="car"] .nav-link:hover .carshape{filter:drop-shadow(0 3px 4px rgba(15,23,42,.20));}
+  /* 键盘导航高亮：火车填充主题色 */
+  body[data-btnstyle="train"] .nav-link.kbd-active{background:var(--primary);color:#fff;border-color:var(--primary);text-shadow:none;}
   body[data-btnstyle="train"] .nav-link.kbd-active::after{background:radial-gradient(circle at 50% 4px,#fff 0 3px,transparent 3.2px) repeat-x;background-size:var(--veh-wgap,12px) 9px;}
-  body[data-btnstyle="car"] .nav-link.kbd-active::before,
-  body[data-btnstyle="car"] .nav-link.kbd-active::after{border-color:var(--primary);}
+  /* 汽车键盘高亮：车身填充主题色、文字反白、保留轮廓 */
+  body[data-btnstyle="car"] .nav-link.kbd-active{background:transparent;border-color:transparent;outline:2px solid var(--primary);outline-offset:2px;box-shadow:none;}
+  body[data-btnstyle="car"] .nav-link.kbd-active .carshape{filter:none;}
+  body[data-btnstyle="car"] .nav-link.kbd-active .car-body{fill:var(--primary);stroke:var(--primary-dark);}
+  body[data-btnstyle="car"] .nav-link.kbd-active .car-wheel{fill:var(--primary-dark);}
+  body[data-btnstyle="car"] .nav-link.kbd-active .car-text{fill:#fff;}
+  body[data-theme="dark"][data-btnstyle="car"] .nav-link.kbd-active .car-text{fill:#0b1220;}
   /* "-" / "*" 后无数据的空行：让下一个网址强制换行（空占位撑满一行） */
   .nav-break{flex-basis:100%;height:0;margin:0;padding:0;line-height:0;}
   /* 最常访问：最多两行；顶部预留 padding 让按钮 hover 上浮 2px 时不被 overflow 裁切，同时高度不足以露出第三行 */
@@ -753,7 +756,7 @@
   </section>
 
   <div class="wallpaper-credit" id="wallpaperCredit"></div>
-  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.10.14</a></footer>
+  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.10.17</a></footer>
 </div>
 
 <button class="backtop" id="backtop" title="返回顶部">↑</button>
@@ -891,7 +894,7 @@
       </div>
       <p class="about-desc">一个轻量、开箱即用的本地导航主页。由四个 Markdown 文件驱动，配合可选的 PHP 接口即可在线编辑保存；支持节日倒计时、每日格言、网址导航、网络搜索与必应每日壁纸。</p>
       <div class="about-badges">
-        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.10.14</span></span>
+        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.10.17</span></span>
         <span class="about-badge" id="aboutPhpBadge" hidden><span class="k">PHP 版本</span><span class="v v-orange" id="aboutPhpVer">—</span></span>
         <span class="about-badge"><span class="k">数据文件</span><span class="v v-purple">4 项</span></span>
         <span class="about-badge"><span class="k">运行模式</span><span class="v v-teal" id="aboutMode">本地</span></span>
@@ -1427,9 +1430,68 @@
     {radius:'14px 14px 4px 4px', topx:'10px',topw:'8px', toph:'5px',topr:'3px 3px 0 0',wgap:'13px'}, // 城际动车：圆顶、中受电弓
     {radius:'999px',             topx:'0px',  topw:'0px', toph:'0px',topr:'0',          wgap:'12px'}  // 胶囊车厢：两头全圆
   ];
-  const CAR_RADII=['40% 40% 7px 7px / 55% 55% 7px 7px','34% 34% 9px 9px / 48% 48% 9px 9px','46% 46% 6px 6px / 62% 62% 6px 6px','30% 30% 8px 8px / 44% 44% 8px 8px','50% 24% 7px 7px / 60% 40% 7px 7px'];
+  // 汽车车型：21 款 SVG 轮廓（细线描边+纯色填充、车头统一朝左）。m=需水平镜像，t=驾驶室凸起(文字下移)
+  const CAR_SHAPES=[
+  {path:"M25,62 L40,40 L100,38 L130,50 L160,55 L172,62 L170,72 L165,76 L38,76 L22,70 L20,62 L25,62 Z",wheels:[[55, 76, 10], [152, 76, 10]],m:1,t:1},
+  {path:"M24,58 Q40,40 95,38 Q150,38 170,52 L180,60 L178,70 L170,73 L32,73 L22,68 L20,62 Q22,58 24,58 Z",wheels:[[56, 73, 10], [150, 73, 10]],m:1,t:0},
+  {path:"M28,58 Q40,32 100,32 Q140,32 155,48 L172,54 L178,64 L174,72 L160,74 L38,74 L24,68 L22,60 Q24,56 28,58 Z",wheels:[[55, 74, 10], [150, 74, 10]],m:1,t:0},
+  {path:"M30,58 L42,36 L112,36 L130,50 L160,50 L174,60 L172,74 L164,78 L40,78 L28,72 L26,62 L30,58 Z",wheels:[[55, 78, 11], [150, 78, 11]],m:1,t:1},
+  {path:"M26,54 L38,30 L120,30 L138,48 L166,48 L180,58 L178,76 L168,80 L38,80 L24,74 L22,60 L26,54 Z",wheels:[[54, 80, 12], [152, 80, 12]],m:1,t:1},
+  {path:"M28,54 L36,30 L150,30 L168,44 L176,58 L174,74 L166,78 L38,78 L26,72 L24,60 L28,54 Z",wheels:[[55, 78, 11], [148, 78, 11]],m:1,t:0},
+  {path:"M28,52 L38,30 L148,30 L166,44 L174,58 L172,74 L164,78 L38,78 L26,72 L24,60 L28,52 Z",wheels:[[55, 78, 11], [148, 78, 11]],m:1,t:0},
+  {path:"M22,52 L36,24 L60,24 L66,18 L134,18 L140,24 L156,38 L172,44 L182,58 L180,76 L172,80 L38,80 L26,74 L20,64 L22,52 Z",wheels:[[52, 80, 12], [152, 80, 12]],m:1,t:0},
+  {path:"M18,50 L40,26 L152,26 L176,42 L190,52 L190,74 L184,80 L30,80 L18,74 L14,62 L18,50 Z",wheels:[[55, 80, 12], [158, 80, 12]],m:1,t:0},
+  {path:"M18,58 L40,36 L150,36 L172,48 L188,58 L190,72 L185,78 L32,78 L18,72 L14,62 L18,58 Z",wheels:[[55, 78, 12], [158, 78, 12]],m:1,t:0},
+  {path:"M20,52 L42,26 L152,26 L175,40 L190,52 L190,74 L184,80 L30,80 L18,74 L14,62 L20,52 Z",wheels:[[55, 80, 12], [160, 80, 12]],m:1,t:0},
+  {path:"M14,52 L32,28 L170,28 L190,46 L194,64 L190,76 L182,80 L28,80 L16,74 L10,62 L14,52 Z",wheels:[[48, 80, 12], [164, 80, 12]],m:1,t:0},
+  {path:"M16,54 L34,32 L168,32 L186,48 L192,64 L186,76 L178,80 L30,80 L18,74 L12,62 L16,54 Z",wheels:[[48, 80, 12], [160, 80, 12]],m:1,t:0},
+  {path:"M12,52 L12,26 L180,26 L192,40 L192,74 L184,80 L24,80 L12,74 Z",wheels:[[48, 80, 12], [162, 80, 12]],m:1,t:0},
+  {path:"M12,48 L12,18 L178,18 L192,34 L192,74 L184,80 L24,80 L12,74 Z",wheels:[[48, 80, 12], [162, 80, 12]],m:1,t:0},
+  {path:"M12,58 L28,44 L52,44 L62,54 L64,36 L182,36 L190,44 L190,74 L180,78 L58,78 L46,74 L18,74 L10,66 L12,58 Z",wheels:[[36, 78, 10], [140, 78, 11], [165, 78, 11]],m:0,t:0},
+  {path:"M12,56 L28,38 L64,38 L64,22 L188,22 L190,32 L190,74 L180,80 L34,80 L16,74 Z",wheels:[[46, 80, 12], [158, 80, 12]],m:0,t:0},
+  {path:"M12,58 Q30,36 52,36 L64,36 L64,22 L188,22 L190,32 L190,74 L180,80 L34,80 L16,74 Z",wheels:[[46, 80, 12], [158, 80, 12]],m:0,t:0},
+  {path:"M12,50 L26,24 L188,24 L190,32 L190,74 L180,80 L34,80 L16,74 Z",wheels:[[46, 80, 12], [158, 80, 12]],m:0,t:0},
+  {path:"M16,54 L34,40 L60,40 Q90,30 130,40 L158,46 L180,50 L188,60 L186,74 L176,78 L42,78 L24,72 L14,64 L16,54 Z",wheels:[[50, 78, 11], [150, 78, 11]],m:1,t:0},
+  {path:"M20,52 L45,30 L135,30 L155,48 L185,48 L190,62 L186,76 L180,80 L40,80 L24,74 L18,62 L20,52 Z",wheels:[[55, 80, 12], [150, 80, 12], [130, 80, 9]],m:0,t:1}
+  ];
+  const CAR_PALETTE=[
+    ['#d6e7f8','#a8c4e3'],['#daf0e2','#a6d8bb'],['#f8efcf','#e6d79a'],['#f8e0ea','#eab8cf'],
+    ['#e8e0fa','#c5b8ec'],['#daf1f4','#aedce1'],['#f8e8d6','#edc9aa'],['#eaf0f6','#c3ceda']
+  ];
+  // 预计算每款车身 path 的包围盒（在 body 末尾脚本中，document.body 已存在）
+  (function(){
+    const NS='http://www.w3.org/2000/svg';
+    const ms=document.createElementNS(NS,'svg');
+    ms.setAttribute('style','position:absolute;visibility:hidden;width:400px;height:200px;left:-9999px');
+    const mp=document.createElementNS(NS,'path');ms.appendChild(mp);
+    (document.body||document.documentElement).appendChild(ms);
+    CAR_SHAPES.forEach(c=>{mp.setAttribute('d',c.path);const b=mp.getBBox();c._b={x:b.x,y:b.y,w:b.width,h:b.height};});
+    ms.remove();
+  })();
+  const carCv=document.createElement('canvas'),carCx=carCv.getContext('2d');
+  function carTextW(t,fs){carCx.font="400 "+fs+"px system-ui,'PingFang SC','Microsoft YaHei',sans-serif";return carCx.measureText(t).width;}
+  function carEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  // 生成单辆车的 SVG：车身按文字宽度等比缩放贴合，文字居中显示在车身上
+  function carSVG(shape,text,col){
+    const n=[...text].length, PAD=13, BODY_H=26, WR=5.2;
+    const fs=n<=3?14:(shape.t?11:12);
+    const tw=carTextW(text,fs), bodyW=Math.max(tw+2*PAD,34);
+    const sx=bodyW/shape._b.w, sy=BODY_H/shape._b.h;
+    const baseY=shape._b.y+shape._b.h;
+    const tx=-shape._b.x*sx+4, ty=BODY_H-baseY*sy+2;
+    const vw=Math.ceil(bodyW+8), vh=36;
+    let body='<path class="car-body" d="'+shape.path+'" transform="translate('+tx.toFixed(2)+','+ty.toFixed(2)+') scale('+sx.toFixed(4)+','+sy.toFixed(4)+')" fill="'+col[0]+'" stroke="'+col[1]+'" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    let wh='';
+    shape.wheels.forEach(w=>{const wx=tx+w[0]*sx,wy=ty+w[1]*sy;wh+='<circle class="car-wheel" cx="'+wx.toFixed(1)+'" cy="'+wy.toFixed(1)+'" r="'+WR+'" fill="#8a97a6" stroke="#c3ceda" stroke-width=".9" vector-effect="non-scaling-stroke"/>';});
+    const midY=BODY_H/2+2+fs*0.35+(shape.t?2:0);
+    const txt='<text class="car-text" x="'+(vw/2)+'" y="'+midY.toFixed(1)+'" text-anchor="middle" font-size="'+fs+'" font-weight="400" fill="#2b3038" font-family="system-ui,\'PingFang SC\',\'Microsoft YaHei\',sans-serif">'+carEsc(text)+'</text>';
+    const art=shape.m?('<g transform="translate('+vw+',0) scale(-1,1)">'+body+wh+'</g>'):(body+wh);
+    return '<svg class="carshape" viewBox="0 0 '+vw+' '+vh+'" width="'+vw+'" height="'+vh+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+art+txt+'</svg>';
+  }
   function randVeh(a){
     const bs=settings.btnStyle;
+    // 从汽车样式切走时，先还原被 SVG 替换的文字
+    if(a.dataset.carName!==undefined){a.textContent=a.dataset.carName;delete a.dataset.carName;}
     if(bs!=='train'&&bs!=='car')return;
     const c=VEH_COLORS[Math.floor(Math.random()*VEH_COLORS.length)];
     a.style.setProperty('--veh-bg',c[0]);
@@ -1444,8 +1506,11 @@
       a.style.setProperty('--veh-topr',ty.topr);
       a.style.setProperty('--veh-wgap',ty.wgap);
     }else{
-      a.style.setProperty('--veh-radius',CAR_RADII[Math.floor(Math.random()*CAR_RADII.length)]);
-      a.style.setProperty('--veh-ws',(9+Math.floor(Math.random()*3))+'px');
+      const text=(a.textContent||'').trim();
+      a.dataset.carName=text;
+      const shape=CAR_SHAPES[Math.floor(Math.random()*CAR_SHAPES.length)];
+      const col=CAR_PALETTE[Math.floor(Math.random()*CAR_PALETTE.length)];
+      a.innerHTML=carSVG(shape,text,col);
     }
   }
   function renderNav(md){
@@ -1986,9 +2051,10 @@
     $$('#styleOptions .choice').forEach(b=>b.onclick=()=>{settings.style=b.dataset.style;applySettings();});
     $$('#btnStyleOptions .choice').forEach(b=>b.onclick=()=>{
       settings.btnStyle=b.dataset.btnstyle;applySettings();
+      // 无论切到哪种样式，都先经 randVeh：其内部会把汽车 SVG 还原为纯文字
+      $$('#navContainer .nav-link').forEach(a=>randVeh(a));
       // 每次切到载具风格都重新随机配色与造型，做到「每次不同」
       if(settings.btnStyle==='train'||settings.btnStyle==='car'){
-        $$('#navContainer .nav-link').forEach(a=>randVeh(a));
         layoutTrainWheels();   // 同步按当前宽度布局（applySettings 已切换样式，宽度已生效）
         scheduleTrainWheels(); // 字体/换行稳定后再重算一次
       }
@@ -2168,7 +2234,12 @@
         e.preventDefault();clearTimeout(bufTimer);
         // 缓冲有新输入尚未匹配时，先按短语定位，再对定位结果执行动作
         if(bufDirty&&buf)doMatch();
-        const cur=matches[matchIdx];if(!cur)return;
+        // Tab 会把浏览器焦点移到下一个网址按钮：回车应以当前实际焦点为准，
+        // 否则会打开旧的高亮匹配项。仅当焦点落在网址按钮上时优先采用它。
+        const ae=activeEl();
+        const focusedUrl=(ae&&ae.classList&&ae.classList.contains('nav-link')&&ae.closest('#navContainer'))?ae:null;
+        const cur=focusedUrl?{kind:'url',el:focusedUrl}:matches[matchIdx];
+        if(!cur)return;
         if(cur.kind==='search'){
           // 搜索引擎：进入其搜索输入框（高亮搜索项 + 聚焦输入框）
           clearHighlight();cur.el.classList.add('kbd-active');
@@ -2189,6 +2260,15 @@
         lastKeyAt=now;
         clearTimeout(bufTimer);bufTimer=setTimeout(doMatch,400);
       }
+    });
+    // Tab / 鼠标让网址按钮获得焦点时，高亮跟随焦点，保证「高亮 = 回车将打开的网址」
+    document.addEventListener('focusin',e=>{
+      if(modalOpen())return;
+      const el=e.target;
+      if(!el||!el.classList||!el.classList.contains('nav-link')||!el.closest('#navContainer'))return;
+      clearHighlight();el.classList.add('kbd-active');
+      const ti=matches.findIndex(m=>m.el===el);
+      if(ti>=0)matchIdx=ti; // 方向键从当前焦点继续
     });
   }
 
