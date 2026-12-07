@@ -756,7 +756,7 @@
   </section>
 
   <div class="wallpaper-credit" id="wallpaperCredit"></div>
-  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.10.17</a></footer>
+  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.10.19</a></footer>
 </div>
 
 <button class="backtop" id="backtop" title="返回顶部">↑</button>
@@ -894,7 +894,7 @@
       </div>
       <p class="about-desc">一个轻量、开箱即用的本地导航主页。由四个 Markdown 文件驱动，配合可选的 PHP 接口即可在线编辑保存；支持节日倒计时、每日格言、网址导航、网络搜索与必应每日壁纸。</p>
       <div class="about-badges">
-        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.10.17</span></span>
+        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.10.19</span></span>
         <span class="about-badge" id="aboutPhpBadge" hidden><span class="k">PHP 版本</span><span class="v v-orange" id="aboutPhpVer">—</span></span>
         <span class="about-badge"><span class="k">数据文件</span><span class="v v-purple">4 项</span></span>
         <span class="about-badge"><span class="k">运行模式</span><span class="v v-teal" id="aboutMode">本地</span></span>
@@ -2284,8 +2284,12 @@
     // 一个完全消失后另一个才出现。单个天体升→落 120 秒，完整循环 240 秒。
     const ARC_CYCLE=120;
     let baseTs=0;
-    // 打开时让太阳已从水面升起一小段，画面更自然
-    const setBase=()=>{baseTs=performance.now()/1000-ARC_CYCLE*0.16;};
+    // 每次打开随机决定当前是太阳还是月亮、以及它在弧线上的位置，画面不再固定
+    const setBase=()=>{
+      const body0=Math.random()<0.5?0:1;       // 0=太阳 1=月亮
+      const p0=0.15+Math.random()*0.7;         // 弧线进度 0.15~0.85，保证天体可见、不贴海面
+      baseTs=performance.now()/1000-ARC_CYCLE*(body0+p0);
+    };
     // skyAt：body 0=太阳 1=月亮；p 为该天体弧线进度 0~1；light 为天空亮度
     const skyAt=t=>{
       const seq=Math.max(0,(t-baseTs)/ARC_CYCLE);
@@ -2332,8 +2336,30 @@
       moonSprite=c;return c;
     }
 
-    const open=()=>{updateAboutBadges();ov.classList.add('show');detectPhp();start();};
-    const close=()=>{ov.classList.remove('show');stop();};
+    /* ---- 主小船外观：每次打开关于框随机生成（船身颜色/形状 + 船帆），保持协调 ---- */
+    const MAIN_BOAT_COLORS=['#0ea5e9','#2563eb','#8b5cf6','#f59e0b','#ec4899','#6366f1','#94a3b8','#6b7280','#9ca3af'];
+    const FLAG_COLORS=['#ef4444','#f59e0b','#ec4899','#94a3b8','#3b82f6'];
+    let mainBoatLook=null;
+    function randomizeMainBoat(){
+      // 适度变化：船身宽/深/船头船尾收窄、桅高、帆数与鼓度、帆色与旗色都在小范围内浮动
+      const halfW=22+Math.random()*5, depth=11+Math.random()*4;
+      mainBoatLook={
+        color:pick(MAIN_BOAT_COLORS),
+        halfW, depth,
+        bow:halfW-(3+Math.random()*5),
+        stern:halfW-(4+Math.random()*5),
+        // 船身轮廓：0/1/2 直线（船头船尾收窄程度不同），3/4 弧形（船底/船头圆润）
+        hull:Math.floor(Math.random()*5),
+        mastH:28+Math.random()*7,
+        sails:Math.random()<0.35?1:2,
+        bulge:0.9+Math.random()*0.5,
+        sailColor:Math.random()<0.75?'#ffffff':'#fff7ed',
+        flagColor:pick(FLAG_COLORS)
+      };
+    }
+
+    const open=()=>{randomizeMainBoat();updateAboutBadges();ov.classList.add('show');detectPhp();start();if(window.__navBoatSync)window.__navBoatSync();};
+    const close=()=>{ov.classList.remove('show');stop();if(window.__navBoatSync)window.__navBoatSync();};
     // 点击「网址导航」模块右上角的小船打开关于框（含键盘可访问性）
     const boat=$('#navBoat');
     if(boat){
@@ -2686,12 +2712,17 @@
     }
 
     /* ---- 日月轮流：左下水面升起 → 中间最高 → 右下水面消失，交替出现 ---- */
+    let skyGrad=null,skyGradLight=-1;
     function drawSky(t,body,p,light){
-      const g=ctx.createLinearGradient(0,0,0,H);
-      g.addColorStop(0,rgba(mix(SKY_NIGHT[0],SKY_DAY[0],light),1));
-      g.addColorStop(0.55,rgba(mix(SKY_NIGHT[1],SKY_DAY[1],light),1));
-      g.addColorStop(1,rgba(mix(SKY_NIGHT[2],SKY_DAY[2],light),1));
-      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      // 天空亮度 120 秒一循环、变化极慢：按 0.02 粒度缓存渐变，避免每帧新建渐变对象（降低 GC 与 CPU）
+      if(!skyGrad||Math.abs(light-skyGradLight)>0.02){
+        const g=ctx.createLinearGradient(0,0,0,H);
+        g.addColorStop(0,rgba(mix(SKY_NIGHT[0],SKY_DAY[0],light),1));
+        g.addColorStop(0.55,rgba(mix(SKY_NIGHT[1],SKY_DAY[1],light),1));
+        g.addColorStop(1,rgba(mix(SKY_NIGHT[2],SKY_DAY[2],light),1));
+        skyGrad=g;skyGradLight=light;
+      }
+      ctx.fillStyle=skyGrad;ctx.fillRect(0,0,W,H);
       // 星空：每晚位置固定、缓慢闪烁，随夜色渐显渐隐
       if(light<0.92){
         const starA=(1-light)*0.85;
@@ -2765,7 +2796,7 @@
       }
       // 主小船：上下随浪起伏 + 小范围左右往复
       const bx=mainBoatX(t),by=mainBoatY(t);
-      boatShape(bx,by,0.88,'#0ea5e9',Math.sin(t*1.1+0.7)*0.05,t);
+      boatShape(bx,by,0.88,mainBoatLook?mainBoatLook.color:'#0ea5e9',Math.sin(t*1.1+0.7)*0.05,t);
       // 联动特效：海豚在船附近跃出水面、飞鸟停桅杆再飞走（跟踪主船动态位置）
       for(const e of effects){
         if(e.kind==='jump')drawDolphinJump(e,t,bx,by);
@@ -3453,23 +3484,44 @@
       ctx.restore();
     }
     function boatShape(cx,cy,s,color,tilt,t){
-      const tt=t||0,bl=Math.sin(tt*1.1)*1.7,fw=Math.sin(tt*2.1)*1.3;
+      const L=mainBoatLook;
+      // 船身宽/深、船头船尾收窄、桅高、帆数、帆鼓度、帆色/旗色均取随机外观（未初始化时用默认值）
+      const hw=L?L.halfW:24, dep=L?L.depth:13, bow=L?L.bow:16, stern=L?L.stern:16;
+      const mh=L?L.mastH:30, sails=L?L.sails:2, bulge=L?L.bulge:1, hull=L?L.hull:0;
+      const sailColor=L?L.sailColor:'#ffffff', flagColor=L?L.flagColor:'#ef4444';
+      const tt=t||0,bl=Math.sin(tt*1.1)*1.7*bulge,fw=Math.sin(tt*2.1)*1.3;
       ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt||0);ctx.scale(s,s);
       ctx.fillStyle=color||'#2563eb';
-      ctx.beginPath();ctx.moveTo(-24,0);ctx.lineTo(24,0);ctx.lineTo(16,13);ctx.lineTo(-16,13);ctx.closePath();ctx.fill();
-      ctx.strokeStyle='#7c2d12';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-28);ctx.stroke();
-      // 帆面随海风缓慢鼓动
-      ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(2,-27);ctx.lineTo(2,-3);ctx.quadraticCurveTo(13+bl,-14,19+bl*0.5,-5);ctx.closePath();ctx.fill();ctx.stroke();
-      ctx.beginPath();ctx.moveTo(-2,-25);ctx.lineTo(-2,-5);ctx.quadraticCurveTo(-11-bl*0.7,-15,-15-bl*0.4,-6);ctx.closePath();ctx.fill();ctx.stroke();
+      // 船身轮廓 5 种：0/1/2 直线（收窄程度不同），3 弧形船底，4 船头上翘+弧形底
+      ctx.beginPath();ctx.moveTo(-hw,0);
+      if(hull===3){
+        ctx.lineTo(hw,0);ctx.lineTo(bow,dep*0.55);ctx.quadraticCurveTo(0,dep*1.55,-stern,dep*0.55);
+      }else if(hull===4){
+        ctx.quadraticCurveTo(hw-2,-1,hw+3,-4);ctx.lineTo(bow,dep*0.9);ctx.quadraticCurveTo(0,dep*1.4,-stern,dep*0.9);
+      }else{
+        const k=hull===1?0.35:(hull===2?1.3:1);
+        ctx.lineTo(hw,0);ctx.lineTo(hw-(hw-bow)*k,dep);ctx.lineTo(-(hw-(hw-stern)*k),dep);
+      }
+      ctx.closePath();ctx.fill();
+      // 桅杆
+      ctx.strokeStyle='#7c2d12';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-mh);ctx.stroke();
+      // 帆面更大：双帆 / 单帆两种形态，鼓度与颜色随机
+      ctx.fillStyle=sailColor;ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1;
+      if(sails===2){
+        ctx.beginPath();ctx.moveTo(3,-mh+1);ctx.lineTo(3,-3);ctx.quadraticCurveTo(16+bl*1.2,-mh*0.55,24+bl*0.6,-5);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(-3,-mh+3);ctx.lineTo(-3,-5);ctx.quadraticCurveTo(-13-bl*0.8,-mh*0.6,-19-bl*0.5,-6);ctx.closePath();ctx.fill();ctx.stroke();
+      }else{
+        ctx.beginPath();ctx.moveTo(3,-mh+1);ctx.lineTo(3,-3);ctx.quadraticCurveTo(20+bl*1.2,-mh*0.55,30+bl*0.6,-5);ctx.closePath();ctx.fill();ctx.stroke();
+      }
       // 桅顶小旗缓慢飘动
-      ctx.fillStyle='#ef4444';
-      ctx.beginPath();ctx.moveTo(0,-28);ctx.quadraticCurveTo(-3,-27.6+fw*0.5,-6.5,-26.5+fw);ctx.lineTo(0,-25.4);ctx.closePath();ctx.fill();
+      ctx.fillStyle=flagColor;
+      ctx.beginPath();ctx.moveTo(0,-mh);ctx.quadraticCurveTo(-3,-mh+0.4+fw*0.5,-6.5,-mh+1.5+fw);ctx.lineTo(0,-mh+2.6);ctx.closePath();ctx.fill();
       ctx.restore();
     }
 
     // 初始静态画面（弹窗默认隐藏，先绘制一帧以便打开瞬间有内容）
     updateAboutBadges();
+    randomizeMainBoat();
     setBase();
     ensureStars(new Date());
     draw(performance.now()/1000);
@@ -3481,14 +3533,14 @@
     if(!small)return;
     const t0=performance.now();
     const ov=$('#aboutOverlay');
-    // 限帧 30fps + 仅在数值变化时写样式 + 关于框打开/页面隐藏时暂停，避免常驻 60fps 触发布局与合成
+    // CPU 优化：关于框打开 / 页面隐藏时真正取消 rAF（而非每帧空转判断），需要时再恢复；限帧 30fps + 仅在数值变化时写样式
     const FRAME_MIN=1000/30;
-    let last=0,lastCss='';
+    let raf=null,last=0,lastCss='';
+    const shouldRun=()=>!document.hidden&&!(ov&&ov.classList.contains('show'));
     const loop=now=>{
-      requestAnimationFrame(loop);
-      if(document.hidden)return;
-      if(ov&&ov.classList.contains('show'))return;
-      if(now-last<FRAME_MIN-1)return;
+      raf=null;
+      if(!shouldRun())return;                       // 已停止：不再调度，彻底停住
+      if(now-last<FRAME_MIN-1){raf=requestAnimationFrame(loop);return;}
       last=now;
       const t=(now-t0)/1000;
       // 导航模块帆船：扩大漂移/起伏/摇摆范围，模拟海浪中的大幅运动
@@ -3497,8 +3549,16 @@
       const br=Math.sin(t*1.4+0.4)*13+Math.sin(t*0.5)*5;
       const css='translate('+bx.toFixed(1)+'px,'+by.toFixed(1)+'px) rotate('+br.toFixed(1)+'deg)';
       if(css!==lastCss){lastCss=css;small.style.transform=css;}
+      raf=requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    // 同步动画开关：可运行且未启动则启动，不可运行且运行中则取消
+    const sync=()=>{
+      if(shouldRun()){if(!raf){last=0;raf=requestAnimationFrame(loop);}}
+      else if(raf){cancelAnimationFrame(raf);raf=null;}
+    };
+    window.__navBoatSync=sync;
+    document.addEventListener('visibilitychange',sync);
+    sync();
   }
 
   /* ---------- 初始化 ---------- */
