@@ -60,6 +60,33 @@ function respond(int $status, array $obj): void
     exit;
 }
 
+/**
+ * 原子写入：同目录写临时文件 + rename 覆盖。
+ *
+ * Termux / Android FUSE 模拟存储实测（diag_fuse.php）：
+ *   - 无锁的 file_put_contents（新建/覆盖）正常；
+ *   - rename 到新文件、覆盖已存在文件均正常；
+ *   - 唯一不支持的是 flock()/LOCK_EX（报 "Exclusive locks are not supported for this stream"）。
+ * 因此这里不加锁：临时文件名含 pid + 随机串，本身不会并发冲突；
+ * 原子性完全由 rename 保证，无需任何回退分支。
+ *
+ * @return array{ok:bool, error?:string}
+ */
+function writeFileSafe(string $target, string $content): array
+{
+    $tmp = $target . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(4));
+
+    if (@file_put_contents($tmp, $content) !== strlen($content)) {
+        @unlink($tmp);
+        return ['ok' => false, 'error' => '写入临时文件失败，请检查目录权限或磁盘空间'];
+    }
+    if (!@rename($tmp, $target)) {
+        @unlink($tmp);
+        return ['ok' => false, 'error' => '原子替换失败，请检查目录权限'];
+    }
+    return ['ok' => true];
+}
+
 /* ---- 统计：SQLite ---- */
 function statsReady(): bool
 {
@@ -327,13 +354,9 @@ if ($action === 'savewallpaper') {
     if ($bytes === '') {
         respond(502, ['ok' => false, 'error' => '壁纸下载失败']);
     }
-    $tmp = $target . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(4));
-    if (@file_put_contents($tmp, $bytes, LOCK_EX) === false) {
-        respond(500, ['ok' => false, 'error' => '写入图片失败，请检查 image/ 目录权限']);
-    }
-    if (!@rename($tmp, $target)) {
-        @unlink($tmp);
-        respond(500, ['ok' => false, 'error' => '保存图片失败，请检查 image/ 目录权限']);
+    $w = writeFileSafe($target, $bytes);
+    if (!$w['ok']) {
+        respond(500, ['ok' => false, 'error' => '保存图片失败：' . $w['error']]);
     }
     respond(200, ['ok' => true, 'path' => './image/' . $fileName, 'bytes' => strlen($bytes)]);
 }
@@ -431,14 +454,27 @@ if (!is_dir($DATA_DIR) && !@mkdir($DATA_DIR, 0775, true) && !is_dir($DATA_DIR)) 
 }
 
 $target = $DATA_DIR . DIRECTORY_SEPARATOR . $name . '.md';
-$tmp    = $target . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(4));
 
-if (@file_put_contents($tmp, $content, LOCK_EX) === false) {
-    respond(500, ['ok' => false, 'error' => '写入临时文件失败，请检查 data/ 目录权限']);
-}
-if (!@rename($tmp, $target)) {
-    @unlink($tmp);
-    respond(500, ['ok' => false, 'error' => '替换 md 文件失败，请检查 data/ 目录权限']);
+// 诊断信息：Termux / Android 下 apache 常以 www-data 运行，对 termux 用户的 data/ 无写权限。
+// 这些细节随错误一并返回，便于定位。
+$diag = function (string $msg) use ($DATA_DIR): array {
+    return [
+        'ok'    => false,
+        'error' => $msg,
+        'detail' => implode('; ', [
+            'data目录=' . $DATA_DIR,
+            '目录存在=' . (is_dir($DATA_DIR) ? 'yes' : 'no'),
+            '目录可写=' . (is_writable($DATA_DIR) ? 'yes' : 'no'),
+            '运行用户=' . (function_exists('posix_geteuid') ? posix_geteuid() : (function_exists('getmyuid') ? getmyuid() : '?')),
+            'PHP=' . PHP_VERSION,
+        ]),
+    ];
+};
+
+// 原子写入：同目录临时文件 + rename，不加锁（FUSE 不支持 flock）
+$w = writeFileSafe($target, $content);
+if (!$w['ok']) {
+    respond(500, $diag('写入 md 失败：' . $w['error']));
 }
 
 respond(200, [

@@ -756,7 +756,7 @@
   </section>
 
   <div class="wallpaper-credit" id="wallpaperCredit"></div>
-  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.10.20</a></footer>
+  <footer>数据来自 <code>data/*.md</code> · HTTP 模式下点击模块图标可在线编辑 · <button class="pw-trigger" id="pwTrigger" title="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><a href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" title="随心远航项目主页">⛵ 随心远航 1.10.25</a></footer>
 </div>
 
 <button class="backtop" id="backtop" title="返回顶部">↑</button>
@@ -894,7 +894,7 @@
       </div>
       <p class="about-desc">一个轻量、开箱即用的本地导航主页。由四个 Markdown 文件驱动，配合可选的 PHP 接口即可在线编辑保存；支持节日倒计时、每日格言、网址导航、网络搜索与必应每日壁纸。</p>
       <div class="about-badges">
-        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.10.20</span></span>
+        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">1.10.25</span></span>
         <span class="about-badge" id="aboutPhpBadge" hidden><span class="k">PHP 版本</span><span class="v v-orange" id="aboutPhpVer">—</span></span>
         <span class="about-badge"><span class="k">数据文件</span><span class="v v-purple">4 项</span></span>
         <span class="about-badge"><span class="k">运行模式</span><span class="v v-teal" id="aboutMode">本地</span></span>
@@ -1937,31 +1937,64 @@
     }
     const btn=$('#editorSave'),pwd=$('#editorPwd').value;
     btn.disabled=true;btn.textContent=t('saving');
+    let j={},errDetail=''; // 提升到 try 外，catch 里可读取后端返回的真实错误原因
     try{
       const r=await fetch(saveBase.save||'/api/save',{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({file:saved,content:content,password:pwd})
       });
-      const j=await r.json().catch(()=>({}));
+      // 稳健解析 JSON：部分服务器会在 JSON 前输出 warning/notice/BOM，导致 r.json() 失败；
+      // 此时从响应文本中截取第一个 { 到最后一个 } 再解析，避免因提示信息而误判保存失败。
+      const raw=await r.text().catch(()=>'');
+      try{j=JSON.parse(raw);}catch(e){
+        const s=raw.indexOf('{'),e2=raw.lastIndexOf('}');
+        if(s>=0&&e2>s){try{j=JSON.parse(raw.slice(s,e2+1));}catch(e3){}}
+      }
       if(r.status===403){ // 密码错误：保留编辑界面，不降级下载
         showToast('🔒 '+(j.error||t('wrongPwd')));
         $('#editorPwd').value='';
         setTimeout(()=>$('#editorPwd').focus(),0);
         return;
       }
-      if(!r.ok||!j.ok){saveApiOk=false;throw new Error(j.error||('HTTP '+r.status));}
-      // 保存成功后重新读取全部 md 并渲染（保存是仅有的主动拉取时机之一）
-      // 注意：此处不可用变量名 t，否则会遮蔽全局翻译函数 t()，导致 showToast(t('saved')) 抛错
-      // 而被 catch 误判为保存失败并触发下载（实际 md 已写入成功）
-      const texts=await fetchAll();
-      applyData(texts);
+      // 判断保存是否真正成功，最可靠的是「读回验证」：重新拉取刚保存的 md，
+      // 若内容一致即认定写入成功。这样做是因为 different 服务器（如 Termux+apache2+PHP8.5）
+      // 存在「文件已写入但响应状态异常(500/302)、或 JSON 被 warning 污染」的情况，
+      // 单看响应状态会误判为失败并错误地降级为下载。
+      let savedOk=false;
+      if(r.ok&&j.ok===true){
+        savedOk=true; // 响应明确成功，通常无需读回
+      }else{
+        // 响应不明确：以读回内容为准（绕开非 2xx / 被污染 JSON 的误判）
+        try{
+          const rr=await fetch('data/'+saved+'.md?t='+Date.now(),{cache:'no-store'});
+          if(rr.ok){
+            const disk=await rr.text();
+            const norm=s=>String(s).replace(/\r\n/g,'\n').replace(/\s+$/,'');
+            savedOk=norm(disk)===norm(content);
+          }
+        }catch(e){/* 读回失败则维持 savedOk=false */}
+      }
+      if(!savedOk){
+        saveApiOk=false;
+        errDetail=(j&&(j.error||j.detail))?[(j.error||''),(j.detail||'')].filter(Boolean).join(' · '):('HTTP '+r.status);
+        throw new Error(errDetail||'写入未生效');
+      }
+      // 保存成功后重新读取全部 md 并刷新视图。
+      // 关键：刷新视图是「锦上添花」，即使失败（网络抖动/服务器限制并发）也不能误判为保存失败，
+      // 更不能再降级为下载——md 此时已确实写入。故单独 try/catch 吞掉刷新异常。
+      // 另：此处不可用变量名 t，否则会遮蔽全局翻译函数 t()，导致 showToast(t('saved')) 抛错。
+      try{
+        const texts=await fetchAll();
+        applyData(texts);
+      }catch(e){/* 视图刷新失败不影响保存结果 */}
       $('#editorPwd').value='';
       closeEditor();
       showToast(t('saved',{f:saved}));
     }catch(e){
       saveApiOk=false;
       $('#editorSave').textContent=t('editorDownload');
-      $('#editorTip').textContent=t('saveFailTip');
+      // 把后端返回的真实失败原因（如 data/ 目录权限）展示出来，便于 Termux 等环境定位
+      $('#editorTip').textContent=t('saveFailTip')+(errDetail?('\n'+errDetail):'');
       downloadMd(saved,content);
       showToast(t('saveFailToast',{f:saved}));
     }finally{
