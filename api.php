@@ -35,17 +35,21 @@ $IMAGE_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'image';
 $ALLOWED  = ['holidays', 'proverb', 'nav', 'search'];
 
 /**
- * 保存密码哈希（不可逆）。请用同目录的 pwd.php 网页生成新的哈希后替换下方字符串。
- * 默认值为密码 sxyh 的 bcrypt 哈希（$2y$10$...）。前端编辑框仍输入明文密码即可。
+ * 保存密码哈希（不可逆）。默认为空：未配置时禁止保存 md，前端只提供「下载 md」。
+ * 启用在线保存：用页面底部 🔑 工具生成 bcrypt 哈希，粘贴到下方 $PASSWORD_HASH 后即可保存。
  * 为兼容旧版本，也接受明文配置：若此处不是哈希格式，则按明文精确比对（不推荐，建议改为哈希）。
  */
-$PASSWORD_HASH = '$2y$10$ga7qGx5rNsqFSZQzS7UD2uQcrkkw0iQCJnone7gK2LGsiIPPtsshi';
+$PASSWORD_HASH = '';
 
 /**
- * 校验密码：优先用 password_verify 比对 bcrypt 哈希；若配置仍为明文则退回 hash_equals。
+ * 校验密码：空配置一律拒绝（含空密码），必须先在 api.php 配置哈希/明文后才能保存。
+ * 优先用 password_verify 比对 bcrypt 哈希；若配置仍为明文则退回 hash_equals。
  */
 function passwordMatches(string $input, string $stored): bool
 {
+    if ($stored === '') {
+        return false; // 未配置密码：任何输入都不允许保存
+    }
     // 常见哈希前缀：$2y$ / $2a$ / $2b$（bcrypt）、$argon2i$ / $argon2id$（argon2）
     if (preg_match('/^\$2[aby]\$\d{2}\$/', $stored) || strpos($stored, '$argon2') === 0) {
         return password_verify($input, $stored);
@@ -53,11 +57,127 @@ function passwordMatches(string $input, string $stored): bool
     return hash_equals($stored, $input); // 兼容旧明文配置
 }
 
+/**
+ * 是否已配置保存密码（供 check 接口返回，前端据此决定「保存」还是「下载」）。
+ */
+function saveConfigured(): bool
+{
+    return $GLOBALS['PASSWORD_HASH'] !== '';
+}
+
 function respond(int $status, array $obj): void
 {
     http_response_code($status);
     echo json_encode($obj, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
+}
+
+/* ---- 基本防护：拒跨站 / 限流 / 网址白名单 ---- */
+
+/**
+ * 拒跨站：带 Origin 头时必须与 Host 同源；无 Origin 时用 Referer 兜底（同源或缺失才放行）。
+ * 说明：同源页面 fetch 本接口会带 Origin/Referer；跨域站发起的请求通常带异源 Origin，
+ * 这里直接拒绝。curl 等无头客户端不带来源头，仍可访问（保留命令行/本地脚本能力）。
+ */
+function sameOriginAllowed(): bool
+{
+    $host = strtolower((string)parse_url('http://' . (string)($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
+    $origin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+    if ($origin !== '') {
+        $oh = strtolower((string)parse_url($origin, PHP_URL_HOST));
+        return $oh !== '' && $oh === $host;
+    }
+    $ref = trim((string)($_SERVER['HTTP_REFERER'] ?? ''));
+    if ($ref !== '') {
+        $rh = strtolower((string)parse_url($ref, PHP_URL_HOST));
+        return $rh === '' || $rh === $host; // 相对 Referer 无 host，放行
+    }
+    return true; // 无任何来源头：放行（CLI / 同源直连）
+}
+
+/**
+ * 轻量限流：基于 visits.sqlite 的 hits_log 表，按「IP + 行为」统计时间窗内次数。
+ * 仅当 SQLite 可用时生效；不可用时降级为不限流（可用性优先）。
+ * @return bool true=放行，false=超限
+ */
+function rateLimit(string $bucket, int $max, int $windowSec): bool
+{
+    $db = openStatsDb();
+    if (!$db) {
+        return true;
+    }
+    try {
+        $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $key = $bucket . '|' . $ip;
+        $now = time();
+        $db->exec('CREATE TABLE IF NOT EXISTS rate_log (key TEXT NOT NULL, ts INTEGER NOT NULL)');
+        $db->exec('DELETE FROM rate_log WHERE ts < ' . ($now - $windowSec));
+        $stmt = $db->prepare('SELECT COUNT(*) AS c FROM rate_log WHERE key = :k');
+        $stmt->bindValue(':k', $key, SQLITE3_TEXT);
+        $res = $stmt->execute();
+        $row = $res ? $res->fetchArray(SQLITE3_ASSOC) : false;
+        $count = $row ? (int)$row['c'] : 0;
+        if ($count >= $max) {
+            $db->close();
+            return false;
+        }
+        $ins = $db->prepare('INSERT INTO rate_log(key,ts) VALUES(:k,:t)');
+        $ins->bindValue(':k', $key, SQLITE3_TEXT);
+        $ins->bindValue(':t', $now, SQLITE3_INTEGER);
+        $ins->execute();
+    } catch (Throwable $e) {
+        $db->close();
+        return true; // 出错放行，避免误伤正常请求
+    }
+    $db->close();
+    return true;
+}
+
+/**
+ * 网址白名单：hit 统计只接受出现在 data/nav.md 或 data/search.md 中的网址，防止统计污染。
+ * 读取失败（文件缺失）时返回 false，即拒绝未知网址；白名单为空时拒绝一切。
+ */
+function hitUrlAllowed(string $url): bool
+{
+    $norm = function (string $u): string {
+        $u = strtolower(trim($u));
+        $u = preg_replace('#^[a-z]+://#', '', $u);          // 去协议
+        $u = preg_replace('#^www\.#', '', $u);              // 去 www
+        $u = rtrim($u, '/');                                // 去尾斜杠
+        return $u;
+    };
+    $want = $norm($url);
+    if ($want === '') {
+        return false;
+    }
+    foreach (['nav', 'search'] as $name) {
+        $path = $GLOBALS['DATA_DIR'] . DIRECTORY_SEPARATOR . $name . '.md';
+        if (!is_file($path)) {
+            continue;
+        }
+        $lines = @file($path, FILE_IGNORE_NEW_LINES);
+        if (!is_array($lines)) {
+            continue;
+        }
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || $line[0] === '#' || !preg_match('/^[-*]\s*/', $line)) {
+                continue;
+            }
+            $body = trim(preg_replace('/^[-*]\s*/', '', $line));
+            $fields = array_map('trim', explode('|', $body));
+            // nav: 名称|网址|...  search: 名称|网址|...（网址在第 2 段）
+            $candidate = $fields[1] ?? '';
+            if ($candidate === '') {
+                continue;
+            }
+            $candidate = preg_replace('/^<|>$/', '', $candidate); // 兼容 <https://...>
+            if ($norm($candidate) === $want) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 /**
@@ -151,6 +271,53 @@ function recordHit(string $url, string $name): void
     $db->close();
 }
 
+/* ---- 壁纸每日一次写入标志（服务器当天日期为键） ---- */
+
+/**
+ * 取服务器当天已保存的壁纸路径；标志表不存在/SQLite 不可用时返回空串（降级到文件检查）。
+ */
+function wallpaperFlagGet(string $serverDay): string
+{
+    $db = openStatsDb();
+    if (!$db) {
+        return '';
+    }
+    try {
+        $db->exec('CREATE TABLE IF NOT EXISTS wallpaper_daily (day TEXT PRIMARY KEY, path TEXT NOT NULL, saved_at TEXT NOT NULL)');
+        $stmt = $db->prepare('SELECT path FROM wallpaper_daily WHERE day = :d');
+        $stmt->bindValue(':d', $serverDay, SQLITE3_TEXT);
+        $res = $stmt->execute();
+        $row = $res ? $res->fetchArray(SQLITE3_ASSOC) : false;
+        $path = $row && is_string($row['path']) ? $row['path'] : '';
+    } catch (Throwable $e) {
+        $path = '';
+    }
+    $db->close();
+    return $path;
+}
+
+/**
+ * 写入「服务器当天已保存」标志（INSERT OR IGNORE 保证并发下只记一次）。
+ */
+function wallpaperFlagSet(string $serverDay, string $path): void
+{
+    $db = openStatsDb();
+    if (!$db) {
+        return;
+    }
+    try {
+        $db->exec('CREATE TABLE IF NOT EXISTS wallpaper_daily (day TEXT PRIMARY KEY, path TEXT NOT NULL, saved_at TEXT NOT NULL)');
+        $stmt = $db->prepare('INSERT OR IGNORE INTO wallpaper_daily(day,path,saved_at) VALUES(:d,:p,:t)');
+        $stmt->bindValue(':d', $serverDay, SQLITE3_TEXT);
+        $stmt->bindValue(':p', $path, SQLITE3_TEXT);
+        $stmt->bindValue(':t', date('c'), SQLITE3_TEXT);
+        $stmt->execute();
+    } catch (Throwable $e) {
+        // 标志写入失败不影响图片本身已保存
+    }
+    $db->close();
+}
+
 /* ---- 必应壁纸下载：仅允许必应官方图片域名，防止 SSRF ---- */
 function wallpaperHostAllowed(string $url): bool
 {
@@ -208,10 +375,14 @@ function cleanWallpaperDesc(string $desc, int $maxLen = 40): string
 
 function downloadWallpaper(string $url): string
 {
+    // 大小上限：默认 12MB，可用 PHP 常量 SXYH_WALLPAPER_MAX 覆盖；防止超大文件耗尽磁盘/带宽。
+    $maxBytes = defined('SXYH_WALLPAPER_MAX') ? (int)constant('SXYH_WALLPAPER_MAX') : 12 * 1024 * 1024;
+    $minBytes = 1024;
     // 优先 curl，其次 allow_url_fopen
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
         if ($ch !== false) {
+            $buf = '';
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_FOLLOWLOCATION => true,
@@ -220,12 +391,33 @@ function downloadWallpaper(string $url): string
                 CURLOPT_TIMEOUT => 25,
                 CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; BingWallpaperSaver/1.0)',
                 CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$buf, $maxBytes) {
+                    $len = strlen($chunk);
+                    if (strlen($buf) + $len > $maxBytes) {
+                        return -1; // 中止传输：超出大小上限
+                    }
+                    $buf .= $chunk;
+                    return $len;
+                },
             ]);
-            $data = curl_exec($ch);
+            $ok = curl_exec($ch);
             $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $errNo = curl_errno($ch);
+            $effectiveUrl = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
             curl_close($ch);
-            if ($data !== false && $code >= 200 && $code < 300 && strlen($data) > 1024) {
-                return (string)$data;
+            // SSRF：重定向后再次校验最终域名，防止必应开放重定向跳到内网/任意主机。
+            if ($effectiveUrl !== '' && !wallpaperHostAllowed($effectiveUrl)) {
+                return '';
+            }
+            // 写入回调返回 -1 时 curl_exec 为 false（CURLE_WRITE_ERROR 23）；用 $buf 长度判定是否因超限中止。
+            if (strlen($buf) > $maxBytes) {
+                return '';
+            }
+            if ($ok !== false && $code >= 200 && $code < 300 && strlen($buf) > $minBytes) {
+                return $buf;
+            }
+            if ($errNo === 23 && strlen($buf) > $minBytes) {
+                return $buf; // 通用流程写满上限的边界情况，仍按已收内容处理
             }
             return '';
         }
@@ -235,12 +427,30 @@ function downloadWallpaper(string $url): string
             'timeout' => 25,
             'header' => "User-Agent: Mozilla/5.0 (compatible; BingWallpaperSaver/1.0)\r\n",
         ]]);
-        $data = @file_get_contents($url, false, $ctx);
-        if (is_string($data) && strlen($data) > 1024) {
+        // 只读取 maxBytes+1 字节，超出即判定为过大
+        $data = @file_get_contents($url, false, $ctx, 0, $maxBytes + 1);
+        if (is_string($data) && strlen($data) > $minBytes && strlen($data) <= $maxBytes) {
             return $data;
         }
     }
     return '';
+}
+
+/**
+ * 校验下载内容是否为常见图片类型（魔数），防止把非图片当壁纸写入。
+ */
+function wallpaperBytesAreImage(string $bytes): bool
+{
+    if (strlen($bytes) < 16) {
+        return false;
+    }
+    $head = substr($bytes, 0, 16);
+    if (strncmp($head, "\xFF\xD8\xFF", 3) === 0) return true;        // JPEG
+    if (strncmp($head, "\x89PNG\r\n\x1A\n", 8) === 0) return true;   // PNG
+    if (substr($head, 0, 4) === 'RIFF' && substr($head, 8, 4) === 'WEBP') return true; // WebP
+    if (substr($head, 0, 6) === 'GIF87a' || substr($head, 0, 6) === 'GIF89a') return true; // GIF
+    if (substr($head, 0, 3) === 'BM') return true;                    // BMP
+    return false;
 }
 
 /* ---- 解析 action：query > PATH_INFO > REQUEST_URI 末段（兼容 rewrite） ---- */
@@ -261,16 +471,31 @@ if ($action === '') {
 }
 
 if ($action === 'check') {
-    // auth 标记：告知前端本接口支持密码校验；stats 标记：支持访问统计（用于显示选项）
-    // php 版本：仅 PHP 运行时存在时返回，前端据此决定是否展示 PHP 版本徽章
-    respond(200, ['ok' => true, 'auth' => true, 'stats' => statsReady(), 'hash' => true, 'wallpaper' => true, 'php' => PHP_VERSION]);
+    // auth 标记：告知前端本接口支持密码校验；saveConfigured：是否已配置密码（决定保存/下载）。
+    // stats 标记：支持访问统计；hash：支持生成哈希；wallpaper：支持壁纸保存。
+    // php 版本：仅 PHP 运行时存在时返回，前端据此决定是否展示 PHP 版本徽章。
+    respond(200, [
+        'ok' => true,
+        'auth' => true,
+        'saveConfigured' => saveConfigured(),
+        'stats' => statsReady(),
+        'hash' => true,
+        'wallpaper' => true,
+        'php' => PHP_VERSION,
+    ]);
 }
 
 if ($action === 'hash') {
     // 生成保存密码的 bcrypt 哈希，供网页端粘贴到 $PASSWORD_HASH 使用。
-    // 该接口不泄露任何已有密码，仅对提交的字符串做单向哈希；无需鉴权。
+    // 该接口不泄露任何已有密码，仅对提交的字符串做单向哈希；无需鉴权，但限流防 CPU 耗尽。
     if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
         respond(405, ['ok' => false, 'error' => '仅支持 POST']);
+    }
+    if (!sameOriginAllowed()) {
+        respond(403, ['ok' => false, 'error' => '拒绝跨站请求']);
+    }
+    if (!rateLimit('hash', 20, 60)) {
+        respond(429, ['ok' => false, 'error' => '请求过于频繁，请稍后再试']);
     }
     $raw = file_get_contents('php://input');
     $payload = json_decode($raw === false ? '' : $raw, true);
@@ -288,10 +513,15 @@ if ($action === 'hash') {
 }
 
 if ($action === 'savewallpaper') {
-    // 下载必应每日壁纸到 image/ 目录；无需密码（公开资源，仅接受官方域名图片）。
-    // 幂等：同名文件（按日期+说明）已存在则直接返回。
+    // 下载必应每日壁纸到 image/ 目录；无需密码，但限流 + 拒跨站 + 域名白名单 + 日期范围 + 每日一次 + 大小限制。
     if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
         respond(405, ['ok' => false, 'error' => '仅支持 POST']);
+    }
+    if (!sameOriginAllowed()) {
+        respond(403, ['ok' => false, 'error' => '拒绝跨站请求']);
+    }
+    if (!rateLimit('savewallpaper', 12, 60)) {
+        respond(429, ['ok' => false, 'error' => '请求过于频繁，请稍后再试']);
     }
     $raw = file_get_contents('php://input');
     $payload = json_decode($raw === false ? '' : $raw, true);
@@ -304,12 +534,43 @@ if ($action === 'savewallpaper') {
     if (!preg_match('/^https?:\/\//i', $url) || strlen($url) > 2000 || !wallpaperHostAllowed($url)) {
         respond(400, ['ok' => false, 'error' => '只允许必应官方图片地址']);
     }
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
-        $day = date('Y-m-d');
+    // 日期范围校验：请求日期与服务器日期相同或相差 1 天（时区差）才采信，否则回落服务器当天。
+    $serverDay = date('Y-m-d');
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $day, $dm) && checkdate((int)$dm[2], (int)$dm[3], (int)$dm[1])) {
+        try {
+            $sd = new DateTimeImmutable($serverDay . ' 00:00:00');
+            $cd = new DateTimeImmutable($day . ' 00:00:00');
+            if (abs((int)$cd->diff($sd)->format('%r%a')) > 1) {
+                $day = $serverDay;
+            }
+        } catch (Throwable $e) {
+            $day = $serverDay;
+        }
+    } else {
+        $day = $serverDay;
     }
     if (!is_dir($IMAGE_DIR) && !@mkdir($IMAGE_DIR, 0775, true) && !is_dir($IMAGE_DIR)) {
         respond(500, ['ok' => false, 'error' => '无法创建 image 目录，请检查目录权限']);
     }
+
+    // 幂等第一步：SQLite 写入标志（按服务器当天日期），命中且文件有效则直接返回。
+    $flagPath = wallpaperFlagGet($serverDay);
+    if ($flagPath !== '') {
+        $flagFile = $IMAGE_DIR . DIRECTORY_SEPARATOR . basename($flagPath);
+        if (is_file($flagFile) && filesize($flagFile) > 1024) {
+            respond(200, ['ok' => true, 'path' => './image/' . basename($flagPath), 'cached' => true, 'by' => 'flag']);
+        }
+    }
+    // 幂等第二步：同日期文件前缀扫描（兼容无 SQLite / 旧数据），命中则补写标志并返回。
+    $existing = glob($IMAGE_DIR . DIRECTORY_SEPARATOR . $day . '_*');
+    if ($existing === false) $existing = [];
+    foreach ($existing as $f) {
+        if (preg_match('/\.(jpe?g|png|webp|bmp)$/i', $f) && is_file($f) && filesize($f) > 1024) {
+            wallpaperFlagSet($serverDay, './image/' . basename($f));
+            respond(200, ['ok' => true, 'path' => './image/' . basename($f), 'cached' => true]);
+        }
+    }
+
     $clean = cleanWallpaperDesc($desc);
     $orig = originalWallpaperName($url);
     // 文件名：日期_说明_必应原文件名，兼顾可读性与按 OHR 编号检索
@@ -339,25 +600,16 @@ if ($action === 'savewallpaper') {
     }
     $fileName = $baseName . '.' . $ext;
     $target = $IMAGE_DIR . DIRECTORY_SEPARATOR . $fileName;
-    // 幂等：同一天只保留一张壁纸。先按日期前缀查找当天已保存的图片（描述文字可能变化）。
-    $existing = glob($IMAGE_DIR . DIRECTORY_SEPARATOR . $day . '_*');
-    if ($existing === false) $existing = [];
-    foreach ($existing as $f) {
-        if (preg_match('/\.(jpe?g|png|webp|bmp)$/i', $f) && is_file($f) && filesize($f) > 1024) {
-            respond(200, ['ok' => true, 'path' => './image/' . basename($f), 'cached' => true]);
-        }
-    }
-    if (is_file($target) && filesize($target) > 1024) {
-        respond(200, ['ok' => true, 'path' => './image/' . $fileName, 'cached' => true]);
-    }
+
     $bytes = downloadWallpaper($url);
-    if ($bytes === '') {
-        respond(502, ['ok' => false, 'error' => '壁纸下载失败']);
+    if ($bytes === '' || !wallpaperBytesAreImage($bytes)) {
+        respond(502, ['ok' => false, 'error' => '壁纸下载失败或内容不是有效图片']);
     }
     $w = writeFileSafe($target, $bytes);
     if (!$w['ok']) {
         respond(500, ['ok' => false, 'error' => '保存图片失败：' . $w['error']]);
     }
+    wallpaperFlagSet($serverDay, './image/' . $fileName);
     respond(200, ['ok' => true, 'path' => './image/' . $fileName, 'bytes' => strlen($bytes)]);
 }
 
@@ -405,6 +657,12 @@ if ($action === 'hit') {
     if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
         respond(405, ['ok' => false, 'error' => '仅支持 POST']);
     }
+    if (!sameOriginAllowed()) {
+        respond(403, ['ok' => false, 'error' => '拒绝跨站请求']);
+    }
+    if (!rateLimit('hit', 60, 60)) {
+        respond(429, ['ok' => false, 'error' => '请求过于频繁，请稍后再试']);
+    }
     $raw = file_get_contents('php://input');
     $payload = json_decode($raw === false ? '' : $raw, true);
     if (!is_array($payload)) {
@@ -414,6 +672,10 @@ if ($action === 'hit') {
     $name = isset($payload['name']) ? (string)$payload['name'] : '';
     if ($url === '' || strlen($url) > 1000 || strpos($url, '/') === false || preg_match('/^\s*(javascript|data|vbscript)\s*:/i', $url)) {
         respond(400, ['ok' => false, 'error' => '无效的网址']);
+    }
+    // 网址白名单：仅统计出现在 nav.md / search.md 的网址，防止统计被任意网址污染。
+    if (!hitUrlAllowed($url)) {
+        respond(200, ['ok' => true, 'ignored' => true]); // 静默忽略，不打断用户点击体验
     }
     recordHit($url, $name);
     respond(200, ['ok' => true]);
@@ -426,6 +688,12 @@ if ($action !== 'save') {
 if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
     respond(405, ['ok' => false, 'error' => '仅支持 POST']);
 }
+if (!sameOriginAllowed()) {
+    respond(403, ['ok' => false, 'error' => '拒绝跨站请求']);
+}
+if (!rateLimit('save', 20, 60)) {
+    respond(429, ['ok' => false, 'error' => '请求过于频繁，请稍后再试']);
+}
 
 $raw = file_get_contents('php://input');
 $payload = json_decode($raw === false ? '' : $raw, true);
@@ -433,7 +701,10 @@ if (!is_array($payload)) {
     respond(400, ['ok' => false, 'error' => '无效的 JSON 请求体']);
 }
 
-/* ---- 密码校验：不匹配一律拒绝写入 ---- */
+/* ---- 密码校验：未配置或 mismatch 一律拒绝写入 ---- */
+if (!saveConfigured()) {
+    respond(403, ['ok' => false, 'error' => '尚未配置保存密码：请用页面底部 🔑 生成哈希并写入 api.php 的 $PASSWORD_HASH']);
+}
 $password = isset($payload['password']) ? (string)$payload['password'] : '';
 if (!passwordMatches($password, $PASSWORD_HASH)) {
     respond(403, ['ok' => false, 'error' => '密码错误，无权限修改文件']);
