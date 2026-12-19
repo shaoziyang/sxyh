@@ -20,6 +20,7 @@
 
 静态页面演示（无 PHP）：
 - **github**：https://shaoziyang.github.io/sxyh/
+- **cloudflare**：https://sxyh.kdns.fr/
 - **netlify**：https://sxyhnav.netlify.app/
 
 完整功能演示（免费虚拟主机可能会不稳定）：
