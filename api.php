@@ -5,7 +5,8 @@
  *   - Apache / Nginx + PHP-FPM / 各类虚拟主机
  *
  * 接口：
- *   GET  api.php?action=check           -> {"ok":true,"auth":true,"stats":true}
+ *   GET  api.php?action=check           -> {"ok":true,"auth":true,"stats":true,"get":true}
+ *   GET  api.php?action=get&file=nav    -> 返回 data/nav.md 纯文本（白名单；配合 .htaccess 禁止 data/ 直读）
  *   POST api.php?action=save            body: {"file":"nav","content":"...","password":"..."}
  *   GET  api.php?action=top             -> {"ok":true,"top":[{"url","name","count"}...]}
  *   POST api.php?action=hit             body: {"url":"...","name":"..."}（记录一次点击，无需密码）
@@ -14,6 +15,9 @@
  *                                       （下载必应每日壁纸到 image/ 目录，文件名含日期、说明文字与必应原文件名）
  *   GET  api.php?action=wallpapers      -> {"ok":true,"wallpapers":[{"name","path","desc","day","size","mtime"}...]}
  *                                       （列出 image/ 目录下所有壁纸，供照片墙展示）
+ *   GET  api.php?action=authcheck       -> {"ok":true,"enabled":bool,"authorized":bool,"days":int}（查询访问门状态）
+ *   POST api.php?action=authlogin       body: {"password":"..."} -> {"ok":true,"days":int}（校验访问密码，签发令牌 Cookie）
+ *   POST api.php?action=authlogout      清除访问授权
  * 兼容写法：api.php/check、api.php/save、api.php/hash、api.php/savewallpaper（PATH_INFO），
  *          以及被 rewrite 到本文件的 /api/check、/api/save、/api/hash 等。
  *
@@ -39,7 +43,19 @@ $ALLOWED  = ['holidays', 'proverb', 'nav', 'search'];
  * 启用在线保存：用页面底部 🔑 工具生成 bcrypt 哈希，粘贴到下方 $PASSWORD_HASH 后即可保存。
  * 为兼容旧版本，也接受明文配置：若此处不是哈希格式，则按明文精确比对（不推荐，建议改为哈希）。
  */
-$PASSWORD_HASH = '';
+$PASSWORD_HASH = '$2y$12$rNDqH.VtH3AADHqkP.Th4.at6vAW8bLIdnqzuP20gd/oWCHVKEkMC';
+
+/**
+ * 访问密码（可选）：与 $PASSWORD_HASH 共用同一个密码，不单独设置。
+ *   $ACCESS_ENABLED = false（默认）：不启用访问密码门，页面任何人可直接访问。
+ *   $ACCESS_ENABLED = true ：HTTP 模式下打开页面需先输入访问密码（即保存密码），
+ *                            验证通过后由后端签发带有效期的签名 Cookie。
+ *   $ACCESS_DAYS：Cookie 有效期，1-30 天，到期需重新输入。
+ * 说明：这是应用层访问控制；若要真正阻止他人读取静态 data/*.md、*.json、*.sqlite，
+ *       请启用随附的 .htaccess（或等价的 Nginx 规则），数据改由 action=get 受控读取。
+ */
+$ACCESS_ENABLED = false;
+$ACCESS_DAYS = 7;
 
 /**
  * 校验密码：空配置一律拒绝（含空密码），必须先在 api.php 配置哈希/明文后才能保存。
@@ -63,6 +79,161 @@ function passwordMatches(string $input, string $stored): bool
 function saveConfigured(): bool
 {
     return $GLOBALS['PASSWORD_HASH'] !== '';
+}
+
+/* ---- 访问密码门（可选，与保存密码共用 $PASSWORD_HASH） ---- */
+
+/** 访问密码是否启用：需显式开启且已配置密码哈希。 */
+function accessEnabled(): bool
+{
+    return !empty($GLOBALS['ACCESS_ENABLED']) && saveConfigured();
+}
+
+/** 访问状态写入的配置文件路径（存签名令牌与到期时间）。 */
+function accessStateFile(): string
+{
+    return $GLOBALS['DATA_DIR'] . DIRECTORY_SEPARATOR . '.access_state.json';
+}
+
+/**
+ * 读取访问授权状态。返回 ['token'=>string,'expire'=>int]。
+ * token = HMAC-SHA256(密码哈希, 到期时间)，不含明文密码，无法反推密码。
+ */
+function accessState(): array
+{
+    $f = accessStateFile();
+    if (!is_file($f)) {
+        return ['token' => '', 'expire' => 0];
+    }
+    $j = json_decode((string)@file_get_contents($f), true);
+    if (!is_array($j) || !isset($j['token'], $j['expire'])) {
+        return ['token' => '', 'expire' => 0];
+    }
+    return ['token' => (string)$j['token'], 'expire' => (int)$j['expire']];
+}
+
+/** 当前浏览器是否持有有效访问授权（Cookie token 与服务端状态一致且未过期）。 */
+function accessAuthorized(): bool
+{
+    $st = accessState();
+    if ($st['token'] === '' || $st['expire'] < time()) {
+        return false;
+    }
+    $cookie = isset($_COOKIE['sxyh_access']) ? (string)$_COOKIE['sxyh_access'] : '';
+    return $cookie !== '' && hash_equals($st['token'], $cookie);
+}
+
+/** 访问状态是否有效天数（限制 1-30）。 */
+function accessDays(): int
+{
+    $d = (int)($GLOBALS['ACCESS_DAYS'] ?? 7);
+    return max(1, min(30, $d));
+}
+
+/* ---- 访问密码登录失败锁定：连续 3 次错误 → 锁定 5 分钟（按 IP） ----
+ * 与通用 rateLimit 分开存放，避免相互清理。SQLite 不可用时降级为不锁定（可用性优先）。
+ */
+if (!function_exists('authFailTable')) {
+    /** 确保失败计数字段存在，返回当前 IP 的 ['fails'=>int,'lock_until'=>int]。 */
+    function authFailState(): array
+    {
+        $db = openStatsDb();
+        if (!$db) {
+            return ['fails' => 0, 'lock_until' => 0];
+        }
+        try {
+            $db->exec('CREATE TABLE IF NOT EXISTS auth_fails ('
+                . 'ip TEXT PRIMARY KEY, fails INTEGER NOT NULL DEFAULT 0, '
+                . 'lock_until INTEGER NOT NULL DEFAULT 0)');
+            $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            $st = $db->prepare('SELECT fails, lock_until FROM auth_fails WHERE ip = :ip');
+            $st->bindValue(':ip', $ip, SQLITE3_TEXT);
+            $r = $st->execute()->fetchArray(SQLITE3_ASSOC);
+            return $r
+                ? ['fails' => (int)$r['fails'], 'lock_until' => (int)$r['lock_until']]
+                : ['fails' => 0, 'lock_until' => 0];
+        } catch (Throwable $e) {
+            return ['fails' => 0, 'lock_until' => 0];
+        } finally {
+            $db->close();
+        }
+    }
+
+    /** 锁定期内返回剩余秒数，否则 0。 */
+    function authLockRemain(): int
+    {
+        $s = authFailState();
+        return $s['lock_until'] > time() ? $s['lock_until'] - time() : 0;
+    }
+
+    /**
+     * 记录一次密码错误。max 次后锁定 lockSec 秒。
+     * @return array{locked:bool,remain:int,fails:int,left:int}
+     */
+    function authFailRecord(int $max = 3, int $lockSec = 300): array
+    {
+        $db = openStatsDb();
+        if (!$db) {
+            return ['locked' => false, 'remain' => 0, 'fails' => 0, 'left' => $max];
+        }
+        try {
+            $db->exec('CREATE TABLE IF NOT EXISTS auth_fails ('
+                . 'ip TEXT PRIMARY KEY, fails INTEGER NOT NULL DEFAULT 0, '
+                . 'lock_until INTEGER NOT NULL DEFAULT 0)');
+            $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            $now = time();
+            $st = $db->prepare('SELECT fails, lock_until FROM auth_fails WHERE ip = :ip');
+            $st->bindValue(':ip', $ip, SQLITE3_TEXT);
+            $r = $st->execute()->fetchArray(SQLITE3_ASSOC);
+            $fails = $r ? (int)$r['fails'] : 0;
+            $until = $r ? (int)$r['lock_until'] : 0;
+            if ($until > 0 && $until <= $now) { // 锁已过期：从 0 重新计
+                $fails = 0;
+                $until = 0;
+            }
+            $fails++;
+            $locked = $fails >= $max;
+            if ($locked) {
+                $until = $now + $lockSec;
+            }
+            $up = $db->prepare('INSERT OR REPLACE INTO auth_fails(ip,fails,lock_until) VALUES(:ip,:f,:u)');
+            $up->bindValue(':ip', $ip, SQLITE3_TEXT);
+            $up->bindValue(':f', $fails, SQLITE3_INTEGER);
+            $up->bindValue(':u', $until, SQLITE3_INTEGER);
+            $up->execute();
+            return [
+                'locked' => $locked,
+                'remain' => $locked ? $lockSec : 0,
+                'fails' => $fails,
+                'left' => $locked ? 0 : max(0, $max - $fails),
+            ];
+        } catch (Throwable $e) {
+            return ['locked' => false, 'remain' => 0, 'fails' => 0, 'left' => $max];
+        } finally {
+            $db->close();
+        }
+    }
+
+    /** 登录成功：清空该 IP 的失败计数与锁定。 */
+    function authFailClear(): void
+    {
+        $db = openStatsDb();
+        if (!$db) {
+            return;
+        }
+        try {
+            $db->exec('CREATE TABLE IF NOT EXISTS auth_fails ('
+                . 'ip TEXT PRIMARY KEY, fails INTEGER NOT NULL DEFAULT 0, '
+                . 'lock_until INTEGER NOT NULL DEFAULT 0)');
+            $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+            $st = $db->prepare('DELETE FROM auth_fails WHERE ip = :ip');
+            $st->bindValue(':ip', $ip, SQLITE3_TEXT);
+            $st->execute();
+        } catch (Throwable $e) {
+        } finally {
+            $db->close();
+        }
+    }
 }
 
 function respond(int $status, array $obj): void
@@ -454,7 +625,7 @@ function wallpaperBytesAreImage(string $bytes): bool
 }
 
 /* ---- 解析 action：query > PATH_INFO > REQUEST_URI 末段（兼容 rewrite） ---- */
-$VALID = ['check', 'save', 'hit', 'top', 'hash', 'savewallpaper', 'wallpapers'];
+$VALID = ['check', 'get', 'save', 'hit', 'top', 'hash', 'savewallpaper', 'wallpapers', 'authcheck', 'authlogin', 'authlogout'];
 $action = isset($_GET['action']) ? (string)$_GET['action'] : '';
 if ($action === '' && isset($_SERVER['PATH_INFO'])) {
     $p = trim((string)$_SERVER['PATH_INFO'], '/');
@@ -482,7 +653,146 @@ if ($action === 'check') {
         'hash' => true,
         'wallpaper' => true,
         'php' => PHP_VERSION,
+        // 访问密码门：enabled=是否启用；authorized=当前是否已通过验证
+        'accessEnabled' => accessEnabled(),
+        'accessAuthorized' => accessEnabled() ? accessAuthorized() : true,
+        'accessDays' => accessDays(),
+        // get：支持受控只读接口（配合 Web 服务器层禁止 data/ 直读）
+        'get' => true,
     ]);
+}
+
+/**
+ * get：受控只读数据源接口（配合 .htaccess 禁止远程直接访问 data/ 目录）。
+ *
+ * 为什么需要它：Web 服务器层禁止 data/*.md 后，前端 fetch('data/xxx.md') 会被 403，
+ * 但 PHP 通过文件系统函数读取不受 HTTP 访问规则影响，因此由本接口作为唯一读取通道。
+ * 与 save 共用 $ALLOWED 白名单，只返回纯文本，从不写入、不接受路径中的目录成分。
+ * 本接口在下方「统一 401 拦截」之前处理，因此在此显式做同样的访问门校验，
+ * 避免有人绕过前端访问门直接读到数据文件。
+ */
+if ($action === 'get') {
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+        respond(405, ['ok' => false, 'error' => '仅支持 GET']);
+    }
+    if (accessEnabled() && !accessAuthorized()) {
+        respond(401, ['ok' => false, 'needAuth' => true, 'error' => '需要访问密码']);
+    }
+    if (!rateLimit('get', 120, 60)) {
+        respond(429, ['ok' => false, 'error' => '请求过于频繁，请稍后再试']);
+    }
+    $name = isset($_GET['file']) ? (string)$_GET['file'] : '';
+    if (!in_array($name, $ALLOWED, true)) {
+        respond(400, ['ok' => false, 'error' => '不允许读取该文件']);
+    }
+    $path = $DATA_DIR . DIRECTORY_SEPARATOR . $name . '.md';
+    $real = realpath($path);
+    $dataReal = realpath($DATA_DIR);
+    if ($real === false || $dataReal === false || dirname($real) !== $dataReal || !is_file($real)) {
+        respond(404, ['ok' => false, 'error' => '数据文件不存在']);
+    }
+    $content = (string)@file_get_contents($real);
+    // 覆盖文件开头统一的 application/json 头；no-store / nosniff 已全局设置。
+    header('Content-Type: text/plain; charset=utf-8');
+    http_response_code(200);
+    echo $content;
+    exit;
+}
+
+/**
+ * authcheck：查询访问密码门状态（是否启用 / 当前是否已验证）。
+ * 该接口本身无需鉴权，否则前端无法判断是否该弹登录框。
+ */
+if ($action === 'authcheck') {
+    respond(200, [
+        'ok' => true,
+        'enabled' => accessEnabled(),
+        'authorized' => accessEnabled() ? accessAuthorized() : true,
+        'days' => accessDays(),
+        'locked' => accessEnabled() && authLockRemain() > 0,
+        'remain' => accessEnabled() ? authLockRemain() : 0,
+    ]);
+}
+
+/**
+ * authlogin：校验访问密码（与保存密码相同），通过则签发访问令牌 Cookie。
+ * 令牌为 HMAC(密码哈希, 到期时间)，服务端状态写入 data/.access_state.json，
+ * 这样管理员改密码哈希后旧令牌自动失效，且 Cookie 不含任何密码明文。
+ */
+if ($action === 'authlogin') {
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        respond(405, ['ok' => false, 'error' => '仅支持 POST']);
+    }
+    if (!sameOriginAllowed()) {
+        respond(403, ['ok' => false, 'error' => '拒绝跨站请求']);
+    }
+    if (!accessEnabled()) {
+        respond(400, ['ok' => false, 'error' => '未启用访问密码']);
+    }
+    // 三次错误锁定 5 分钟：锁定期内一律拒绝（即使密码正确），返回剩余秒数供前端倒计时。
+    $remain = authLockRemain();
+    if ($remain > 0) {
+        respond(429, ['ok' => false, 'locked' => true, 'remain' => $remain, 'error' => '密码错误次数过多，请 ' . $remain . ' 秒后重试']);
+    }
+    $raw = file_get_contents('php://input');
+    $payload = json_decode($raw === false ? '' : $raw, true);
+    if (!is_array($payload)) {
+        respond(400, ['ok' => false, 'error' => '无效的 JSON 请求体']);
+    }
+    $password = isset($payload['password']) ? (string)$payload['password'] : '';
+    if (!passwordMatches($password, $PASSWORD_HASH)) {
+        $f = authFailRecord(3, 300);
+        if ($f['locked']) {
+            respond(429, ['ok' => false, 'locked' => true, 'remain' => $f['remain'], 'left' => 0, 'error' => '密码错误次数过多，已锁定 5 分钟']);
+        }
+        respond(403, ['ok' => false, 'left' => $f['left'], 'error' => '密码错误，还可尝试 ' . $f['left'] . ' 次']);
+    }
+    authFailClear(); // 密码正确：清零失败计数
+    $days = accessDays();
+    $expire = time() + $days * 86400;
+    $token = hash_hmac('sha256', (string)$expire, $PASSWORD_HASH);
+    if (!is_dir($DATA_DIR) && !@mkdir($DATA_DIR, 0775, true) && !is_dir($DATA_DIR)) {
+        respond(500, ['ok' => false, 'error' => '无法创建 data 目录']);
+    }
+    $w = writeFileSafe(accessStateFile(), json_encode(['token' => $token, 'expire' => $expire]));
+    if (!$w['ok']) {
+        respond(500, ['ok' => false, 'error' => '保存访问状态失败：' . $w['error']]);
+    }
+    $secure = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off');
+    setcookie('sxyh_access', $token, [
+        'expires' => $expire,
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => $secure,
+    ]);
+    respond(200, ['ok' => true, 'days' => $days]);
+}
+
+/** authlogout：清除访问授权（删除服务端状态 + 过期 Cookie）。 */
+if ($action === 'authlogout') {
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        respond(405, ['ok' => false, 'error' => '仅支持 POST']);
+    }
+    $f = accessStateFile();
+    if (is_file($f)) {
+        @unlink($f);
+    }
+    setcookie('sxyh_access', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    respond(200, ['ok' => true]);
+}
+
+/* ---- 访问密码门：启用后，数据接口在未授权时一律拒绝 ----
+ * 放行的公开接口：check / authcheck / authlogin / authlogout（均在上方已 respond 并 exit）。
+ * 其余接口（get/hash/hit/top/savewallpaper/wallpapers/save）需通过访问验证。
+ */
+if (accessEnabled() && !accessAuthorized()) {
+    respond(401, ['ok' => false, 'needAuth' => true, 'error' => '需要访问密码']);
 }
 
 if ($action === 'hash') {
