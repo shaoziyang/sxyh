@@ -1,0 +1,8 @@
+# data/ 目录不对 HTTP 直接开放（双保险，根目录 .htaccess 失效时仍生效）。
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
