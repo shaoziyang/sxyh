@@ -43,7 +43,7 @@ $ALLOWED  = ['holidays', 'proverb', 'nav', 'search'];
  * 启用在线保存：用页面底部 🔑 工具生成 bcrypt 哈希，粘贴到下方 $PASSWORD_HASH 后即可保存。
  * 为兼容旧版本，也接受明文配置：若此处不是哈希格式，则按明文精确比对（不推荐，建议改为哈希）。
  */
-$PASSWORD_HASH = '$2y$12$rNDqH.VtH3AADHqkP.Th4.at6vAW8bLIdnqzuP20gd/oWCHVKEkMC';
+$PASSWORD_HASH = '';
 
 /**
  * 访问密码（可选）：与 $PASSWORD_HASH 共用同一个密码，不单独设置。
