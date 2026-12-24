@@ -238,13 +238,24 @@
   }
   body[data-theme="dark"] .live-badge{background:rgba(0,0,0,.35);color:#fecdd3;}
 
-  /* 每日格言（紧凑） */
-  .motto-panel{padding:11px 20px 10px;text-align:center;position:relative;overflow:hidden;}
-  /* 仅顶部布局左右分布（标题靠左、换一句靠右），格言正文仍居中 */
-  .motto-panel .panel-head{text-align:left;}
-  .motto-panel .panel-head,.motto-panel .panel-line,.motto-text,.motto-hint{position:relative;z-index:1;}
-  .motto-text{font-size:clamp(.96rem,1.45vw,1.2rem);font-weight:600;line-height:1.45;margin:2px auto 3px;max-width:900px;}
-  .motto-hint{font-size:.76rem;color:var(--ink-soft);margin:0 auto;max-width:900px;}
+  /* 每日格言：标题 / 正文 / 换一句三栏顶部对齐，正文与「每日格言」齐平、消除顶部空白 */
+  .motto-panel{
+    display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);
+    align-items:start;gap:12px;padding:9px 20px;text-align:center;position:relative;overflow:hidden;
+  }
+  .motto-left{text-align:left;justify-self:start;}
+  .motto-center{text-align:center;justify-self:center;min-width:0;max-width:900px;}
+  .motto-right{text-align:right;justify-self:end;}
+  .motto-panel .panel-line{margin:4px 0 0;}
+  .motto-panel .panel-title,.motto-panel .panel-line,.motto-text,.motto-hint{position:relative;z-index:1;}
+  .motto-text{font-size:clamp(.96rem,1.45vw,1.2rem);font-weight:600;line-height:1.4;margin:0 auto 2px;max-width:900px;overflow-wrap:anywhere;}
+  .motto-hint{font-size:.76rem;color:var(--ink-soft);margin:0 auto;max-width:900px;overflow-wrap:anywhere;}
+  @media (max-width:640px){
+    .motto-panel{grid-template-columns:1fr auto;row-gap:8px;}
+    .motto-left{grid-column:1;grid-row:1;}
+    .motto-right{grid-column:2;grid-row:1;}
+    .motto-center{grid-column:1 / -1;grid-row:2;}
+  }
 
   /* 网址导航 */
   .nav-category{margin-bottom:12px;}
@@ -1231,13 +1242,15 @@
 
   <!-- 2. 每日格言 -->
   <section class="panel motto-panel" id="motto">
-    <div class="panel-head">
+    <div class="motto-left">
       <h2 class="panel-title"><span class="emoji">📖</span>每日格言</h2>
-      <button class="inline-btn" id="mottoRefresh">🔀 换一句</button>
+      <div class="panel-line"></div>
     </div>
-    <div class="panel-line" style="margin:0 0 8px"></div>
-    <div class="motto-text" id="mottoText">正在加载格言…</div>
-    <p class="motto-hint" id="mottoHint"></p>
+    <div class="motto-center">
+      <div class="motto-text" id="mottoText">正在加载格言…</div>
+      <p class="motto-hint" id="mottoHint"></p>
+    </div>
+    <div class="motto-right"><button class="inline-btn" id="mottoRefresh">🔀 换一句</button></div>
   </section>
 
   <!-- 3. 网址导航 -->
@@ -1297,7 +1310,7 @@
   </section>
 
   <div class="wallpaper-credit" id="wallpaperCredit"></div>
-  <footer><button class="pw-trigger tip" id="bookmarkImport" data-tip="导入书签" aria-label="导入书签">🔖</button><button class="pw-trigger tip" id="pwTrigger" data-tip="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><span class="source-chip tip" id="sourceChip" data-tip="数据来源">📄</span><a class="tip" href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" data-tip="随心远航项目主页">⛵ <span id="footerBrand">随心远航</span> 2.0.89</a></footer>
+  <footer><button class="pw-trigger tip" id="bookmarkImport" data-tip="导入书签" aria-label="导入书签">🔖</button><button class="pw-trigger tip" id="pwTrigger" data-tip="生成保存密码哈希" aria-label="生成保存密码哈希" hidden>🔑</button><span class="source-chip tip" id="sourceChip" data-tip="数据来源">📄</span><a class="tip" href="https://github.com/shaoziyang/sxyh" target="_blank" rel="noopener noreferrer" data-tip="随心远航项目主页">⛵ <span id="footerBrand">随心远航</span> 2.0.91</a></footer>
   <input type="file" id="bookmarkFile" accept=".html,.htm,text/html" hidden>
   <input type="file" id="backupFile" accept=".json,application/json" hidden>
 </div>
@@ -1715,7 +1728,7 @@
       </div>
       <p class="about-desc">一个轻量、开箱即用的本地导航主页。由五个 Markdown 文件驱动，配合可选的 PHP 接口即可在线编辑保存；支持节日、每日格言、网址导航、网络搜索、便签待办与必应每日壁纸。</p>
       <div class="about-badges">
-        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">2.0.89</span></span>
+        <span class="about-badge"><span class="k">程序版本</span><span class="v v-green">2.0.91</span></span>
         <span class="about-badge" id="aboutPhpBadge" hidden><span class="k">PHP 版本</span><span class="v v-orange" id="aboutPhpVer">—</span></span>
         <span class="about-badge"><span class="k">数据文件</span><span class="v v-purple">5 项</span></span>
         <span class="about-badge"><span class="k">运行模式</span><span class="v v-teal" id="aboutMode">本地</span></span>
@@ -3550,7 +3563,7 @@
   const BACKUP_KEYS=['navPageSettings','navPageNavLocal','navPageSearchLocal','navPageMottoLocal',
     'navPageHolidaysLocal','navPageHttpData','navPageLocalVisits','navPageNote','navPageTodoLocal','navPageTodoDone',FAVICON_CACHE_KEY];
   function exportBackup(){
-    const data={_app:'navpage',_version:'2.0.89',_time:new Date().toISOString()};
+    const data={_app:'navpage',_version:'2.0.91',_time:new Date().toISOString()};
     let n=0;
     BACKUP_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null){data[k]=v;n++;}}catch(e){}});
     const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
