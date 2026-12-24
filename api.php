@@ -36,7 +36,7 @@ $BASE_DIR = __DIR__;
 $DATA_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'data';
 $STATS_DB = $DATA_DIR . DIRECTORY_SEPARATOR . 'visits.sqlite';
 $IMAGE_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'image';
-$ALLOWED  = ['holidays', 'proverb', 'nav', 'search'];
+$ALLOWED  = ['holidays', 'proverb', 'nav', 'search', 'todolist'];
 
 /**
  * 保存密码哈希（不可逆）。默认为空：未配置时禁止保存 md，前端只提供「下载 md」。
@@ -693,6 +693,9 @@ if ($action === 'get') {
     }
     $content = (string)@file_get_contents($real);
     // 覆盖文件开头统一的 application/json 头；no-store / nosniff 已全局设置。
+    // 声明本接口允许读取的文件集合：前端据此只请求受支持的文件，
+    // 避免旧版 api.php（白名单缺 todolist）收到 400 而在控制台报错。
+    header('X-Navpage-Files: ' . implode(',', $ALLOWED));
     header('Content-Type: text/plain; charset=utf-8');
     http_response_code(200);
     echo $content;
