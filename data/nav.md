@@ -19,6 +19,7 @@
   - Kimi|https://www.kimi.com/
   - 智谱清言|https://chatglm.cn/
   - 讯飞星火|https://xinghuo.xfyun.cn/
+  - Loomy|https://loomy.xunfei.cn/web
   - 秘塔AI搜索|https://metaso.cn/
   - WorkBuddy|https://www.workbuddy.cn/app
   - ChatGPT|https://chatgpt.com/
@@ -28,6 +29,8 @@
   - Copilot|https://copilot.microsoft.com/
   - Hugging Face|https://huggingface.co/
   - 可灵AI|https://klingai.kuaishou.com/
+  - 点点|https://dots.ai/chat
+  - openrouter|https://openrouter.ai/
 - 综合门户
   - 百度|https://www.baidu.com/
   - 腾讯网|https://www.qq.com/
