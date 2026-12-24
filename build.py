@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-构建脚本：把 data/ 下的四个 markdown 文件 + 必应每日壁纸写入 index.html 的内嵌数据区。
+构建脚本：把 data/ 下的五个 markdown 文件 + 必应每日壁纸写入 index.html 的内嵌数据区。
 
 用法：
     python3 build.py
@@ -29,7 +29,7 @@ import urllib.request
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 HTML_PATH = os.path.join(BASE_DIR, "index.html")
-FILES = ["holidays", "proverb", "nav", "search"]
+FILES = ["holidays", "proverb", "nav", "search", "todolist"]
 
 # 图片说明页固定入口：该页总是展示最新必应壁纸，避免每天 build 更新过期链接
 WALLPAPER_LINK = "https://peapix.com/bing/"
