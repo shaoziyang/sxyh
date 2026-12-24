@@ -1,5 +1,6 @@
 # 导航
 
+
 ## 使用方法
 
 1. 先去掉每行前后的空格，第一个有效字符为“-”或“*”的行才是有效数据。
@@ -7,137 +8,272 @@
 3. 只有一个字段或第二个字段不是网址时，该行代表导航分类，否则代表一个链接。
 4. 数据定义格式为： `名称|网址|提示|样式`，提示与样式可选，样式为 css 且优先级最高。
 5. 单独写一行“-”（符号后无任何数据），其后的第一个网址会强制换行独占一行；写成 `- |网址`（名称为空）同样表示该网址强制换行。
+6. 网址字段支持用英文逗号分隔填写多个网址，点击时依次在新标签页打开全部网址，如 `名称|https://a.com,https://b.com`。
 
-- 新闻||网站|color:blue
-  - 环球网| https://www.huanqiu.com/
-  - 观察者网| https://www.guancha.cn/
-  - 央视新闻| https://news.cctv.com/china/
-  - 界面新闻|https://www.jiemian.com/
-  - 钛媒体|https://www.tmtpost.com/
-  - 澎湃新闻| https://www.thepaper.cn/
-  - IT之家| https://www.ithome.com/
-  - 滚动新闻| https://www.chinanews.com/scroll-news/news1.html
-  - 环球视野| https://tophub.today/n/yjvQy54vbg
-  - 搜狐| https://www.sohu.com/
-  - 腾讯|https://www.qq.com/
+- AI 工具
+  - DeepSeek|https://chat.deepseek.com/
+  - 豆包|https://www.doubao.com/
+  - 腾讯元宝|https://yuanbao.tencent.com/
+  - 通义千问|https://tongyi.aliyun.com/
+  - 文心一言|https://yiyan.baidu.com/
+  - Kimi|https://www.kimi.com/
+  - 智谱清言|https://chatglm.cn/
+  - 讯飞星火|https://xinghuo.xfyun.cn/
+  - 秘塔AI搜索|https://metaso.cn/
+  - WorkBuddy|https://www.workbuddy.cn/app
+  - ChatGPT|https://chatgpt.com/
+  - Gemini|https://gemini.google.com/
+  - Claude|https://claude.ai/
+  - Perplexity|https://www.perplexity.ai/
+  - Copilot|https://copilot.microsoft.com/
+  - Hugging Face|https://huggingface.co/
+  - 可灵AI|https://klingai.kuaishou.com/
+- 综合门户
+  - 百度|https://www.baidu.com/
+  - 腾讯网|https://www.qq.com/
+  - 新浪网|https://www.sina.com.cn/
   - 网易|https://www.163.com/
+  - 搜狐|https://www.sohu.com/
+  - 凤凰网|https://www.ifeng.com/
+  - 中华网|https://www.china.com/
   - 今日头条|https://www.toutiao.com/
-- 体育
-  - 虎扑体育| https://www.hupu.com/
-  - 直播8| https://www.zhibo8.cc/
-  - 英超联赛| https://sports.qq.com/premierleague/
-  - 新浪体育| https://sports.sina.com.cn/
-  - 搜狐体育| https://sports.sohu.com/
-  - 腾讯体育| https://sports.qq.com/
-  - CCTV| http://sports.cntv.cn/
-  - 凤凰体育| https://sports.ifeng.com/
-  - NBA新闻| https://sports.qq.com/nba/index.shtml
-  - ESPN| https://www.espn.com/
-- 🎬🎵|color:#C00080
-  - 爱奇艺| https://www.iqiyi.com/
-  - 哔哩哔哩| https://www.bilibili.com/
-  - 抖音|https://www.douyin.com
-  - 腾讯视频| https://v.qq.com/
-  - 优酷网| https://www.youku.com/ 
-  - 咪咕视频| https://www.miguvideo.com/
-  - 网易云音乐| https://music.163.com/
-  - QQ音乐| https://y.qq.com/
-  - 酷我| https://kuwo.cn/
-  - 酷狗音乐| https://www.kugou.com/
-  - Last.fm| https://www.last.fm/zh/
-  - 千千音乐| https://music.91q.com/
-- 📧📫︎|||color:green;
-  - 126| https://126.com/|| color:green;font-weight:bold;
-  - 163| https://mail.163.com/|| color:#DD081C;font-weight:bold;
-  - outlook| https://outlook.live.com/
-  -  GMail| https://mail.google.com/
-  - 阿里企业邮| https://qiye.aliyun.com/
-  - QQ邮箱| https://mail.qq.com/
-  - 搜狐邮箱| https://mail.sohu.com/
-  - 139邮箱| https://mail.10086.cn/
-  - 188邮箱| https://www.188.com/
-  - 189邮箱| https://webmail30.189.cn/
-  - 沃邮箱| https://mail.wo.cn/
-- 网盘|color:#2040C0;
-  - 百度网盘| https://pan.baidu.com/
-  - 阿里云盘| https://www.aliyundrive.com/|| color:#5174FD;font-weight:bold;
-  - 坚果云| https://www.jianguoyun.com/| | color: #EBC066;font-weight:bold;
-  - 腾讯微云| https://www.weiyun.com/
-  - 迅雷云盘| https://pan.xunlei.com/
-  - 123云盘| https://www.123pan.com/
-  - 夸克网盘|https://pan.quark.cn
-  - 天翼云盘| https://cloud.189.cn/
-  - 移动云盘| https://yun.139.com/
-  - 联通云盘| https://pan.wo.cn/
-  - mydrive| https://www.mydrive.ch/||font-weight:bold;color:red;
-  - bacloud|https://drive-01.bacloud.online
-  - oppo|https://cloud.oppo.com/
-- 文档
-  - 腾讯文档| https://docs.qq.com/
-  - 金山文档| https://www.kdocs.cn/
-  - 石墨文档| https://shimo.im/|| color:black
-  - 飞书| https://docs.feishu.cn/
-  - 永中文档| https://www.yozocloud.cn/
-  - 有道| https://note.youdao.com/
-  - 钉钉文档| https://docs.dingtalk.com/
-  - GoogleDoc| https://docs.google.com/
-  - Notion| https://www.notion.so/ 
-- 百科
-  - 百度百科| https://baike.baidu.com/
-  - 360百科| https://baike.so.com/
-  - 识典百科| https://shidian.baike.com/
-  - 维基中文| https://zh.wikipedia.org/zh-cn/ 
-  - 知乎| https://www.zhihu.com/
-  - 国家百科| https://www.countryreports.org/countries/World.htm
-  - 生命百科| https://eol.org/
-  - wikiHow| https://zh.wikihow.com/
-- 软件
-  - PortableApp| http://portableapps.com/
-  - 华军软件园| https://www.onlinedown.net/
-  - 360软件库| https://baoku.360.cn/
-  - 果核剥壳| https://www.ghxi.com/
-  - 小众软件| https://www.appinn.com/
-  - Portapps | https://portapps.io/
-  - Freeware| http://www.portablefreeware.com/
-  - CNET| https://download.cnet.com/
-  - FileHippo| https://filehippo.com/
-  - TechSpot| https://www.techspot.com/downloads/
-  - Softpedia| https://www.softpedia.com/
-- 购物
-  - 购物党| https://gwdang.com/
-  - 什么值得买| https://www.smzdm.com/
-  - 慢慢买| http://manmanbuy.com/
-  - 京东| https://www.jd.com/
-  - 淘宝| https://www.taobao.com/
-  - 当当网| http://www.dangdang.com/
-  - 亚马逊中国| https://www.amazon.cn/
-  - 亚马逊海外| https://www.amazon.com/
-  - 全球速卖通| https://www.aliexpress.com/
-  - 唯品会| https://www.vip.com/
-  - 网易严选| https://you.163.com/
-- AI
-  - deepseek|https://chat.deepseek.com/
-  - openrouter|https://openrouter.ai/
-  - 秘塔|https://metaso.cn
-  - WorkBuddy|https://www.workbuddy.cn/app||color:#0eccAf;font-weight:bold;
-  - Loomy|https://loomy.xunfei.cn/web
-  - 文心一言| https://yiyan.baidu.com/
-  - 通义千问| https://qianwen.aliyun.com/
-  - Kimi| https://kimi.moonshot.cn/
-  - 豆包|https://doubao.com
-  - 元宝|https://yuanbao.tencent.com
-  - opencode|https://opencode.ai/zh
-- 电子
+  - 中国新闻网|https://www.chinanews.com.cn/
+  - 光明网|https://www.gmw.cn/
+  - 中国网|https://www.china.com.cn/
+  - 参考消息|https://www.cankaoxiaoxi.com/
+  - 央广网|https://www.cnr.cn/
+  - Yahoo|https://www.yahoo.com/
+  - MSN|https://www.msn.com/
+- 新闻资讯
+  - 人民网|https://www.people.com.cn/
+  - 新华网|https://www.news.cn/
+  - 央视新闻|https://news.cctv.com/
+  - 澎湃新闻|https://www.thepaper.cn/
+  - 界面新闻|https://www.jiemian.com/
+  - 观察者网|https://www.guancha.cn/
+  - 环球网|https://www.huanqiu.com/
+  - 财新网|https://www.caixin.com/
+  - 第一财经|https://www.yicai.com/
+  - 36氪|https://36kr.com/
+  - 虎嗅|https://www.huxiu.com/
+  - IT之家|https://www.ithome.com/
+  - 钛媒体|https://www.tmtpost.com/
+  - 南方周末|https://www.infzm.com/
+  - Reuters|https://www.reuters.com/
+  - BBC|https://www.bbc.com/
+  - AP News|https://apnews.com/
+  -
+  - 虎扑|https://www.hupu.com/
+  - 直播吧|https://www.zhibo8.cc/
+  - 懂球帝|https://www.dongqiudi.com/
+  - 新浪体育|https://sports.sina.com.cn/
+  - 腾讯体育|https://sports.qq.com/
+  - CCTV体育|https://sports.cctv.com/
+  - NBA中国|https://china.nba.cn/
+  - ESPN|https://www.espn.com/
+  - FIFA|https://www.fifa.com/
+  - 国际奥委会|https://olympics.com/
+  - CBA|https://www.cbaleague.com/
+- 社区论坛
+  - 微博|https://weibo.com/
+  - 知乎|https://www.zhihu.com/
+  - 小红书|https://www.xiaohongshu.com/
+  - 微信|https://weixin.qq.com/
+  - QQ|https://im.qq.com/
+  - 百度贴吧|https://tieba.baidu.com/
+  - 豆瓣|https://www.douban.com/
+  - V2EX|https://www.v2ex.com/
+  - Reddit|https://www.reddit.com/
+  - Hacker News|https://news.ycombinator.com/
+  - NGA|https://bbs.nga.cn/
+  - 吾爱破解|https://www.52pojie.cn/
+  - 酷安|https://www.coolapk.com/
+  - Discord|https://discord.com/
+- 影音娱乐
+  - 哔哩哔哩|https://www.bilibili.com/
+  - 抖音|https://www.douyin.com/
+  - 快手|https://www.kuaishou.com/
+  - 腾讯视频|https://v.qq.com/
+  - 爱奇艺|https://www.iqiyi.com/
+  - 优酷|https://www.youku.com/
+  - 芒果TV|https://www.mgtv.com/
+  - 西瓜视频|https://www.ixigua.com/
+  - 咪咕视频|https://www.miguvideo.com/
+  - 猫眼电影|https://www.maoyan.com/
+  - 网易云音乐|https://music.163.com/
+  - QQ音乐|https://y.qq.com/
+  - 酷狗音乐|https://www.kugou.com/
+  - 喜马拉雅|https://www.ximalaya.com/
+  - YouTube|https://www.youtube.com/
+  - Netflix|https://www.netflix.com/
+  - Spotify|https://www.spotify.com/
+  - Twitch|https://www.twitch.tv/
+- 购物生活
+  - 淘宝|https://www.taobao.com/
+  - 天猫|https://www.tmall.com/
+  - 京东|https://www.jd.com/
+  - 拼多多|https://www.pinduoduo.com/
+  - 唯品会|https://www.vip.com/
+  - 闲鱼|https://www.goofish.com/
+  - 苏宁易购|https://www.suning.com/
+  - 当当网|https://www.dangdang.com/
+  - 网易严选|https://you.163.com/
+  - 什么值得买|https://www.smzdm.com/
+  - 美团|https://www.meituan.com/
+  - 饿了么|https://www.ele.me/
+  - 1688|https://www.1688.com/
+  - 小米商城|https://www.mi.com/
+  - 大众点评|https://www.dianping.com/
+  - 58同城|https://www.58.com/
+  - Amazon|https://www.amazon.com/
+  - eBay|https://www.ebay.com/
+- 办公文档
+  - 腾讯文档|https://docs.qq.com/
+  - 金山文档|https://www.kdocs.cn/
+  - 石墨文档|https://shimo.im/
+  - 飞书|https://www.feishu.cn/
+  - 钉钉|https://www.dingtalk.com/
+  - 语雀|https://www.yuque.com/
+  - 有道云笔记|https://note.youdao.com/
+  - WPS Office|https://www.wps.cn/
+  - Microsoft 365|https://www.office.com/
+  - 腾讯会议|https://meeting.tencent.com/
+  - Zoom|https://zoom.us/
+  - Notion|https://www.notion.so/
+  - Google Docs|https://docs.google.com/
+- 邮箱·网盘
+  - QQ邮箱|https://mail.qq.com/
+  - 网易163邮箱|https://mail.163.com/
+  - 126邮箱|https://mail.126.com/
+  - Outlook|https://outlook.live.com/
+  - Gmail|https://mail.google.com/
+  - Proton Mail|https://proton.me/mail
+  - iCloud Mail|https://www.icloud.com/mail
+  - Zoho Mail|https://www.zoho.com/mail/
+  -
+  - 百度网盘|https://pan.baidu.com/
+  - 阿里云盘|https://www.alipan.com/
+  - 夸克网盘|https://pan.quark.cn/
+  - 123云盘|https://www.123pan.com/
+  - 腾讯微云|https://www.weiyun.com/
+  - 坚果云|https://www.jianguoyun.com/
+  - 迅雷云盘|https://pan.xunlei.com/
+  - 天翼云盘|https://cloud.189.cn/
+  - 移动云盘|https://yun.139.com/
+  - Google Drive|https://drive.google.com/
+  - OneDrive|https://onedrive.live.com/
+  - Dropbox|https://www.dropbox.com/
+- 开发技术
+  - GitHub|https://github.com/
+  - Gitee|https://gitee.com/
+  - GitLab|https://gitlab.com/
+  - Stack Overflow|https://stackoverflow.com/
+  - MDN Web Docs|https://developer.mozilla.org/
+  - 菜鸟教程|https://www.runoob.com/
+  - 掘金|https://juejin.cn/
+  - CSDN|https://www.csdn.net/
+  - 博客园|https://www.cnblogs.com/
+  - 开源中国|https://www.oschina.net/
+  - SegmentFault|https://segmentfault.com/
+  - npm|https://www.npmjs.com/
+  - PyPI|https://pypi.org/
+  - Docker Hub|https://hub.docker.com/
+  - LeetCode|https://leetcode.cn/
+  - SourceForge|https://sourceforge.net/
+- 极客硬件
+  - MicroPython|https://micropython.org
+  - Arduino|https://www.arduino.cc/
+  - 树莓派|https://www.raspberrypi.com/
+  - 乐鑫ESP32|https://www.espressif.com/
+  - 立创商城|https://www.szlcsc.com/
+  - 嘉立创EDA|https://lceda.cn/
   - EEWorld|https://bbs.eeworld.com.cn/forum.php
-  - BBRouter|https://bbrouter.com
-  - badgewa|https://try.badgewa.re/
-- MPY
-  - 官网|http://micropython.org/
-  - 文档|http://docs.micropython.org/en/latest/
-  - 固件|https://micropython.org/download/
-  - 源码|https://github.com/micropython/micropython
-  - 源码提交|https://github.com/micropython/micropython/commits/master
-  - 发行版|https://github.com/micropython/micropython/releases
-  - 讨论|https://github.com/orgs/micropython/discussions
-  - 里程碑|https://github.com/micropython/micropython/milestones
-  - circuitpython|http://circuitpython.org/
+  - KiCad|https://www.kicad.org/
+  - Hackster|https://www.hackster.io/
+  - Hackaday|https://hackaday.com/
+  - chiphell|https://www.chiphell.com/
+  - Linux 内核|https://www.kernel.org/
+  - Ubuntu|https://ubuntu.com/
+  - Debian|https://www.debian.org/
+  - Arch Linux|https://archlinux.org/
+  - Fedora|https://fedoraproject.org/
+  - openEuler|https://www.openeuler.org/
+  - GNU|https://www.gnu.org/
+  - DistroWatch|https://distrowatch.com/
+- 设计素材
+  - Unsplash|https://unsplash.com/
+  - Pexels|https://www.pexels.com/
+  - Pixabay|https://pixabay.com/
+  - iconfont|https://www.iconfont.cn/
+  - Flaticon|https://www.flaticon.com/
+  - Freepik|https://www.freepik.com/
+  - Canva|https://www.canva.com/
+  - 稿定设计|https://www.gaoding.com/
+  - 站酷|https://www.zcool.com.cn/
+  - 花瓣网|https://huaban.com/
+  - 优设网|https://www.uisdc.com/
+  - Dribbble|https://dribbble.com/
+  - Behance|https://www.behance.net/
+  - Google Fonts|https://fonts.google.com/
+  - Remove.bg|https://www.remove.bg/
+  - TinyPNG|https://tinypng.com/
+- 政务服务
+  - 中国政府网|https://www.gov.cn/
+  - 国家政务服务平台|https://gjzwfw.www.gov.cn/
+  - 国家税务总局|https://www.chinatax.gov.cn/
+  - 国家统计局|https://www.stats.gov.cn/
+  - 教育部|https://www.moe.gov.cn/
+  - 工业和信息化部|https://www.miit.gov.cn/
+  - 公安部|https://www.mps.gov.cn/
+  - 国家市场监督管理总局|https://www.samr.gov.cn/
+  - 国家医保服务平台|https://fuwu.nhsa.gov.cn/
+  - 信用中国|https://www.creditchina.gov.cn/
+  - 中国裁判文书网|https://wenshu.court.gov.cn/
+  - 全国12315平台|https://www.12315.cn/
+  - 中国人大网|https://www.npc.gov.cn/
+  - 国家知识产权局|https://www.cnipa.gov.cn/
+- 金融理财
+  - 支付宝|https://www.alipay.com/
+  - 东方财富|https://www.eastmoney.com/
+  - 同花顺|https://www.10jqka.com.cn/
+  - 雪球|https://xueqiu.com/
+  - 中国人民银行|https://www.pbc.gov.cn/
+  - 招商银行|https://www.cmbchina.com/
+  - 天天基金|https://fund.eastmoney.com/
+  - 财联社|https://www.cls.cn/
+  - 新浪财经|https://finance.sina.com.cn/
+  - 富途牛牛|https://www.futunn.com/
+- 天气出行
+  - 中国天气网|https://www.weather.com.cn/
+  - 中央气象台|https://www.nmc.cn/
+  - 彩云天气|https://caiyunapp.com/
+  - 墨迹天气|https://www.moji.com/
+  - AccuWeather|https://www.accuweather.com/
+  - Weather.com|https://weather.com/
+  - 高德地图|https://www.amap.com/
+  - 百度地图|https://map.baidu.com/
+  - 12306|https://www.12306.cn/
+  - 携程旅行|https://www.ctrip.com/
+  - 去哪儿|https://www.qunar.com/
+  - 飞猪|https://www.fliggy.com/
+  - 马蜂窝|https://www.mafengwo.cn/
+  - 航旅纵横|https://www.umetrip.com/
+  - 滴滴出行|https://www.didiglobal.com/
+- 教育求职
+  - 百度百科|https://baike.baidu.com/
+  - 维基百科|https://zh.wikipedia.org/
+  - 中国大学MOOC|https://www.icourse163.org/
+  - 学堂在线|https://www.xuetangx.com/
+  - 中国知网|https://www.cnki.net/
+  - 国家智慧教育平台|https://basic.smartedu.cn/
+  - 学信网|https://www.chsi.com.cn/
+  - 得到|https://www.dedao.cn/
+  - Coursera|https://www.coursera.org/
+  - edX|https://www.edx.org/
+  - 可汗学院|https://zh.khanacademy.org/
+  - Boss直聘|https://www.zhipin.com/
+  - 智联招聘|https://www.zhaopin.com/
+  - 前程无忧|https://www.51job.com/
+  - 猎聘|https://www.liepin.com/
+  - 牛客网|https://www.nowcoder.com/
+  - LinkedIn|https://www.linkedin.com/
