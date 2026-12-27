@@ -1,249 +1,252 @@
-# 随心远航 · 导航
+# Sailing · Navigation
 
-![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![版本](https://img.shields.io/badge/version-v2.0.89-brightgreen.svg)
+![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![Version](https://img.shields.io/badge/version-v2.0.102-brightgreen.svg)
 
-一个轻量、干净、开箱即用的多功能网址导航页。**单个 HTML 文件即可运行，无需数据库、无需后端服务**；内容由五个 Markdown 文件驱动（可在线编辑），配合一个可选的 PHP 接口即可在线保存；即使文件模式也能实现绝大部分功能。适合部署在 **NAS、个人主页、家庭服务器** 或任意静态空间，也可以直接双击本地打开。
+English | [简体中文](README_cn.md)
 
-- **纯净**：无外部引用、无广告、无后门、无遥测。
-- **简单**：零依赖、零配置，浏览器打开即用，无复杂设置。
-- **双模式**：文件模式（`file://`）使用内嵌数据；HTTP 模式搭配 PHP 接口，支持在线保存。
-- **可定制**：数据文件可修改、替换，打造适合个人习惯的系统。
-- **自动保存**：数据自动持久化保存到本地，可以导入导出。
+A lightweight, clean, ready-to-use multi-function web navigation page. **It runs from a single HTML file with no database and no backend required**; its content is driven by five Markdown files (editable online), with an optional PHP API for online saving. Even in file mode, almost all features work. Ideal for deploying on a **NAS, personal homepage, home server**, or any static hosting space — or simply double-click the file to open it locally.
+
+- **Clean**: no external references, no ads, no backdoors, no telemetry.
+- **Simple**: zero dependencies, zero configuration — open it in a browser and go, with no complicated setup.
+- **Dual mode**: file mode (`file://`) uses embedded data; HTTP mode with the PHP API supports online saving.
+- **Customizable**: data files can be modified or replaced to build a system tailored to your own habits.
+- **Auto-save**: data is automatically persisted locally and can be imported or exported.
 
 ![](demo.webp)
 
+## Project URLs
 
-## 项目网址
+- [[github](https://img.shields.io/badge/github-black?logo=github)](https://github.com/shaoziyang/sxyh)  
+  <https://github.com/shaoziyang/sxyh>
+- [[gitee](https://img.shields.io/badge/gitee-red?logo=gitee)](https://gitee.com/shaoziyang/sxyh)  
+  <https://gitee.com/shaoziyang/sxyh>
 
-- [![github](https://img.shields.io/badge/github-black?logo=github)](https://github.com/shaoziyang/sxyh)：<https://github.com/shaoziyang/sxyh>
-- [![gitee](https://img.shields.io/badge/gitee-red?logo=gitee)](https://gitee.com/shaoziyang/sxyh)：<https://gitee.com/shaoziyang/sxyh>
+This project is a simplified and refactored version of the earlier "Sailing" system ([webnav2](https://github.com/shaoziyang/webnav2)), keeping the original project's philosophy of simplicity and practicality. Most of the code was written by WorkBuddy.
 
-本项目从更早期的「随心远航」系统（[webnav2](https://github.com/shaoziyang/webnav2)）简化和重构而成，保留原项目的简洁实用理念，主要代码由 WorkBuddy 编写。
+## Live Demos
 
+Static page demos (no PHP):
 
-## 在线演示
+- **github**: <https://shaoziyang.github.io/sxyh/>
+- **cloudflare**: <https://sxyh.kdns.fr/>
+- **netlify**: <https://sxyhnav.netlify.app/>
 
-静态页面演示（无 PHP）：
-- **github**：https://shaoziyang.github.io/sxyh/
-- **cloudflare**：https://sxyh.kdns.fr/
-- **netlify**：https://sxyhnav.netlify.app/
+Full-featured demos (free shared hosting may be unstable):
 
-完整功能演示（免费虚拟主机可能会不稳定）：
-- **lxi**：https://sxyh.lxi.be/
-- **googiehost**：https://mpy.cu.ma/sxyh/
-- **infinityfree**：https://webnav.free.nf/sxyh/
+- **lxi**: <https://sxyh.lxi.be/>
+- **googiehost**: <https://mpy.cu.ma/sxyh/>
+- **infinityfree**: <https://webnav.free.nf/sxyh/>
 
+## Features
 
-## 功能特性
+- **Holidays**: sorted by proximity, with the first card showing live hours, minutes and seconds; today's holiday displays "Today is xxx" in its title; the list updates automatically; double-click a holiday to add a to-do.
+- **Daily Quote**: displays one quote per day, updated automatically; click "Another" to browse other quotes at random.
+- **Bookmarks / Navigation**: grouped by category, click to open; supports custom hints and CSS styles, and relative URLs; optionally show "Most Visited" links at the top.
+- **Keyboard navigation**: type a word or pinyin to focus matching bookmarks or search engines and scroll them into view.
+- **Web Search**: multiple search engines grouped by category, ready to search directly, plus a mini search box for aggregated search engines.
+- **Notes & To-do**: the 📝 button at the top right jumps to the quick note for jotting down text at any time; the to-do list supports due dates and recurring events, and shows a **reminder bar at the top of the page** when an item is less than 24 hours from its deadline.
+- **Online editing**: click the emoji icon before a module title to edit its content, with both visual editing and source editing modes.
+- **In-page editing**: edit navigation links directly in place.
+- **Save locally**: save data to the local browser (`localStorage`), with "Export md" support.
+- **Save to server**: in a PHP environment with a password configured, save directly online to the server.
+- **Bookmark import**: the 🔖 button at the bottom converts a browser-exported bookmarks HTML file into md format.
+- **Web server-level protection**: use `.htaccess` to block remote direct reading of md / json / sqlite and backup files under `data/`.
+- **Access password**: in a PHP environment, set a password for the entire page so visitors must enter it to gain access, with a configurable validity period.
+- **Command palette**: click the `⌘` button at the top right or use the shortcut to open the command palette; default shortcut **`Alt + K`**.
+- **Data backup**: "Export data" packages all local data into a JSON file; "Import data" replaces local data with a JSON file and refreshes the page.
+- **Personalization**: configure module/background transparency, display style, button style, light/dark theme, accent color, background, plus toggles for wallpaper, statistics and module visibility; settings are saved locally in the browser (`localStorage`).
+- **Bing daily wallpaper**: optionally auto-fetch Bing's daily wallpaper as the page background. In HTTP mode you can enable automatic wallpaper saving, and 🖼️ at the top right opens the photo wall.
+- **About box**: click the little boat bobbing with the waves at the top right of the "Navigation" module; features a soothing animated logo.
+- **Chinese / English**: supports switching between Chinese and English display.
+- **Single file**: in any environment, a single HTML file delivers almost all features.
 
-- **节日**：按临近程度排序，首张卡片显示实时时分秒；当天节日在标题显示「今天是 xxx」；列表自动更新；双击节日添加待办事项。
-- **每日格言**：每天显示一条格言，自动更新；点「换一句」可随机浏览其它格言。
-- **网址导航**：分类展示，点击打开，支持自定义提示与 CSS 样式、相对网址；顶部可选显示「最常访问」网址。
-- **键盘导航**：输入单词或拼音即可聚焦匹配的网址或搜索引擎，并滚动到可见位置。
-- **网络搜索**：多搜索引擎分类展示，直接开始搜索，以及聚合搜索引擎的迷你搜索框。
-- **便签和待办清单**：右上角的 📝 按钮可快速跳转便签，随时记录文字；待办清单支持截止时间和周期事件，距截止时间不足 24 小时在**页面顶部显示提醒**。
-- **在线编辑**：点击模块标题前的 emoji 图标即可编辑，支持切换可视化编辑和源码编辑。
-- **页面内编辑**：可以直接就地编辑网络导航的网址。
-- **保存到本地**：保存数据到本地浏览器（`localStorage`），支持「导出 md」。
-- **保存到服务器**：PHP环境并且配置密码后可以直接在线保存到服务器。
-- **书签导入**：页面底部 🔖 按钮可把浏览器导出的书签 HTML 文件转成 md 格式。
-- **Web 服务器层防护**：可用 `.htaccess` 禁止远程直接读取 `data/` 下的 md / json / sqlite 与备份文件。
-- **访问密码**：PHP 环境下可为整页设置访问密码，需要输入密码才可访问，可设置密码有效期。
-- **命令面板**：右上角`⌘`按钮或快捷键唤出弹出命令面板，默认快捷键 **`Alt + K`**。
-- **数据备份**：「导出数据」把全部本地数据打包为 json 文件，「导入数据」用 json 文件数据替换本地数据并刷新页面。
-- **个性化**：可设置模块/背景透明度、显示样式、按钮样式、亮/暗主题、主题色、背景，以及壁纸、统计与模块显示开关，配置保存在浏览器本地（`localStorage`）。
-- **必应每日壁纸**：可选自动获取必应每日壁纸作为系统背景。HTTP 模式下可设置自动保存壁纸，右上角 🖼️ 可展示照片墙。
-- **关于框**：点击「网址导航」模块右上角随波浪运动的小船打开，带有治愈风格动画 logo。
-- **中英文语言**：支持切换中文/英文语言显示。
-- **单文件**：无论哪种环境，一个html文件就实现绝大部分功能。
-
-
-## 目录结构
+## Directory Structure
 
 ```text
 .
-├── index.html        # 页面主体，内嵌 CSS / JS / 内嵌数据
-├── api.php           # 在线读写接口（可选，需 PHP）
-├── build.py          # 把 data/*.md 内嵌进 index.html
-├── .htaccess         # Apache 访问控制：禁止直读 md / json / sqlite / 备份文件
+├── index.html        # Main page, with embedded CSS / JS / data
+├── api.php           # Online read/write API (optional, requires PHP)
+├── build.py          # Embeds data/*.md into index.html
+├── .htaccess         # Apache access control: block direct reads of md / json / sqlite / backups
 ├── data/
-│   ├── .htaccess     # data/ 目录级拒绝直读（双保险）
-│   ├── holidays.md   # 节日倒计时数据
-│   ├── proverb.md    # 每日格言数据
-│   ├── nav.md        # 网址导航数据
-│   ├── search.md     # 网络搜索数据
-│   ├── todolist.md   # 便签与待办清单数据
-│   └── visits.sqlite # 网址访问次数与壁纸保存标志（运行时由 api.php 生成）
+│   ├── .htaccess     # Directory-level deny direct reads (double protection)
+│   ├── holidays.md   # Holiday countdown data
+│   ├── proverb.md    # Daily quote data
+│   ├── nav.md        # Bookmarks / navigation data
+│   ├── search.md     # Web search data
+│   ├── todolist.md   # Notes & to-do list data
+│   └── visits.sqlite # Link visit counts & wallpaper save flag (generated at runtime by api.php)
 └── image/
-    ├── .htaccess     # 禁止该目录执行脚本（图片仍可正常访问）
-    └── *.jpg         # 必应每日壁纸（运行时由 api.php 生成，每天一张）
+    ├── .htaccess     # Block script execution in this directory (images remain accessible)
+    └── *.jpg         # Bing daily wallpapers (generated at runtime by api.php, one per day)
 ```
 
-## 运行方式
+## How to Run
 
-### 方式一：直接打开（file 模式）
+### Option 1: Open Directly (file mode)
 
-双击 `index.html` 即可。此模式使用构建时嵌入的数据；修改 `data/*.md` 后可运行 `python3 build.py` 更新内嵌数据。
+Double-click `index.html`. This mode uses the data embedded at build time; after editing `data/*.md`, run `python3 build.py` to update the embedded data.
 
-### 方式二：HTTP + PHP（推荐）
+### Option 2: HTTP + PHP (Recommended)
 
-把 `index.html`、`api.php` 和 `data/` 一起放到支持 PHP 的站点目录（Apache / Nginx + PHP-FPM 均可），或使用 php 内置服务器：
+Place `index.html`, `api.php` and `data/` together in a PHP-enabled site directory (Apache / Nginx + PHP-FPM both work), or use PHP's built-in server:
 
 ```bash
 php -S 127.0.0.1:8000 -t /path/to/site
 ```
 
-访问 `http://localhost:8000/`。页面会实时读取 md 文件，点击模块标题前的 emoji 可在线编辑并保存。
+Visit `http://localhost:8000/`. The page reads the md files in real time; click the emoji icon before a module title to edit and save online.
 
-- **公开部署建议启用 `.htaccess`**：禁止远程读取 `data/` 下的 md / json / sqlite 数据。详见[Web 服务器层防护](#web-服务器层防护禁止直读-md--json--sqlite)。
-- **默认不允许在线保存**：`api.php` 顶部的 `$PASSWORD_HASH` 默认为空，此时编辑框只提供「导出 md」和 「保存到本地」，无法写文件。需先用页面底部的 `🔑` 生成哈希并填入 `$PASSWORD_HASH` 才能启用在线保存（见[设置密码](#设置密码)）。
-- 若部署在纯静态服务（无 PHP），页面会自动隐藏「保存到服务器」按钮。
+- **Enable `.htaccess` for public deployments**: block remote reading of md / json / sqlite data under `data/`. See [Web server-level protection](#web-server-level-protection-block-direct-reads-of-md--json--sqlite).
+- **Online saving is disabled by default**: `$PASSWORD_HASH` at the top of `api.php` is empty by default, so the editor only offers "Export md" and "Save locally" and cannot write files. First generate a hash with the `🔑` tool at the bottom of the page and fill it into `$PASSWORD_HASH` to enable online saving (see [Setting the Password](#setting-the-password)).
+- If deployed on pure static hosting (no PHP), the page automatically hides the "Save to server" button.
 
+## Data Configuration
 
-## 数据配置方法
+The md data files live in `data/` as standard Markdown files and can be edited by any means. They share the following parsing rules:
 
-md 数据文件位于 `data/` 目录，标准 markdown 文件，可用任何方式编辑。文件共用以下解析规则：
+1. Trim leading and trailing whitespace from each line first; **only lines starting with `-` or `*` are valid data**; all other lines (such as instructions or headings) are ignored.
+2. Fields are separated by the delimiter `|`.
+3. Optional fields may be omitted; a field containing CSS is applied as an inline style with the highest priority.
+4. A URL is valid as long as it contains `/`; both absolute URLs like `https://…` and relative URLs like `./about.html`, `/docs/` are supported.
 
-1. 每行先去掉首尾空格，**只有以 `-` 或 `*` 开头的行才是有效数据**，其余行（如说明、标题）会被忽略。
-2. 字段之间用分隔符 `|` 切开。
-3. 可选字段可省略；带 CSS 的字段会被当作内联样式应用，优先级最高。
-4. 网址只要包含 `/` 即为有效，支持 `https://…` 绝对网址和 `./about.html`、`/docs/` 等相对网址。
+### `holidays.md` — Holidays
 
-### `holidays.md` — 节日
-
-格式：`前缀  名称 | 日期 | 提示 | 样式` （提示、样式可选）
+Format: `prefix  Name | Date | Hint | Style` (Hint and Style optional)
 
 ```text
-- 测试1|2026-12-01
-* 元旦|2027-01-01||color:#dc2626;font-weight:600
-* 情人节|2027-02-14
-* 劳动节|2027-05-01||color:#dc2626;font-weight:600
-* 国庆节|2027-10-01||color:#dc2626;font-weight:600
-- 2027年春节|2027-02-06|农历正月初一|color:#dc2626;font-weight:600   
+- Test1|2026-12-01
+* New Year's Day|2027-01-01||color:#dc2626;font-weight:600
+* Valentine's Day|2027-02-14
+* Labor Day|2027-05-01||color:#dc2626;font-weight:600
+* National Day|2027-10-01||color:#dc2626;font-weight:600
+- 2027 Spring Festival|2027-02-06|Lunar New Year|color:#dc2626;font-weight:600
 ```
 
-- 前缀含义：`*` 表示**每年重复**（过期后自动顺延到下一年）；`-` 表示**只计时一次**（过期后不再显示）。
-- 日期支持不补零写法：`2027-2-2`、`2027-02-2`、`2027-2-02` 均可解析。
-- 同名节日只保留最近的一次；非法日期（如 `2027-02-31`）会被跳过。
+- Prefix meaning: `*` means **repeats every year** (automatically rolls over to the next year once past); `-` means **counts down once** (no longer displayed once past).
+- Dates support non-zero-padded notation: `2027-2-2`, `2027-02-2`, `2027-2-02` are all parsed.
+- Only the most recent entry is kept for duplicate names; invalid dates (such as `2027-02-31`) are skipped.
 
-### `proverb.md` — 每日格言
+### `proverb.md` — Daily Quote
 
-格式：`前缀 格言 | 提示 | 样式` （提示、样式可选）
+Format: `prefix  Quote | Hint | Style` (Hint and Style optional)
 
 ```text
-- 千里之行始于足下
-- What's past is prologue|所有过往，皆为序章|color:#FF2020
+- A journey of a thousand miles begins with a single step
+- What's past is prologue|All that has passed is a prologue|color:#FF2020
 ```
 
-- 每天以日期序号为种子经哈希打散后**乱序**选择一条格言，同一天内保持不变，跨天自动更换。
-- 「🔀 换一句」按钮随机跳到另一条，不影响下一天的自动选择。
+- Each day selects one quote in a **shuffled** order seeded by a hash of the date; it stays the same within a day and changes automatically the next day.
+- The "🔀 Another" button jumps randomly to another quote without affecting the next day's automatic selection.
 
-### `nav.md` — 网址导航
+### `nav.md` — Bookmarks / Navigation
 
-格式：`前缀 名称 | 网址 | 提示 | 样式` （提示、样式可选）
+Format: `prefix  Name | URL | Hint | Style` (Hint and Style optional)
 
 ```text
-- 新闻| | |color:blue
-  - 环球网|https://www.huanqiu.com/
-  - IT之家|https://www.ithome.com/
+- News| | |color:blue
+  - Global Times|https://www.huanqiu.com/
+  - ITHome|https://www.ithome.com/
 ```
 
-- 只有一个字段，或第二个字段不是网址时，该行表示**分类标题**；否则表示一个网址链接。
-- 单独写一行 `-`（符号后无数据），会使其后的第一个网址**强制换行**。
-- 网址字段支持用英文逗号分隔填写多个网址（如 `名称|https://a.com,https://b.com`），点击时依次在新标签页打开全部网址（需浏览器允许）。
+- A line with only one field, or whose second field is not a URL, is a **category heading**; otherwise it is a link.
+- A line with a lone `-` (no data after the symbol) forces the first URL after it onto a **new line**.
+- The URL field supports multiple URLs separated by English commas (e.g. `Name|https://a.com,https://b.com`); clicking opens all URLs in new tabs in turn (subject to browser permission).
 
-### `search.md` — 网络搜索
 
-格式：`前缀 名称 | 网址 | 提示 | 输入栏样式 | 按钮样式` （提示、输入栏样式、按钮样式可选）
+### `search.md` — Web Search
+
+Format: `prefix  Name | URL | Hint | Input Style | Button Style` (Hint, Input Style, and Button Style optional)
+
 ```text
-- 通用
+- General
   - bing|https://cn.bing.com/search?q=%1||color:#111
-  - 百度|https://www.baidu.com/s?wd=|搜索关键字|border-color:#5070F0
+  - Baidu|https://www.baidu.com/s?wd=|Search keywords|border-color:#5070F0
 ```
 
-- 分类规则与 `nav.md` 相同。
-- 网址中的 `%1` 代表输入的搜索词；若网址不含 `%1`，搜索词会直接追加到网址末尾。
+- Category rules are the same as `nav.md`.
+- `%1` in the URL represents the entered search query; if the URL does not contain `%1`, the query is appended to the end of the URL.
 
-### `todolist.md` — 便签与待办
+### `todolist.md` — Notes & To-do
 
-格式：`前缀 名称 | 截止日期 | 周期（年/月/日/周，或 year/month/day/week）` （截止日期、周期可选）
+Format: `prefix  Name | Due Date | Cycle (year/month/day/week, or y/m/w/d)` (Due Date and Cycle optional)
 
 ```text
-- 整理收藏夹|2027-01-01
-* 每日复盘|2027-01-01 19:00|日
-- 待办事项 1
+- Organize bookmarks|2027-01-01
+* Daily review|2027-01-01 19:00|day
+- To-do item 1
 ```
 
-- 行首 `*` 表示到期后按周期自动顺延，`-` 表示一次性；可省略截止日期与周期字段。
-- 截止日期支持 `YYYY-MM-DD` 与 `YYYY-MM-DD HH:mm`（编辑器日期浮层可同时选日期与时间，纯数字自动补 `-`/`:` 与不足位，如 `2021 12 2 9 10`→`2021-12-02 09:10:00`）；周期支持年 / 月 / 日（天）/ 周（星期）；带周期的项目到期后自动顺延（无论是否完成），未设置截止时间则转为无周期事件。
-- 距截止日期不足 24 小时且未完成的项目，会在页面顶部显示提醒条；点击提醒条会直接转到页面底部的「待办清单」卡片。
-- 便签正文与待办保存在浏览器本地，可通过设置面板的 JSON 备份导出 / 导入。
+- A leading `*` means the item rolls over automatically by its cycle after the due date; `-` means one-time; the due date and cycle may be omitted.
+- Due dates support `YYYY-MM-DD` and `YYYY-MM-DD HH:mm` (the editor's date picker lets you choose date and time together; bare numbers are auto-padded with `-`/`:` and missing digits, e.g. `2021 12 2 9 10` → `2021-12-02 09:10:00`); cycles support year / month / day / week; cyclic items roll over automatically after due (whether completed or not), and without a due date they become non-cyclic events.
+- Unfinished items less than 24 hours from their deadline show a reminder bar at the top of the page; clicking the bar jumps directly to the "To-do List" card at the bottom.
+- Note content and to-dos are saved locally in the browser and can be exported/imported via the JSON backup in the settings panel.
 
 
-## 在线编辑与密码保护
+## Online Editing & Password Protection
 
-### 在线编辑
+### Online Editing
 
-点击模块标题前的 emoji 即可编辑模块内容，支持可视化编辑（默认）和源码编辑两种方式。编辑的数据可**保存到本地**或**导出 md** 文件，也可以通过**恢复数据源**清除本地数据。
+Click the emoji icon before a module title to edit that module's content, with both visual editing (default) and source editing modes. Edited data can be **saved locally** or **exported as an md** file, and you can also **restore the data source** to clear local data.
 
-添加网址时，自动将剪贴板内容填充到合适字段。
+When adding a link, clipboard content is automatically filled into the appropriate field.
 
-php 环境下允许将数据**保存到服务器**，需先配置密码。
+In a PHP environment, data can be **saved to the server** once a password is configured.
 
-### 页面内编辑
+### In-page Editing
 
-对于修改少量网址导航，可以使用**页面内编辑**功能。点击网址导航标题右边的按钮，可以进入页面内编辑管理，可以点击分类后的"+"按钮添加网址、点击按钮右上角的"-"按钮删除、点击按钮编辑网址、拖动按钮改变顺序和分类。完成后点击✅保存，或点击❌取消。
+For making a few quick changes to navigation links, use **in-page editing**. Click the button to the right of the "Navigation" title to enter in-page editing mode, where you can click the "+" after a category to add a link, click the "-" at a button's top-right corner to delete it, click a button to edit its URL, and drag buttons to reorder them or move them between categories. When finished, click ✅ to save or ❌ to cancel.
 
-### 密码保护
+### Password Protection
 
-`api.php` 顶部 `$PASSWORD_HASH` **默认为空**，空值时所有写操作一律拒绝（返回 403），编辑框只提供「导出 md」和「保存到本地」，因此部署后即使用户忘记配置也不会被他人在线篡改。填入密码哈希后才启用保存：密码以 bcrypt 校验，错误返回 403 且不写文件。接口仅允许写入 `holidays`、`proverb`、`nav`、`search`、`todolist` 五个白名单文件。
+`$PASSWORD_HASH` at the top of `api.php` is **empty by default**; when empty, all write operations are rejected (403) and the editor only offers "Export md" and "Save locally", so even if you forget to configure it after deployment, no one can tamper with your data online. Saving is enabled only after a password hash is filled in: passwords are verified with bcrypt, and incorrect ones return 403 without writing any file. The API only permits writing to the five whitelisted files: `holidays`, `proverb`, `nav`, `search`, `todolist`.
 
-### 设置密码
+### Setting the Password
 
-1. HTTP 模式下点击主界面底部的 `🔑` 图标，打开密码生成框；
-2. 输入想设置的密码 → 点击「生成哈希」→ 复制结果；
-3. 打开 `api.php`，把 `$PASSWORD_HASH = '';` 中的空字符串替换为复制的哈希。
+1. In HTTP mode, click the `🔑` icon at the bottom of the main page to open the password generation dialog;
+2. Enter the password you want → click "Generate Hash" → copy the result;
+3. Open `api.php` and replace the empty string in `$PASSWORD_HASH = '';` with the copied hash.
 
-保存后刷新页面，编辑框即可输入密码并在线保存。哈希不可逆，服务端不保存明文密码。
+After saving and refreshing the page, the editor will let you enter the password and save online. The hash is irreversible, and the server never stores the plaintext password.
 
-### 接口安全加固
+### API Security Hardening
 
-为便于公开部署，`api.php` 对开放写接口做了以下防护：
+For safe public deployment, `api.php` applies the following protections to the open write API:
 
-- **受控读取**：只接受 `nav` / `search` / `proverb` / `holidays` / `todolist` 五个白名单名，路径由服务端拼接并校验 `realpath` 落在 `data/` 内，只输出纯文本（`text/plain`）。
-- **拒绝跨站**：`hit` / `save` / `savewallpaper` / `hash` 校验 `Origin` 与 `Referer`，只放行同源请求；无来源头的请求（如 curl、隐私浏览器）放行以免误伤。
-- **限流**：按 IP + 行为分桶计数，`get` 120 次/分、`hit` 60 次/分、`save` 20 次/分、`savewallpaper` 12 次/分、`hash` 20 次/分，超限返回 429。
-- **网址白名单**：只统计出现在 `nav.md` / `search.md` 中的网址，外部网址静默忽略。
-- **壁纸防护**：校验请求日期与服务器日期差、每天最多保存一张、下载限制 12MB、校验图片魔数、重定向后复检域名（防 SSRF）等。
-- **访问密码**：启用后连续输错 3 次即锁定该 IP **5 分钟**。
+- **Controlled reads**: accepts only the five whitelisted names `nav` / `search` / `proverb` / `holidays` / `todolist`; paths are built server-side and validated with `realpath` to stay inside `data/`, outputting plain text (`text/plain`) only.
+- **Cross-site rejection**: `hit` / `save` / `savewallpaper` / `hash` verify `Origin` and `Referer`, allowing only same-origin requests; requests without these headers (e.g. curl, privacy browsers) are allowed to avoid false positives.
+- **Rate limiting**: bucketed by IP + action; `get` 120/min, `hit` 60/min, `save` 20/min, `savewallpaper` 12/min, `hash` 20/min; returns 429 when exceeded.
+- **URL whitelist**: only counts URLs that appear in `nav.md` / `search.md`; external URLs are silently ignored.
+- **Wallpaper protection**: checks the date difference against the server date, saves at most one wallpaper per day, caps downloads at 12MB, verifies image magic bytes, and re-checks the domain after redirects (anti-SSRF), etc.
+- **Access password**: when enabled, three consecutive wrong attempts lock that IP for **5 minutes**.
 
-### 访问密码（整页保护）
+### Access Password (Full-page Protection)
 
-访问密码与保存密码**共用** `$PASSWORD_HASH`，**默认关闭**。需要时为整页加密访问：
+The access password **shares** `$PASSWORD_HASH` with the save password and is **disabled by default**. When needed, to protect the whole page:
 
-1. 先按上面步骤设置 `$PASSWORD_HASH`；
-2. 打开 `api.php`，把 `$ACCESS_ENABLED = false;` 改为 `true`；
-3. `$ACCESS_DAYS = 7;` 为验证后的免密有效期，可设为 **1–30** 天。
+1. First set `$PASSWORD_HASH` using the steps above;
+2. Open `api.php` and change `$ACCESS_ENABLED = false;` to `true`;
+3. `$ACCESS_DAYS = 7;` is the password-free validity period after verification, configurable from **1–30** days.
 
-启用后，HTTP 模式打开页面会先弹出全屏验证框，输入密码（即保存密码）通过后显示内容，页面右上角 🚪 可强制注销（仅在启用访问密码时显示）。
+Once enabled, opening the page in HTTP mode shows a full-screen verification dialog; enter the password (the same as the save password) to reveal the content. The 🚪 button at the top right forces a logout (shown only when the access password is enabled).
 
-> 说明：这是应用层访问控制，保护页面与所有数据接口（含 `get`）；若要阻止他人通过浏览器地址栏 / 爬虫**直接下载** `data/*.md`、`visits.sqlite` 等文件，请再启用下节的 Web 服务器层规则。file 模式不受访问密码影响。
+> Note: this is application-layer access control that protects the page and all data APIs (including `get`); to also prevent others from **directly downloading** files such as `data/*.md` and `visits.sqlite` via the browser address bar or crawlers, enable the Web server-level rules in the next section. File mode is not affected by the access password.
 
-### Web 服务器层防护（禁止直读 md / json / sqlite）
+### Web Server-level Protection (Block Direct Reads of md / json / sqlite)
 
-用 `.htaccess` 禁止访问 `data/` 目录文件，PHP 通过**文件系统函数**读写，不受 Web 服务器的 HTTP 访问规则影响。前端 `readSourceMd()` 自动选择通道：优先 `get`（失败重试一次）→ 回退直读 `data/*.md`（兼容静态服务 / 旧版 `api.php`）→ **上次成功读取的服务器数据**（`localStorage` 的 `navPageHttpData`，首次成功读取时写入）→ 最后才回退 `index.html` 内嵌数据。四个文件独立降级，单个请求失败不影响其它文件；接口暂不可用时，数据源标记会提示「上次成功读取的数据」。
+Use `.htaccess` to deny access to files in `data/`; PHP reads and writes via **filesystem functions**, unaffected by the web server's HTTP access rules. The front-end `readSourceMd()` automatically chooses a channel: prefers `get` (retries once on failure) → falls back to direct reading of `data/*.md` (compatible with static hosting / older `api.php`) → **last successfully read server data** (`navPageHttpData` in `localStorage`, written on the first successful read) → finally falls back to the embedded data in `index.html`. The four files degrade independently, so a single failed request does not affect the others; when the API is temporarily unavailable, the data source badge shows "Last successfully read data".
 
-**Apache**：将三个 `.htaccess` 直接放在对应目录即可。
+**Apache**: simply place the three `.htaccess` files in their respective directories.
 
-| 文件 | 作用 |
+| File | Purpose |
 | --- | --- |
-| `.htaccess`（根目录） | 关闭目录浏览；`RewriteRule ^data/ - [F,L]` 拦截整个 `data/`；按扩展名兜底拒绝 `md/json/sqlite/db/log/py/bak/txt` 等；追加 `nosniff` / `SAMEORIGIN` / `Referrer-Policy` 响应头 |
-| `data/.htaccess` | 目录级 `Require all denied` 双保险，根目录规则失效时仍生效（兼容 Apache 2.2 / 2.4） |
-| `image/.htaccess` | 禁止图片目录执行 PHP/脚本，图片本身照常访问 |
+| `.htaccess` (root) | Disable directory browsing; `RewriteRule ^data/ - [F,L]` blocks the entire `data/`; extension-based fallback denial of `md/json/sqlite/db/log/py/bak/txt` etc.; adds `nosniff` / `SAMEORIGIN` / `Referrer-Policy` response headers |
+| `data/.htaccess` | Directory-level `Require all denied` as double protection, still effective if root rules fail (compatible with Apache 2.2 / 2.4) |
+| `image/.htaccess` | Block PHP/script execution in the image directory; images remain accessible |
 
-启用条件：站点主配置 `AllowOverride All`（或至少 `FileInfo` / `AuthConfig` / `Limit`）并加载 `mod_rewrite`（虚拟主机默认已启用）；同时确保 **`data/` 对 PHP 运行用户可写**（如 `chown www-data:www-data data && chmod 775 data`），否则在线保存会报「写入临时文件失败」。
+Requirements: the site's main config has `AllowOverride All` (or at least `FileInfo` / `AuthConfig` / `Limit`) with `mod_rewrite` loaded (enabled by default on virtual hosts); also ensure **`data/` is writable by the PHP runtime user** (e.g. `chown www-data:www-data data && chmod 775 data`), otherwise online saving fails with "failed to write temporary file".
 
-**Nginx**（`.htaccess` 不生效）等价配置：
+**Nginx** equivalent (`.htaccess` has no effect):
 
 ```nginx
 location ~* ^/data/                                    { deny all; }
@@ -251,73 +254,74 @@ location ~* \.(md|markdown|json|sqlite|sqlite3|db|sql|log|bak|py|sh|ini|conf|txt
 location ~* (backup|~$)                                { deny all; }
 ```
 
-**边界与降级（重要）**：
+**Boundaries & Degradation (Important)**:
 
-- `php -S` 内置开发服务器**不读取 `.htaccess`**，用它本地测试时规则不会生效；上线请用 Apache / Nginx。
-- **纯静态服务（无 PHP）同时禁止 `data/` 直读**时，页面会降级到 `index.html` 内嵌的构建时快照：可正常浏览，但改 `data/*.md` 后需重跑 `build.py` 才会更新，保存到本地只是临时存储到浏览器的`localStorage`，清除浏览器数据时会丢失。若静态托管需要实时数据，不要拦截 `data/*.md`。
-- 规则只防「远程直接读取」，不替代访问密码；启用访问密码后 `get` 同样要求授权（未授权返回 `401 needAuth`），无法用它绕过整页验证。
+- `php -S` built-in development server **does not read `.htaccess`**, so the rules will not take effect during local testing; use Apache / Nginx in production.
+- When **pure static hosting (no PHP) also blocks direct reads of `data/`**, the page degrades to the build-time snapshot embedded in `index.html`: browsing works normally, but after changing `data/*.md` you must re-run `build.py` to update, and "Save locally" is only a temporary store in the browser's `localStorage` that is lost when browser data is cleared. If your static host needs live data, do not block `data/*.md`.
+- These rules only prevent "remote direct reads" and do not replace the access password; once the access password is enabled, `get` also requires authorization (returns `401 needAuth` if unauthorized) and cannot be used to bypass full-page verification.
 
 
-## 个性化设置
 
-点击右上角 ⚙️ 打开设置面板，可调整：
+## Personalization
 
-- **显示样式**：六种预设（默认 / 胶囊 / 方形 / 描边 / 渐变 / 立体）与透明、火车、汽车，末尾还有「🎲 随机」（每次打开随机选一种）。
-- **主题**：🖥️ 跟随系统（默认，随系统亮/暗自动切换）、☀️ 亮色、🌙 暗色。
-- **主题色**：青、蓝、紫、玫红、橙、绿、天蓝、靛蓝、粉、琥珀、青柠、灰加「随机」。
-- **透明度**：模块背景透明度、背景图片透明度（100 为完全透明）。
-- **背景**：海天 / 晨曦 / 森林 / 樱粉 / 湖水 / 极光 / 暖阳 / 四季 / 必应壁纸。
-- **外观**：字号（小 / 中 / 大）、布局密度（舒适 / 紧凑）。
-- **命令面板快捷键**：可选 Alt+K / Alt+C / Ctrl+Alt+P / 双击 Alt / 双击 Ctrl。
-- **保存壁纸到服务器**：仅在背景选必应壁纸且 api.php 可用时显示，选中后每天自动保存必应壁纸到服务器。
-- **模块显示**：节日倒计时、每日格言、网络搜索、便签与待办四个开关（默认开启；关闭后对应模块隐藏）。
-- **其它**：显示最常访问、记录网址访问次数、**网址徽章**（默认开启，名称首字彩色方块，点击网址后自动使用并缓存网站`favicon`图标）。
-- **数据处理**：导入数据 / 导出数据、恢复默认设置；主页面底部 🔖 可导入书签并自动转换格式。
+Click ⚙️ at the top right to open the settings panel, where you can adjust:
 
-所有设置通过 `localStorage` 自动持久化，刷新后保持（⚠️持久化不等同永久保存，各模块可单独导出 md 数据文件，整体可导入导出 json 文件）。
+- **Display style**: six presets (Default / Pill / Square / Outline / Gradient / Raised) plus Transparent, Train, Car, and "🎲 Random" at the end (picks a random style each time you open).
+- **Theme**: 🖥️ System (default, follows system light/dark), ☀️ Light, 🌙 Dark.
+- **Accent color**: Cyan, Blue, Violet, Rose, Orange, Green, Sky, Indigo, Pink, Amber, Lime, Slate, plus "Random".
+- **Transparency**: module background transparency, background image transparency (100 = fully transparent).
+- **Background**: Sea sky / Dawn / Forest / Blossom / Lake / Aurora / Sunset / Four Seasons / Bing wallpaper.
+- **Appearance**: font size (Small / Medium / Large), layout density (Comfy / Compact).
+- **Command palette shortcut**: Alt+K / Alt+C / Ctrl+Alt+P / Double Alt / Double Ctrl.
+- **Save wallpaper to server**: shown only when the background is Bing wallpaper and `api.php` is available; when enabled, saves Bing's daily wallpaper to the server each day.
+- **Module visibility**: toggles for Holidays, Daily Quote, Web Search, and Notes & To-do (all on by default; turning one off hides that module).
+- **Other**: Show most visited, Track link clicks, **Link badges** (on by default; a colored first-character square before each name, automatically using and caching the site's `favicon` after a link is clicked).
+- **Data handling**: Import data / Export data, Restore default settings; the 🔖 button at the bottom of the main page imports bookmarks and converts their format automatically.
+
+All settings are auto-persisted via `localStorage` and survive a refresh (⚠️ persistence is not the same as permanent storage: each module can export its own md data file, and the whole set can be imported/exported as a JSON file).
 
 ![option](option.webp)
 
 
-## 命令面板
+## Command Palette
 
-通过右上角 ⚙️ 齿轮左侧的**青色四叶命令图标**、快捷键，或键盘导航输入 `mlmb` / `cp` 后回车，可以唤出命令面板。
+Open the command palette via the **cyan four-leaf command icon** to the left of the ⚙️ gear at the top right, via the shortcut, or by typing `mlmb` / `cp` in keyboard navigation and pressing Enter.
 
-- **搜索与命令**：可搜索网址、搜索引擎与命令（支持拼音首字母，如 `bj` 匹配各编辑命令），内置主题、设置、五个编辑器、书签导入、数据导入导出、语言切换、节日展开、恢复默认、便签跳转等命令。↑↓ 选择、Enter 执行、Esc 关闭。
-- **即时计算**：输入算式（如 `sqrt(16)+2^3`、`pi*2`、`e^2`）即时显示结果，Enter 复制；支持 `+ - * / % ^`、括号及 `sqrt/abs/sin/cos/tan/log/ln/exp/round/floor/ceil/max/min/pow`，数学常数 `pi(π)`、`e`、`tau`、`phi`、`ln2`、`ln10`、`log2e`、`log10e`、`sqrt2`、`sqrt1_2` 大小写不敏感，纯常数也能直接求值，不使用 `eval`。
+- **Search & commands**: search bookmarks, search engines and commands (supports pinyin initials, e.g. `bj` matches the edit commands); built-in commands for theme, settings, the five editors, bookmark import, data import/export, language switching, expanding holidays, restoring defaults, jumping to notes, and more. ↑↓ to select, Enter to run, Esc to close.
+- **Instant calculation**: type an expression (e.g. `sqrt(16)+2^3`, `pi*2`, `e^2`) to see the result instantly, Enter to copy; supports `+ - * / %`, `//`, `**`, `&|~^`, parentheses, hexadecimal and binary numbers, and functions such as `sqrt/abs/sin/cos/tan/asin/acos/atan/atan2/sinh/cosh/tanh/log/log2/log1p/ln/exp/round/floor/ceil/max/min/pow/cbrt/sign/trunc/expm1/hypot/random`, math constants `pi(π)`, `e`, `tau`, `phi`, `ln2`, `ln10`, `log2e`, `log10e`, `sqrt2`, `sqrt1_2`, case-insensitive, and pure constants can be evaluated directly.
 
 ![](command.webp)
 
 
-## 键盘导航
+## Keyboard Navigation
 
-无需鼠标，直接键入单词或拼音即可聚焦匹配的网址、搜索引擎或功能按钮，并滚动到可见位置（高亮 + 聚焦）。
+Without a mouse, simply type a word or pinyin to focus matching bookmarks, search engines or function buttons and scroll them into view (highlighted + focused).
 
-- **拼音匹配**：支持全拼或首字母（含多音字），如 `xinwen` / `xw` → 新闻、`hpty` → 虎扑体育、`migu` / `mg` → 咪咕、`bilibili` / `blbl` → 哔哩哔哩；内嵌 6500 字拼音表。
-- **功能按钮快捷定位**：输入 `mlmb` / `cp` 定位到**命令面板按钮**、`sz` / `set` 定位到**设置按钮**；按钮别名精确匹配优先、排在匹配项首位，定位后按 `Enter` 直接打开命令面板或设置面板，方向键可继续在其余匹配项间跳转。
-- **按键操作**：`↑` / `↓` / `←` / `→` 在匹配项间跳转，`Backspace` 退格重匹配，`Esc` 清除定位，`Enter` 执行（打开网址、进入搜索输入框或打开按钮对应面板）。
-
-
-## 网址访问统计
-
-- 点击导航链接时，若开启**记录网址访问次数**：
-  - php 环境下会以异步请求上报到 `api.php?action=hit`，次数存入 `data/visits.sqlite`（需 PHP 开启 `sqlite3` 扩展，无需密码）。接口只接受 nav.md / search.md 白名单内的网址，并按 IP 限流（60 次/分）。
-  - 页面通过 `api.php?action=top` 读取降序排行。为减轻服务器负荷，**仅在首次打开页面、切换「显示最常访问」开关、恢复默认设置，以及每次点击网址上报成功之后**才拉取并刷新排行；空闲时不会发起任何统计请求。
-  - 其它环境下保存记录到 `localStorage`。
-- 运行 `python3 build.py` 会读取 `data/visits.sqlite` 的排行写入内嵌数据，如不需要显示，可在运行 `python3 build.py` 之前删除 `data/visits.sqlite` 文件。
+- **Pinyin matching**: supports full pinyin or initials (including polyphonic characters), e.g. `xinwen` / `xw` → News, `hpty` → Hupu Sports, `migu` / `mg` → Migu, `bilibili` / `blbl` → Bilibili; embeds a 6,500-character pinyin table.
+- **Quick function buttons**: type `mlmb` / `cp` to locate the **command palette button**, `sz` / `set` to locate the **settings button**; exact button aliases take priority and rank first, then press `Enter` to open the command palette or settings panel directly, and arrow keys continue moving through the remaining matches.
+- **Key controls**: `↑` / `↓` / `←` / `→` move between matches, `Backspace` deletes a character to rematch, `Esc` clears the focus, `Enter` executes (opens a link, enters the search box, or opens the button's corresponding panel).
 
 
-## 内嵌数据
+## Visit Statistics
 
-index.html 默认已内嵌 `data/` 中数据，当修改 md 后可重新构建内嵌数据，可以打造最符合个人习惯的系统：
+- When clicking a navigation link with **Track link clicks** enabled:
+  - In a PHP environment, an async request reports to `api.php?action=hit`, storing the count in `data/visits.sqlite` (requires the PHP `sqlite3` extension, no password needed). The API only accepts URLs whitelisted in `nav.md` / `search.md` and is rate-limited by IP (60/min).
+  - The page reads the descending ranking via `api.php?action=top`. To reduce server load, the ranking is fetched and refreshed **only on the first page load, when toggling "Show most visited", when restoring default settings, and after each successful click report**; no statistics requests are made while idle.
+  - In other environments, records are saved to `localStorage`.
+- Running `python3 build.py` reads the ranking from `data/visits.sqlite` and writes it into the embedded data; if you don't want it displayed, delete `data/visits.sqlite` before running `python3 build.py`.
+
+
+## Embedded Data
+
+`index.html` embeds the data from `data/` by default. After modifying the md files you can rebuild the embedded data to build a system that best fits your own habits:
 
 ```bash
 python3 build.py
 ```
 
-脚本会读取 `data/*.md` 写入 `index.html` 的内嵌数据区，并更新壁纸信息。
+The script reads `data/*.md`, writes it into the embedded data section of `index.html`, and updates the wallpaper info.
 
 
-## 许可
+## License
 
-MIT License。
+MIT License.
