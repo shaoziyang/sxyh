@@ -1,10 +1,10 @@
 # 随心远航 · 导航
 
-![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![版本](https://img.shields.io/badge/version-v2.0.102-brightgreen.svg)
+![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![版本](https://img.shields.io/badge/version-v2.0.112-brightgreen.svg)
 
 [English](README.md) | 简体中文
 
-一个轻量、干净、开箱即用的多功能网址导航页。**单个 HTML 文件即可运行，无需数据库、无需后端服务**；内容由五个 Markdown 文件驱动（可在线编辑），配合一个可选的 PHP 接口即可在线保存；即使文件模式也能实现绝大部分功能。适合部署在 **NAS、个人主页、家庭服务器** 或任意静态空间，也可以直接双击本地打开。
+一个轻量、干净、开箱即用的多功能网址导航页。**单个 HTML 文件即可运行，无需数据库**，内容由五个 Markdown 文件驱动；即使文件模式也能实现绝大部分功能。适合部署在 **NAS、个人主页、家庭服务器** 或任意静态空间，也可以直接双击本地打开。
 
 - **纯净**：无外部引用、无广告、无后门、无遥测。
 - **简单**：零依赖、零配置，浏览器打开即用，无复杂设置。
@@ -14,29 +14,28 @@
 
 ![](demo.webp)
 
-
 ## 项目网址
 
 - [![github](https://img.shields.io/badge/github-black?logo=github)](https://github.com/shaoziyang/sxyh)  
-https://github.com/shaoziyang/sxyh
+<https://github.com/shaoziyang/sxyh>
 - [![gitee](https://img.shields.io/badge/gitee-red?logo=gitee)](https://gitee.com/shaoziyang/sxyh)  
-https://gitee.com/shaoziyang/sxyh
+<https://gitee.com/shaoziyang/sxyh>
 
 本项目从更早期的「随心远航」系统（[webnav2](https://github.com/shaoziyang/webnav2)）简化和重构而成，保留原项目的简洁实用理念，主要代码由 WorkBuddy 编写。
-
 
 ## 在线演示
 
 静态页面演示（无 PHP）：
-- **github**：https://shaoziyang.github.io/sxyh/
-- **cloudflare**：https://sxyh.kdns.fr/
-- **netlify**：https://sxyhnav.netlify.app/
+
+- **github**：<https://shaoziyang.github.io/sxyh/>
+- **cloudflare**：<https://sxyh.kdns.fr/>
+- **netlify**：<https://sxyhnav.netlify.app/>
 
 完整功能演示（免费虚拟主机可能会不稳定）：
-- **lxi**：https://sxyh.lxi.be/
-- **googiehost**：https://mpy.cu.ma/sxyh/
-- **infinityfree**：https://webnav.free.nf/sxyh/
 
+- **lxi**：<https://sxyh.lxi.be/>
+- **googiehost**：<https://mpy.cu.ma/sxyh/>
+- **infinityfree**：<https://webnav.free.nf/sxyh/>
 
 ## 功能特性
 
@@ -45,7 +44,7 @@ https://gitee.com/shaoziyang/sxyh
 - **网址导航**：分类展示，点击打开，支持自定义提示与 CSS 样式、相对网址；顶部可选显示「最常访问」网址。
 - **键盘导航**：输入单词或拼音即可聚焦匹配的网址或搜索引擎，并滚动到可见位置。
 - **网络搜索**：多搜索引擎分类展示，直接开始搜索，以及聚合搜索引擎的迷你搜索框。
-- **便签和待办清单**：右上角的 📝 按钮可快速跳转便签，随时记录文字；待办清单支持截止时间和周期事件，距截止时间不足 24 小时在**页面顶部显示提醒**。
+- **便签和待办清单**：右上角的 📝 按钮可快速跳转便签，随时记录文字；待办清单支持截止时间和周期事件，以及事件提醒。
 - **在线编辑**：点击模块标题前的 emoji 图标即可编辑，支持切换可视化编辑和源码编辑。
 - **页面内编辑**：可以直接就地编辑网络导航的网址。
 - **保存到本地**：保存数据到本地浏览器（`localStorage`），支持「导出 md」。
@@ -60,7 +59,6 @@ https://gitee.com/shaoziyang/sxyh
 - **关于框**：点击「网址导航」模块右上角随波浪运动的小船打开，带有治愈风格动画 logo。
 - **中英文语言**：支持切换中文/英文语言显示。
 - **单文件**：无论哪种环境，一个html文件就实现绝大部分功能。
-
 
 ## 目录结构
 
@@ -77,7 +75,7 @@ https://gitee.com/shaoziyang/sxyh
 │   ├── nav.md        # 网址导航数据
 │   ├── search.md     # 网络搜索数据
 │   ├── todolist.md   # 便签与待办清单数据
-│   └── visits.sqlite # 网址访问次数与壁纸保存标志（运行时由 api.php 生成）
+│   └── <SERVER_ID>_sxyh_visits.sqlite # 网址访问次数与壁纸保存标志（运行时由 api.php 生成）
 └── image/
     ├── .htaccess     # 禁止该目录执行脚本（图片仍可正常访问）
     └── *.jpg         # 必应每日壁纸（运行时由 api.php 生成，每天一张）
@@ -102,7 +100,6 @@ php -S 127.0.0.1:8000 -t /path/to/site
 - **公开部署建议启用 `.htaccess`**：禁止远程读取 `data/` 下的 md / json / sqlite 数据。详见[Web 服务器层防护](#web-服务器层防护禁止直读-md--json--sqlite)。
 - **默认不允许在线保存**：`api.php` 顶部的 `$PASSWORD_HASH` 默认为空，此时编辑框只提供「导出 md」和 「保存到本地」，无法写文件。需先用页面底部的 `🔑` 生成哈希并填入 `$PASSWORD_HASH` 才能启用在线保存（见[设置密码](#设置密码)）。
 - 若部署在纯静态服务（无 PHP），页面会自动隐藏「保存到服务器」按钮。
-
 
 ## 数据配置方法
 
@@ -159,6 +156,7 @@ md 数据文件位于 `data/` 目录，标准 markdown 文件，可用任何方�
 ### `search.md` — 网络搜索
 
 格式：`前缀 名称 | 网址 | 提示 | 输入栏样式 | 按钮样式` （提示、输入栏样式、按钮样式可选）
+
 ```text
 - 通用
   - bing|https://cn.bing.com/search?q=%1||color:#111
@@ -170,7 +168,7 @@ md 数据文件位于 `data/` 目录，标准 markdown 文件，可用任何方�
 
 ### `todolist.md` — 便签与待办
 
-格式：`前缀 名称 | 截止日期 | 周期（年/月/日/周，或 year/month/day/week）` （截止日期、周期可选）
+格式：`前缀 名称 | 截止日期 | 周期（年/月/日/周，或 y/m/w/d、year/month/day/week）` （截止日期、周期可选）
 
 ```text
 - 整理收藏夹|2027-01-01
@@ -180,9 +178,8 @@ md 数据文件位于 `data/` 目录，标准 markdown 文件，可用任何方�
 
 - 行首 `*` 表示到期后按周期自动顺延，`-` 表示一次性；可省略截止日期与周期字段。
 - 截止日期支持 `YYYY-MM-DD` 与 `YYYY-MM-DD HH:mm`（编辑器日期浮层可同时选日期与时间，纯数字自动补 `-`/`:` 与不足位，如 `2021 12 2 9 10`→`2021-12-02 09:10:00`）；周期支持年 / 月 / 日（天）/ 周（星期）；带周期的项目到期后自动顺延（无论是否完成），未设置截止时间则转为无周期事件。
-- 距截止日期不足 24 小时且未完成的项目，会在页面顶部显示提醒条；点击提醒条会直接转到页面底部的「待办清单」卡片。
+- 未完成且临近截止的项目会在页面顶部显示提醒（年 / 月 / 周周期 / 无周期：不足 24 小时；日周期：不足 8 小时）；点击提醒条会直接转到页面底部的「待办清单」卡片。已完成的周期事件超过预定时间后自动转回未完成，对应下一个周期。
 - 便签正文与待办保存在浏览器本地，可通过设置面板的 JSON 备份导出 / 导入。
-
 
 ## 在线编辑与密码保护
 
@@ -231,7 +228,7 @@ php 环境下允许将数据**保存到服务器**，需先配置密码。
 
 启用后，HTTP 模式打开页面会先弹出全屏验证框，输入密码（即保存密码）通过后显示内容，页面右上角 🚪 可强制注销（仅在启用访问密码时显示）。
 
-> 说明：这是应用层访问控制，保护页面与所有数据接口（含 `get`）；若要阻止他人通过浏览器地址栏 / 爬虫**直接下载** `data/*.md`、`visits.sqlite` 等文件，请再启用下节的 Web 服务器层规则。file 模式不受访问密码影响。
+> 说明：这是应用层访问控制，保护页面与所有数据接口（含 `get`）；若要阻止他人通过浏览器地址栏 / 爬虫**直接下载** `data/*.md`、`sxyh_visits.sqlite` 等文件，请再启用下节的 Web 服务器层规则。file 模式不受访问密码影响。
 
 ### Web 服务器层防护（禁止直读 md / json / sqlite）
 
@@ -239,11 +236,11 @@ php 环境下允许将数据**保存到服务器**，需先配置密码。
 
 **Apache**：将三个 `.htaccess` 直接放在对应目录即可。
 
-| 文件 | 作用 |
-| --- | --- |
-| `.htaccess`（根目录） | 关闭目录浏览；`RewriteRule ^data/ - [F,L]` 拦截整个 `data/`；按扩展名兜底拒绝 `md/json/sqlite/db/log/py/bak/txt` 等；追加 `nosniff` / `SAMEORIGIN` / `Referrer-Policy` 响应头 |
-| `data/.htaccess` | 目录级 `Require all denied` 双保险，根目录规则失效时仍生效（兼容 Apache 2.2 / 2.4） |
-| `image/.htaccess` | 禁止图片目录执行 PHP/脚本，图片本身照常访问 |
+| 文件                | 作用                                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.htaccess`（根目录）  | 关闭目录浏览；`RewriteRule ^data/ - [F,L]` 拦截整个 `data/`；按扩展名兜底拒绝 `md/json/sqlite/db/log/py/bak/txt` 等；追加 `nosniff` / `SAMEORIGIN` / `Referrer-Policy` 响应头 |
+| `data/.htaccess`  | 目录级 `Require all denied` 双保险，根目录规则失效时仍生效（兼容 Apache 2.2 / 2.4）                                                                                      |
+| `image/.htaccess` | 禁止图片目录执行 PHP/脚本，图片本身照常访问                                                                                                                           |
 
 启用条件：站点主配置 `AllowOverride All`（或至少 `FileInfo` / `AuthConfig` / `Limit`）并加载 `mod_rewrite`（虚拟主机默认已启用）；同时确保 **`data/` 对 PHP 运行用户可写**（如 `chown www-data:www-data data && chmod 775 data`），否则在线保存会报「写入临时文件失败」。
 
@@ -261,7 +258,6 @@ location ~* (backup|~$)                                { deny all; }
 - **纯静态服务（无 PHP）同时禁止 `data/` 直读**时，页面会降级到 `index.html` 内嵌的构建时快照：可正常浏览，但改 `data/*.md` 后需重跑 `build.py` 才会更新，保存到本地只是临时存储到浏览器的`localStorage`，清除浏览器数据时会丢失。若静态托管需要实时数据，不要拦截 `data/*.md`。
 - 规则只防「远程直接读取」，不替代访问密码；启用访问密码后 `get` 同样要求授权（未授权返回 `401 needAuth`），无法用它绕过整页验证。
 
-
 ## 个性化设置
 
 点击右上角 ⚙️ 打开设置面板，可调整：
@@ -269,13 +265,13 @@ location ~* (backup|~$)                                { deny all; }
 - **显示样式**：六种预设（默认 / 胶囊 / 方形 / 描边 / 渐变 / 立体）与透明、火车、汽车，末尾还有「🎲 随机」（每次打开随机选一种）。
 - **主题**：🖥️ 跟随系统（默认，随系统亮/暗自动切换）、☀️ 亮色、🌙 暗色。
 - **主题色**：青、蓝、紫、玫红、橙、绿、天蓝、靛蓝、粉、琥珀、青柠、灰加「随机」。
-- **透明度**：模块背景透明度、背景图片透明度（100 为完全透明）。
+- **透明度**：模块背景透明度、背景图片透明度（默认 70）。
 - **背景**：海天 / 晨曦 / 森林 / 樱粉 / 湖水 / 极光 / 暖阳 / 四季 / 必应壁纸。
 - **外观**：字号（小 / 中 / 大）、布局密度（舒适 / 紧凑）。
 - **命令面板快捷键**：可选 Alt+K / Alt+C / Ctrl+Alt+P / 双击 Alt / 双击 Ctrl。
 - **保存壁纸到服务器**：仅在背景选必应壁纸且 api.php 可用时显示，选中后每天自动保存必应壁纸到服务器。
 - **模块显示**：节日倒计时、每日格言、网络搜索、便签与待办四个开关（默认开启；关闭后对应模块隐藏）。
-- **其它**：显示最常访问、记录网址访问次数、**网址徽章**（默认开启，名称首字彩色方块，点击网址后自动使用并缓存网站`favicon`图标）。
+- **其它**：显示最常访问、记录网址访问次数、**网址徽章**（默认开启，名称首字彩色方块，点击网址后自动使用并缓存网站 `favicon` 图标）。
 - **数据处理**：导入数据 / 导出数据、恢复默认设置；主页面底部 🔖 可导入书签并自动转换格式。
 
 所有设置通过 `localStorage` 自动持久化，刷新后保持（⚠️持久化不等同永久保存，各模块可单独导出 md 数据文件，整体可导入导出 json 文件）。
@@ -305,10 +301,29 @@ location ~* (backup|~$)                                { deny all; }
 ## 网址访问统计
 
 - 点击导航链接时，若开启**记录网址访问次数**：
-  - php 环境下会以异步请求上报到 `api.php?action=hit`，次数存入 `data/visits.sqlite`（需 PHP 开启 `sqlite3` 扩展，无需密码）。接口只接受 nav.md / search.md 白名单内的网址，并按 IP 限流（60 次/分）。
-  - 页面通过 `api.php?action=top` 读取降序排行。为减轻服务器负荷，**仅在首次打开页面、切换「显示最常访问」开关、恢复默认设置，以及每次点击网址上报成功之后**才拉取并刷新排行；空闲时不会发起任何统计请求。
+  - php 环境下会以异步请求上报到 `api.php?action=hit`，次数存入 `data/<SERVER_ID>_sxyh_visits.sqlite`（未设置 `$SERVER_ID` 时为 `data/sxyh_visits.sqlite`）。接口只接受 `nav.md` / `search.md` 白名单内的网址，并按 IP 限流（60 次/分）。
+  - 页面通过 `api.php?action=top` 读取 `visits_total` 表的降序排行。为减轻服务器负荷，**仅在首次打开页面、切换「显示最常访问」开关、恢复默认设置，以及每次点击网址上报成功之后**才拉取并刷新排行；空闲时不会发起任何统计请求。
   - 其它环境下保存记录到 `localStorage`。
-- 运行 `python3 build.py` 会读取 `data/visits.sqlite` 的排行写入内嵌数据，如不需要显示，可在运行 `python3 build.py` 之前删除 `data/visits.sqlite` 文件。
+- 运行 `python3 build.py` 会读取 `sxyh_visits.sqlite` / `<SERVER_ID>_sxyh_visits.sqlite` 的合计排行写入内嵌数据，如不需要显示，可在运行 `python3 build.py` 之前删除对应的 sqlite 文件。
+
+### 多服务器统计自动合并
+
+**仅在 `api.php` 中设置了 `$SERVER_ID` 时启用**；未设置 `$SERVER_ID`（单机默认模式）时，`action=top` 不会扫描或合并任何其它统计库。设置 `$SERVER_ID` 后，若外部同步软件把其它服务器的 `sxyh_visits.sqlite` / `<SERVER_ID>_sxyh_visits.sqlite` 复制到同一个 `data/` 目录，后端会在调用 `api.php?action=top` 时自动汇总。
+
+### 本机回环状态共享
+
+浏览器按 origin 隔离 `localStorage`，因此 `http://localhost`、`http://127.0.0.1`、`http://[::1]` 原本会各自保存一份待办完成、本地 md 覆盖、便签、壁纸设置与提醒状态。仅回环地址下，前端会通过 `api.php?action=localstate` 透明同步这些键（存放在当前服务器的 `sxyh_visits.sqlite` / `<SERVER_ID>_sxyh_visits.sqlite`），采用毫秒时间戳「后写胜出」：启动时拉取并合并远端状态，本地写入 / 删除异步推送。其它域名与 `file://` 模式不受影响。
+
+### 多台本地计算机共用 `localhost`
+
+多台不同计算机都使用 `localhost` 时，仅凭 `HTTP_HOST` 无法区分：若都未设置 `$SERVER_ID`，它们会共用 `data/sxyh_visits.sqlite`（含访问统计与 `local_state`），同步 `data/` 后会互相覆盖。在每台机器的 `api.php` 顶部填写各自唯一的 `$SERVER_ID` 即可区分：
+
+```php
+$SERVER_ID = 'home-pc';    // 机器 A -> data/home-pc_sxyh_visits.sqlite
+$SERVER_ID = 'office-pc';  // 机器 B -> data/office-pc_sxyh_visits.sqlite
+```
+
+这样每台机器都有独立的统计库与 `localstate` 数据，待办完成、便签、设置和本地覆盖不会互相串扰；而**同一台**机器的多个回环地址（`localhost` / `127.0.0.1` / `[::1]`）仍共用同一数据库。两台服务器在多服务器统计合并中仍是独立来源，合计排行会正确累加。留空 `$SERVER_ID` 即使用默认 `sxyh_visits.sqlite`。可用 `curl "http://localhost:8000/api.php?action=check"` 查看 `serverId` 字段确认当前标识。
 
 
 ## 内嵌数据

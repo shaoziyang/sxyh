@@ -1,10 +1,10 @@
 # Sailing · Navigation
 
-![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![Version](https://img.shields.io/badge/version-v2.0.102-brightgreen.svg)
+![License](https://img.shields.io/badge/license-MIT-lightgrey.svg) ![Version](https://img.shields.io/badge/version-v2.0.112-brightgreen.svg)
 
 English | [简体中文](README_cn.md)
 
-A lightweight, clean, ready-to-use multi-function web navigation page. **It runs from a single HTML file with no database and no backend required**; its content is driven by five Markdown files (editable online), with an optional PHP API for online saving. Even in file mode, almost all features work. Ideal for deploying on a **NAS, personal homepage, home server**, or any static hosting space — or simply double-click the file to open it locally.
+A lightweight, clean, ready-to-use multi-function web navigation page. **It runs from a single HTML file with no database**; its content is driven by five Markdown files. Even in file mode, almost all features work. Ideal for deploying on a **NAS, personal homepage, home server**, or any static hosting space — or simply double-click the file to open it locally.
 
 - **Clean**: no external references, no ads, no backdoors, no telemetry.
 - **Simple**: zero dependencies, zero configuration — open it in a browser and go, with no complicated setup.
@@ -44,7 +44,7 @@ Full-featured demos (free shared hosting may be unstable):
 - **Bookmarks / Navigation**: grouped by category, click to open; supports custom hints and CSS styles, and relative URLs; optionally show "Most Visited" links at the top.
 - **Keyboard navigation**: type a word or pinyin to focus matching bookmarks or search engines and scroll them into view.
 - **Web Search**: multiple search engines grouped by category, ready to search directly, plus a mini search box for aggregated search engines.
-- **Notes & To-do**: the 📝 button at the top right jumps to the quick note for jotting down text at any time; the to-do list supports due dates and recurring events, and shows a **reminder bar at the top of the page** when an item is less than 24 hours from its deadline.
+- **Notes & To-do**: the 📝 button at the top right jumps to the quick note for jotting down text at any time; the to-do list supports due dates, recurring events, and event reminders.
 - **Online editing**: click the emoji icon before a module title to edit its content, with both visual editing and source editing modes.
 - **In-page editing**: edit navigation links directly in place.
 - **Save locally**: save data to the local browser (`localStorage`), with "Export md" support.
@@ -75,7 +75,7 @@ Full-featured demos (free shared hosting may be unstable):
 │   ├── nav.md        # Bookmarks / navigation data
 │   ├── search.md     # Web search data
 │   ├── todolist.md   # Notes & to-do list data
-│   └── visits.sqlite # Link visit counts & wallpaper save flag (generated at runtime by api.php)
+│   └── <SERVER_ID>_sxyh_visits.sqlite # Visit counts & wallpaper flag (generated at runtime by api.php)
 └── image/
     ├── .htaccess     # Block script execution in this directory (images remain accessible)
     └── *.jpg         # Bing daily wallpapers (generated at runtime by api.php, one per day)
@@ -153,7 +153,6 @@ Format: `prefix  Name | URL | Hint | Style` (Hint and Style optional)
 - A line with a lone `-` (no data after the symbol) forces the first URL after it onto a **new line**.
 - The URL field supports multiple URLs separated by English commas (e.g. `Name|https://a.com,https://b.com`); clicking opens all URLs in new tabs in turn (subject to browser permission).
 
-
 ### `search.md` — Web Search
 
 Format: `prefix  Name | URL | Hint | Input Style | Button Style` (Hint, Input Style, and Button Style optional)
@@ -167,6 +166,7 @@ Format: `prefix  Name | URL | Hint | Input Style | Button Style` (Hint, Input St
 - Category rules are the same as `nav.md`.
 - `%1` in the URL represents the entered search query; if the URL does not contain `%1`, the query is appended to the end of the URL.
 
+
 ### `todolist.md` — Notes & To-do
 
 Format: `prefix  Name | Due Date | Cycle (year/month/day/week, or y/m/w/d)` (Due Date and Cycle optional)
@@ -179,9 +179,8 @@ Format: `prefix  Name | Due Date | Cycle (year/month/day/week, or y/m/w/d)` (Due
 
 - A leading `*` means the item rolls over automatically by its cycle after the due date; `-` means one-time; the due date and cycle may be omitted.
 - Due dates support `YYYY-MM-DD` and `YYYY-MM-DD HH:mm` (the editor's date picker lets you choose date and time together; bare numbers are auto-padded with `-`/`:` and missing digits, e.g. `2021 12 2 9 10` → `2021-12-02 09:10:00`); cycles support year / month / day / week; cyclic items roll over automatically after due (whether completed or not), and without a due date they become non-cyclic events.
-- Unfinished items less than 24 hours from their deadline show a reminder bar at the top of the page; clicking the bar jumps directly to the "To-do List" card at the bottom.
+- Unfinished items approaching their deadline show a reminder bar at the top of the page (year/month/week cycles: within 24 hours; day cycle: within 8 hours; non-cyclic: within 24 hours); clicking the bar jumps directly to the "To-do List" card at the bottom. A completed recurring item automatically reverts to unfinished once the due time passes, reflecting the next cycle.
 - Note content and to-dos are saved locally in the browser and can be exported/imported via the JSON backup in the settings panel.
-
 
 ## Online Editing & Password Protection
 
@@ -230,7 +229,7 @@ The access password **shares** `$PASSWORD_HASH` with the save password and is **
 
 Once enabled, opening the page in HTTP mode shows a full-screen verification dialog; enter the password (the same as the save password) to reveal the content. The 🚪 button at the top right forces a logout (shown only when the access password is enabled).
 
-> Note: this is application-layer access control that protects the page and all data APIs (including `get`); to also prevent others from **directly downloading** files such as `data/*.md` and `visits.sqlite` via the browser address bar or crawlers, enable the Web server-level rules in the next section. File mode is not affected by the access password.
+> Note: this is application-layer access control that protects the page and all data APIs (including `get`); to also prevent others from **directly downloading** files such as `data/*.md` and `sxyh_visits.sqlite` via the browser address bar or crawlers, enable the Web server-level rules in the next section. File mode is not affected by the access password.
 
 ### Web Server-level Protection (Block Direct Reads of md / json / sqlite)
 
@@ -238,11 +237,11 @@ Use `.htaccess` to deny access to files in `data/`; PHP reads and writes via **f
 
 **Apache**: simply place the three `.htaccess` files in their respective directories.
 
-| File | Purpose |
-| --- | --- |
+| File               | Purpose                                                                                                                                                                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.htaccess` (root) | Disable directory browsing; `RewriteRule ^data/ - [F,L]` blocks the entire `data/`; extension-based fallback denial of `md/json/sqlite/db/log/py/bak/txt` etc.; adds `nosniff` / `SAMEORIGIN` / `Referrer-Policy` response headers |
-| `data/.htaccess` | Directory-level `Require all denied` as double protection, still effective if root rules fail (compatible with Apache 2.2 / 2.4) |
-| `image/.htaccess` | Block PHP/script execution in the image directory; images remain accessible |
+| `data/.htaccess`   | Directory-level `Require all denied` as double protection, still effective if root rules fail (compatible with Apache 2.2 / 2.4)                                                                                                   |
+| `image/.htaccess`  | Block PHP/script execution in the image directory; images remain accessible                                                                                                                                                        |
 
 Requirements: the site's main config has `AllowOverride All` (or at least `FileInfo` / `AuthConfig` / `Limit`) with `mod_rewrite` loaded (enabled by default on virtual hosts); also ensure **`data/` is writable by the PHP runtime user** (e.g. `chown www-data:www-data data && chmod 775 data`), otherwise online saving fails with "failed to write temporary file".
 
@@ -261,7 +260,6 @@ location ~* (backup|~$)                                { deny all; }
 - These rules only prevent "remote direct reads" and do not replace the access password; once the access password is enabled, `get` also requires authorization (returns `401 needAuth` if unauthorized) and cannot be used to bypass full-page verification.
 
 
-
 ## Personalization
 
 Click ⚙️ at the top right to open the settings panel, where you can adjust:
@@ -269,7 +267,7 @@ Click ⚙️ at the top right to open the settings panel, where you can adjust:
 - **Display style**: six presets (Default / Pill / Square / Outline / Gradient / Raised) plus Transparent, Train, Car, and "🎲 Random" at the end (picks a random style each time you open).
 - **Theme**: 🖥️ System (default, follows system light/dark), ☀️ Light, 🌙 Dark.
 - **Accent color**: Cyan, Blue, Violet, Rose, Orange, Green, Sky, Indigo, Pink, Amber, Lime, Slate, plus "Random".
-- **Transparency**: module background transparency, background image transparency (100 = fully transparent).
+- **Transparency**: module background transparency, background image transparency (default 70).
 - **Background**: Sea sky / Dawn / Forest / Blossom / Lake / Aurora / Sunset / Four Seasons / Bing wallpaper.
 - **Appearance**: font size (Small / Medium / Large), layout density (Comfy / Compact).
 - **Command palette shortcut**: Alt+K / Alt+C / Ctrl+Alt+P / Double Alt / Double Ctrl.
@@ -305,10 +303,29 @@ Without a mouse, simply type a word or pinyin to focus matching bookmarks, searc
 ## Visit Statistics
 
 - When clicking a navigation link with **Track link clicks** enabled:
-  - In a PHP environment, an async request reports to `api.php?action=hit`, storing the count in `data/visits.sqlite` (requires the PHP `sqlite3` extension, no password needed). The API only accepts URLs whitelisted in `nav.md` / `search.md` and is rate-limited by IP (60/min).
-  - The page reads the descending ranking via `api.php?action=top`. To reduce server load, the ranking is fetched and refreshed **only on the first page load, when toggling "Show most visited", when restoring default settings, and after each successful click report**; no statistics requests are made while idle.
+  - In a PHP environment, an async request reports to `api.php?action=hit`, storing the count in `data/<SERVER_ID>_sxyh_visits.sqlite` — or `data/sxyh_visits.sqlite` when `$SERVER_ID` is unset. The API only accepts URLs whitelisted in `nav.md` / `search.md` and is rate-limited by IP (60/min).
+  - The page reads the descending ranking from the `visits_total` table via `api.php?action=top`. To reduce server load, the ranking is fetched and refreshed **only on the first page load, when toggling "Show most visited", when restoring default settings, and after each successful click report**; no statistics requests are made while idle.
   - In other environments, records are saved to `localStorage`.
-- Running `python3 build.py` reads the ranking from `data/visits.sqlite` and writes it into the embedded data; if you don't want it displayed, delete `data/visits.sqlite` before running `python3 build.py`.
+- Running `python3 build.py` reads the combined ranking from `sxyh_visits.sqlite` / `<SERVER_ID>_sxyh_visits.sqlite` and writes it into the embedded data; if you don't want it displayed, delete the sqlite file before running `python3 build.py`.
+
+### Multi-server Statistics Merge
+
+**Only enabled when `$SERVER_ID` is set in `api.php`** — with `$SERVER_ID` unset (single-machine default mode), `action=top` never scans or merges other databases. When `$SERVER_ID` is set and external sync software copies other servers' `sxyh_visits.sqlite` / `<SERVER_ID>_sxyh_visits.sqlite` files into the same `data/` directory, the backend consolidates them automatically on `api.php?action=top`.
+
+### Local Loopback State Sharing
+
+Browsers isolate `localStorage` by origin, so `http://localhost`, `http://127.0.0.1` and `http://[::1]` would otherwise keep separate to-do completions, local md overrides, notes, wallpaper settings and reminders. On loopback hosts only, the front end transparently syncs these keys through `api.php?action=localstate` (stored in the current server's `sxyh_visits.sqlite` / `<SERVER_ID>_sxyh_visits.sqlite`), using last-write-wins timestamps: startup pulls and merges remote state, and local writes/deletes are pushed asynchronously. Other domains and `file://` mode are unaffected.
+
+### Multiple Local Machines Using `localhost`
+
+`HTTP_HOST` alone cannot tell different physical computers apart when they all use `localhost`: with `$SERVER_ID` unset they all share `data/sxyh_visits.sqlite` (both visit counts and `local_state`), which would overwrite each other once `data/` is synced. Give each machine a unique `$SERVER_ID` at the top of its own `api.php`:
+
+```php
+$SERVER_ID = 'home-pc';    // on machine A -> data/home-pc_sxyh_visits.sqlite
+$SERVER_ID = 'office-pc';  // on machine B -> data/office-pc_sxyh_visits.sqlite
+```
+
+Each machine then has its own visit database and its own `localstate` data — to-do completions, notes, settings and local overrides never leak between machines, while all loopback aliases on the **same** machine (`localhost` / `127.0.0.1` / `[::1]`) still share one database. Both servers remain separate sources in the multi-server statistics merge, so the combined ranking still adds them up. Leave `$SERVER_ID` empty for the default `sxyh_visits.sqlite`. Check the effective ID with `curl "http://localhost:8000/api.php?action=check"` (`serverId` field).
 
 
 ## Embedded Data

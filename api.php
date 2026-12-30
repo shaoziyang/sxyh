@@ -8,8 +8,12 @@
  *   GET  api.php?action=check           -> {"ok":true,"auth":true,"stats":true,"get":true}
  *   GET  api.php?action=get&file=nav    -> 返回 data/nav.md 纯文本（白名单；配合 .htaccess 禁止 data/ 直读）
  *   POST api.php?action=save            body: {"file":"nav","content":"...","password":"..."}
- *   GET  api.php?action=top             -> {"ok":true,"top":[{"url","name","count"}...]}
+ *   GET  api.php?action=top             -> {"ok":true,"top":[{"url","name","count"}...],"statsFile":"..."}（读合计数据）
  *   POST api.php?action=hit             body: {"url":"...","name":"..."}（记录一次点击，无需密码）
+ *                                       设置 $SERVER_ID 后，top 读取时由服务端自动合并 data/ 下其它服务器的统计库（30 分钟节流）；未设置则不合并
+ *   GET/POST api.php?action=localstate  localhost / 127.0.0.1 / [::1] 共享本地状态（待办完成、本地覆盖等），
+ *                                       按 $SERVER_ID 分库，不同服务器互不干扰；
+ *                                       GET 返回 {"ok":true,"state":{k:{"v","ts"}}}，POST body {"k","v","ts"}
  *   POST api.php?action=hash            body: {"password":"..."} -> {"ok":true,"hash":"$2y$10$..."}（生成保存密码哈希）
  *   POST api.php?action=savewallpaper   body: {"url":"...","desc":"...","day":"YYYY-MM-DD"} -> {"ok":true,"path":"./image/..."}
  *                                       （下载必应每日壁纸到 image/ 目录，文件名含日期、说明文字与必应原文件名）
@@ -34,9 +38,57 @@ header('X-Content-Type-Options: nosniff');
 
 $BASE_DIR = __DIR__;
 $DATA_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'data';
-$STATS_DB = $DATA_DIR . DIRECTORY_SEPARATOR . 'visits.sqlite';
 $IMAGE_DIR = $BASE_DIR . DIRECTORY_SEPARATOR . 'image';
 $ALLOWED  = ['holidays', 'proverb', 'nav', 'search', 'todolist'];
+
+/**
+ * 服务器标识：留空则自动取当前 HTTP_HOST，并把 localhost / 127.x.x.x / [::1] 统一归并为 localhost。
+ * 多台不同计算机都使用 localhost 时，在每台机器的 api.php 中填写各自唯一的 $SERVER_ID（如 'home-pc'），
+ * 统计库与本机回环共享状态即按 $SERVER_ID 分库，互不覆盖；合并统计时仍作为独立来源汇总。
+ * 统计库文件名为 <SERVER_ID>_sxyh_visits.sqlite（未设置 $SERVER_ID 时为 sxyh_visits.sqlite），
+ * 由外部同步软件在各服务器间分发，
+ * 本机后端不主动拉取；合并时仅扫描 data/ 目录下合规的同名模式文件。
+ */
+$SERVER_ID = '';
+/** 规范化主机名：剥离端口与 IPv6 方括号，localhost / 127.x.x.x / [::1] 等本机回环统一为 localhost */
+function normalizeServerId(string $id): string
+{
+    $id = strtolower(trim($id));
+    if (strpos($id, '[') === 0) {
+        $end = strpos($id, ']');
+        if ($end !== false) {
+            $id = substr($id, 1, $end - 1);
+        }
+    } else {
+        $id = explode(':', $id)[0];
+    }
+    $id = trim($id);
+    if ($id === 'localhost' || $id === 'localhost.localdomain'
+        || preg_match('/^127(\.\d{1,3}){3}$/', $id)
+        || $id === '::1' || $id === '0:0:0:0:0:0:0:1'
+        || $id === '0.0.0.0' || $id === '::') {
+        return 'localhost';
+    }
+    return $id;
+}
+function serverId(): string
+{
+    $id = trim((string)($GLOBALS['SERVER_ID'] ?? ''));
+    if ($id === '') {
+        $id = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+    }
+    $id = normalizeServerId($id);
+    $id = preg_replace('/[^a-z0-9.-]/i', '-', $id) ?: '';
+    $id = trim($id, '.-');
+    if ($id === '' || strlen($id) > 120) {
+        $id = 'localhost';
+    }
+    return $id;
+}
+$SERVER_ID_EFF = serverId();
+$STATS_DB = $DATA_DIR . DIRECTORY_SEPARATOR
+    . (trim((string)($SERVER_ID ?? '')) === '' ? 'sxyh_visits.sqlite' : $SERVER_ID_EFF . '_sxyh_visits.sqlite');
+const MERGE_INTERVAL_SEC = 1800; // 服务端合并节流：30 分钟
 
 /**
  * 保存密码哈希（不可逆）。默认为空：未配置时禁止保存 md，前端只提供「下载 md」。
@@ -267,7 +319,7 @@ function sameOriginAllowed(): bool
 }
 
 /**
- * 轻量限流：基于 visits.sqlite 的 hits_log 表，按「IP + 行为」统计时间窗内次数。
+ * 轻量限流：基于统计 SQLite 的 rate_log 表，按「IP + 行为」统计时间窗内次数。
  * 仅当 SQLite 可用时生效；不可用时降级为不限流（可用性优先）。
  * @return bool true=放行，false=超限
  */
@@ -388,6 +440,31 @@ function statsReady(): bool
     return is_writable($dir);
 }
 
+/** meta 表键值读取 */
+function metaGet(SQLite3 $db, string $key): string
+{
+    $stmt = $db->prepare('SELECT v FROM meta WHERE k=:k');
+    $stmt->bindValue(':k', $key, SQLITE3_TEXT);
+    $res = $stmt->execute();
+    $row = $res ? $res->fetchArray(SQLITE3_ASSOC) : false;
+    return $row && isset($row['v']) ? (string)$row['v'] : '';
+}
+
+/** 初始化统计表结构 */
+function initStatsSchema(SQLite3 $db): void
+{
+    $db->exec('CREATE TABLE IF NOT EXISTS visits_local (url TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT "", count INTEGER NOT NULL DEFAULT 0, last TEXT NOT NULL DEFAULT "")');
+    $db->exec('CREATE TABLE IF NOT EXISTS visits_remote (server_id TEXT NOT NULL, url TEXT NOT NULL, name TEXT NOT NULL DEFAULT "", count INTEGER NOT NULL DEFAULT 0, last TEXT NOT NULL DEFAULT "", merged_at TEXT NOT NULL DEFAULT "", PRIMARY KEY(server_id,url))');
+    $db->exec('CREATE TABLE IF NOT EXISTS visits_total (url TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT "", count INTEGER NOT NULL DEFAULT 0, last TEXT NOT NULL DEFAULT "")');
+    $db->exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL DEFAULT "")');
+    $stmt = $db->prepare('INSERT OR IGNORE INTO meta(k,v) VALUES(:k,:v)');
+    foreach (['app' => 'sxyh', 'schema_version' => '1', 'server_id' => $GLOBALS['SERVER_ID_EFF'], 'last_merge_at' => '0'] as $k => $v) {
+        $stmt->bindValue(':k', $k, SQLITE3_TEXT);
+        $stmt->bindValue(':v', $v, SQLITE3_TEXT);
+        $stmt->execute();
+    }
+}
+
 function openStatsDb(): ?SQLite3
 {
     if (!class_exists('SQLite3')) {
@@ -399,9 +476,7 @@ function openStatsDb(): ?SQLite3
     try {
         $db = new SQLite3($GLOBALS['STATS_DB']);
         $db->busyTimeout(3000);
-        $db->exec('CREATE TABLE IF NOT EXISTS visits ('
-            . 'url TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT "", '
-            . 'count INTEGER NOT NULL DEFAULT 0, last TEXT NOT NULL DEFAULT "")');
+        initStatsSchema($db);
         return $db;
     } catch (Throwable $e) {
         return null;
@@ -414,7 +489,7 @@ function readTop(int $limit = 50): array
     if (!$db) {
         return [];
     }
-    $res = $db->query('SELECT url,name,count FROM visits WHERE count>0 '
+    $res = $db->query('SELECT url,name,count FROM visits_total WHERE count>0 '
         . 'ORDER BY count DESC, last DESC LIMIT ' . $limit);
     $out = [];
     if ($res) {
@@ -432,14 +507,219 @@ function recordHit(string $url, string $name): void
     if (!$db) {
         return;
     }
-    $stmt = $db->prepare('INSERT INTO visits(url,name,count,last) VALUES(:u,:n,1,:t) '
-        . 'ON CONFLICT(url) DO UPDATE SET count=count+1, name=excluded.name, last=excluded.last');
-    $stmt->bindValue(':u', $url, SQLITE3_TEXT);
     $name = function_exists('mb_substr') ? mb_substr($name, 0, 200) : substr($name, 0, 200);
-    $stmt->bindValue(':n', $name, SQLITE3_TEXT);
-    $stmt->bindValue(':t', date('c'), SQLITE3_TEXT);
-    $stmt->execute();
+    $t = date('c');
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+        // 本机计数与合计同事务更新，避免读取到不一致状态
+        foreach (['visits_local', 'visits_total'] as $tbl) {
+            $stmt = $db->prepare('INSERT INTO ' . $tbl . '(url,name,count,last) VALUES(:u,:n,1,:t) '
+                . 'ON CONFLICT(url) DO UPDATE SET count=count+1, name=excluded.name, last=excluded.last');
+            $stmt->bindValue(':u', $url, SQLITE3_TEXT);
+            $stmt->bindValue(':n', $name, SQLITE3_TEXT);
+            $stmt->bindValue(':t', $t, SQLITE3_TEXT);
+            $stmt->execute();
+        }
+        $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        $db->exec('ROLLBACK');
+    }
     $db->close();
+}
+
+/**
+ * 多服务器统计合并（仅设置 $SERVER_ID 时由 action=top 自动调用，外部软件同步其它服务器的
+ * <SERVER_ID>_sxyh_visits.sqlite / sxyh_visits.sqlite 到 data/；
+ * 未设置 $SERVER_ID 时为单机默认模式，不扫描、不合并其它统计库）。
+ * 规则：
+ *   1. 服务端强制 30 分钟节流（meta.last_merge_at 持久化，事务内二次校验，成功才更新）；
+ *   2. 只按 data/ 目录下的文件名白名单筛选，外来库只读打开，校验大小上限、
+ *      meta.app=sxyh / schema_version / server_id、PRAGMA quick_check、必需表；
+ *   3. 仅以各来源的 visits_local 为权威数据，按 server_id 分区覆盖 visits_remote；
+ *   4. visits_total 由 visits_local + visits_remote 全量重算，保证幂等、不重复计数；
+ *   5. auth_fails / rate_log / wallpaper_daily 等本机运行态表绝不参与合并。
+ */
+function mergeStats(): array
+{
+    // 未设置 $SERVER_ID（单机默认模式）时不启用多服务器数据合并
+    if (trim((string)($GLOBALS['SERVER_ID'] ?? '')) === '') {
+        return ['ok' => false, 'status' => 403, 'disabled' => true];
+    }
+    $now = time();
+    $db = openStatsDb();
+    if (!$db) {
+        return ['ok' => false, 'status' => 500, 'error' => '统计数据库不可用'];
+    }
+    // 快速只读节流检查，避免每次 top 都开启写事务
+    $lastPre = (int)metaGet($db, 'last_merge_at');
+    if ($now - $lastPre < MERGE_INTERVAL_SEC) {
+        $db->close();
+        return ['ok' => false, 'status' => 429, 'throttled' => true,
+            'remain' => MERGE_INTERVAL_SEC - ($now - $lastPre), 'lastMergeAt' => $lastPre];
+    }
+    try {
+        $db->exec('BEGIN IMMEDIATE');
+        $last = (int)metaGet($db, 'last_merge_at');
+        if ($now - $last < MERGE_INTERVAL_SEC) {
+            $db->exec('COMMIT');
+            return ['ok' => false, 'status' => 429, 'throttled' => true,
+                'remain' => MERGE_INTERVAL_SEC - ($now - $last), 'lastMergeAt' => $last];
+        }
+        $selfBase = basename($GLOBALS['STATS_DB']);
+        $files = glob($GLOBALS['DATA_DIR'] . DIRECTORY_SEPARATOR . '*_sxyh_visits.sqlite') ?: [];
+        $defaultDb = $GLOBALS['DATA_DIR'] . DIRECTORY_SEPARATOR . 'sxyh_visits.sqlite';
+        if (is_file($defaultDb)) {
+            $files[] = $defaultDb;
+        }
+        sort($files, SORT_STRING);
+        $sources = 0;
+        $remoteRows = 0;
+        $skipped = [];
+        $groups = []; // 规范化 server_id => [url => [name,count,last]]，回环别名归入同一分区
+        foreach ($files as $file) {
+            $base = basename($file);
+            if ($base === $selfBase
+                || !preg_match('/^(?:([a-z0-9][a-z0-9.-]{0,119})_)?sxyh_visits\.sqlite$/i', $base, $m)) {
+                continue;
+            }
+            $sid = isset($m[1]) && $m[1] !== '' ? normalizeServerId($m[1]) : 'localhost';
+            if (!is_file($file) || !is_readable($file)) {
+                continue;
+            }
+            if (filesize($file) > 20 * 1024 * 1024) {
+                $skipped[] = $sid . ':too-large';
+                continue;
+            }
+            try {
+                $ext = new SQLite3($file, SQLITE3_OPEN_READONLY);
+                $ext->busyTimeout(1000);
+                if ($ext->querySingle('PRAGMA quick_check') !== 'ok'
+                    || $ext->querySingle("SELECT type FROM sqlite_master WHERE name='meta'") !== 'table'
+                    || $ext->querySingle("SELECT type FROM sqlite_master WHERE name='visits_local'") !== 'table') {
+                    $skipped[] = $sid . ':invalid-schema';
+                    $ext->close();
+                    continue;
+                }
+                $extMeta = [];
+                $mr = $ext->query('SELECT k,v FROM meta');
+                while ($mr && ($row = $mr->fetchArray(SQLITE3_ASSOC))) {
+                    $extMeta[(string)$row['k']] = (string)$row['v'];
+                }
+                $extSid = normalizeServerId((string)($extMeta['server_id'] ?? ''));
+                if (($extMeta['app'] ?? '') !== 'sxyh' || ($extMeta['schema_version'] ?? '') !== '1'
+                    || $extSid === '' || $extSid !== $sid) {
+                    $skipped[] = $sid . ':not-sxyh';
+                    $ext->close();
+                    continue;
+                }
+                $rows = [];
+                $qr = $ext->query('SELECT url,name,count,last FROM visits_local WHERE count>0 LIMIT 20000');
+                while ($qr && ($row = $qr->fetchArray(SQLITE3_ASSOC))) {
+                    $u = (string)$row['url'];
+                    $c = (int)$row['count'];
+                    if ($u === '' || strlen($u) > 1000 || $c <= 0) {
+                        continue;
+                    }
+                    $rows[] = [$u, (string)$row['name'], $c, (string)$row['last']];
+                }
+                $ext->close();
+            } catch (Throwable $e) {
+                $skipped[] = $sid . ':unreadable';
+                continue;
+            }
+            foreach ($rows as $r) {
+                if (!isset($groups[$sid][$r[0]])) {
+                    $groups[$sid][$r[0]] = ['name' => $r[1], 'count' => 0, 'last' => ''];
+                }
+                $groups[$sid][$r[0]]['count'] += $r[2];
+                if ($r[3] >= $groups[$sid][$r[0]]['last']) {
+                    $groups[$sid][$r[0]]['last'] = $r[3];
+                    if ($r[1] !== '') {
+                        $groups[$sid][$r[0]]['name'] = $r[1];
+                    }
+                }
+            }
+            $sources++;
+            $remoteRows += count($rows);
+        }
+        // 清理规范化后同属某个 server_id 的旧分区（如旧版 127.0.0.1 分区），避免重复计数
+        $oldSids = [];
+        $sr = $db->query('SELECT DISTINCT server_id FROM visits_remote');
+        while ($sr && ($row = $sr->fetchArray(SQLITE3_ASSOC))) {
+            $oldSids[] = (string)$row['server_id'];
+        }
+        $del = $db->prepare('DELETE FROM visits_remote WHERE server_id=:s');
+        $ins = $db->prepare('INSERT OR REPLACE INTO visits_remote(server_id,url,name,count,last,merged_at) '
+            . 'VALUES(:s,:u,:n,:c,:l,:m)');
+        $mergedAt = date('c', $now);
+        foreach ($groups as $sid => $byUrl) {
+            foreach ($oldSids as $oldSid) {
+                if ($oldSid === $sid || normalizeServerId($oldSid) === $sid) {
+                    $del->bindValue(':s', $oldSid, SQLITE3_TEXT);
+                    $del->execute();
+                }
+            }
+            foreach ($byUrl as $u => $it) {
+                $ins->bindValue(':s', $sid, SQLITE3_TEXT);
+                $ins->bindValue(':u', $u, SQLITE3_TEXT);
+                $ins->bindValue(':n', $it['name'], SQLITE3_TEXT);
+                $ins->bindValue(':c', $it['count'], SQLITE3_INTEGER);
+                $ins->bindValue(':l', $it['last'], SQLITE3_TEXT);
+                $ins->bindValue(':m', $mergedAt, SQLITE3_TEXT);
+                $ins->execute();
+            }
+        }
+        // 全量重算合计：本机 + 各来源分区按 url 汇总，幂等
+        $agg = [];
+        $collect = function (string $sql) use ($db, &$agg): void {
+            $res = $db->query($sql);
+            while ($res && ($row = $res->fetchArray(SQLITE3_ASSOC))) {
+                $u = (string)$row['url'];
+                $c = (int)$row['count'];
+                if ($u === '' || $c <= 0) {
+                    continue;
+                }
+                $last = (string)$row['last'];
+                if (!isset($agg[$u])) {
+                    $agg[$u] = ['name' => (string)$row['name'], 'count' => 0, 'last' => ''];
+                }
+                $agg[$u]['count'] += $c;
+                if ($last >= $agg[$u]['last']) {
+                    $agg[$u]['last'] = $last;
+                    if ((string)$row['name'] !== '') {
+                        $agg[$u]['name'] = (string)$row['name'];
+                    }
+                }
+            }
+        };
+        $collect('SELECT url,name,count,last FROM visits_local WHERE count>0');
+        $collect('SELECT url,name,count,last FROM visits_remote WHERE count>0');
+        $db->exec('DELETE FROM visits_total');
+        $insTotal = $db->prepare('INSERT INTO visits_total(url,name,count,last) VALUES(:u,:n,:c,:l)');
+        foreach ($agg as $u => $it) {
+            $insTotal->bindValue(':u', $u, SQLITE3_TEXT);
+            $insTotal->bindValue(':n', $it['name'], SQLITE3_TEXT);
+            $insTotal->bindValue(':c', $it['count'], SQLITE3_INTEGER);
+            $insTotal->bindValue(':l', $it['last'], SQLITE3_TEXT);
+            $insTotal->execute();
+        }
+        $up = $db->prepare('INSERT OR REPLACE INTO meta(k,v) VALUES(:k,:v)');
+        $up->bindValue(':k', 'last_merge_at', SQLITE3_TEXT);
+        $up->bindValue(':v', (string)$now, SQLITE3_TEXT);
+        $up->execute();
+        $up->bindValue(':k', 'last_merge_summary', SQLITE3_TEXT);
+        $up->bindValue(':v', json_encode(['sources' => $sources, 'remoteRows' => $remoteRows,
+            'total' => count($agg), 'skipped' => $skipped], JSON_UNESCAPED_UNICODE), SQLITE3_TEXT);
+        $up->execute();
+        $db->exec('COMMIT');
+        return ['ok' => true, 'status' => 200, 'sources' => $sources, 'remoteRows' => $remoteRows,
+            'total' => count($agg), 'skipped' => $skipped, 'lastMergeAt' => $now];
+    } catch (Throwable $e) {
+        try { $db->exec('ROLLBACK'); } catch (Throwable $ignore) {}
+        return ['ok' => false, 'status' => 500, 'error' => '合并失败：数据库错误'];
+    } finally {
+        $db->close();
+    }
 }
 
 /* ---- 壁纸每日一次写入标志（服务器当天日期为键） ---- */
@@ -625,7 +905,7 @@ function wallpaperBytesAreImage(string $bytes): bool
 }
 
 /* ---- 解析 action：query > PATH_INFO > REQUEST_URI 末段（兼容 rewrite） ---- */
-$VALID = ['check', 'get', 'save', 'hit', 'top', 'hash', 'savewallpaper', 'wallpapers', 'authcheck', 'authlogin', 'authlogout'];
+$VALID = ['check', 'get', 'save', 'hit', 'top', 'localstate', 'hash', 'savewallpaper', 'wallpapers', 'authcheck', 'authlogin', 'authlogout'];
 $action = isset($_GET['action']) ? (string)$_GET['action'] : '';
 if ($action === '' && isset($_SERVER['PATH_INFO'])) {
     $p = trim((string)$_SERVER['PATH_INFO'], '/');
@@ -648,6 +928,7 @@ if ($action === 'check') {
     respond(200, [
         'ok' => true,
         'auth' => true,
+        'serverId' => $SERVER_ID_EFF,
         'saveConfigured' => saveConfigured(),
         'stats' => statsReady(),
         'hash' => true,
@@ -963,7 +1244,75 @@ if ($action === 'wallpapers') {
 }
 
 if ($action === 'top') {
-    respond(200, ['ok' => true, 'top' => readTop()]);
+    // 仅设置 $SERVER_ID 时由后端自动合并其它服务器统计库（服务端 30 分钟节流，前端无感知）
+    if (trim((string)($SERVER_ID ?? '')) !== '') {
+        mergeStats();
+    }
+    respond(200, ['ok' => true, 'top' => readTop(), 'statsFile' => basename($GLOBALS['STATS_DB'])]);
+}
+
+/* ---- 本机回环地址共享本地状态（待办完成、节日/壁纸等本地覆盖） ---- */
+
+/** 仅对 localhost / 127.x.x.x / [::1] 等回环主机启用；数据写入当前 serverId 的库，不同本地设备互不干扰 */
+function localStateAllowed(): bool
+{
+    return normalizeServerId((string)($_SERVER['HTTP_HOST'] ?? '')) === 'localhost';
+}
+
+/** 允许跨回环地址共享的 localStorage 键白名单 */
+function localStateKeys(): array
+{
+    return ['navPageSettings', 'navPageNavLocal', 'navPageSearchLocal', 'navPageMottoLocal',
+        'navPageHolidaysLocal', 'navPageTodoLocal', 'navPageHttpData', 'navPageLocalVisits',
+        'navPageNote', 'navPageTodoDone', 'navPageFaviconCache', 'navPageTopBaseline'];
+}
+
+if ($action === 'localstate') {
+    if (!localStateAllowed()) {
+        respond(403, ['ok' => false, 'error' => '仅本机回环地址启用共享状态']);
+    }
+    if (!sameOriginAllowed() || !rateLimit('localstate', 600, 60)) {
+        respond(429, ['ok' => false, 'error' => '请求过于频繁，请稍后再试']);
+    }
+    $db = openStatsDb();
+    if (!$db) {
+        respond(200, ['ok' => true, 'shared' => false, 'state' => []]);
+    }
+    $db->exec('CREATE TABLE IF NOT EXISTS local_state (k TEXT PRIMARY KEY, v TEXT, ts INTEGER NOT NULL DEFAULT 0)');
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        $state = [];
+        $res = $db->query('SELECT k,v,ts FROM local_state');
+        while ($res && ($row = $res->fetchArray(SQLITE3_ASSOC))) {
+            if (in_array((string)$row['k'], localStateKeys(), true)) {
+                $state[(string)$row['k']] = ['v' => $row['v'] === null ? null : (string)$row['v'],
+                    'ts' => (int)$row['ts']];
+            }
+        }
+        $db->close();
+        respond(200, ['ok' => true, 'shared' => true, 'state' => $state]);
+    }
+    $body = json_decode((string)file_get_contents('php://input'), true);
+    $k = is_array($body) ? (string)($body['k'] ?? '') : '';
+    $v = is_array($body) ? ($body['v'] ?? null) : null;
+    $ts = is_array($body) && isset($body['ts']) && is_numeric($body['ts']) ? (int)$body['ts'] : 0;
+    $nowMs = (int)round(microtime(true) * 1000);
+    if (!in_array($k, localStateKeys(), true) || $ts <= 0 || $ts > $nowMs + 60000
+        || ($v !== null && (!is_string($v) || strlen($v) > 524288))) {
+        $db->close();
+        respond(400, ['ok' => false, 'error' => '参数不合法']);
+    }
+    $stmt = $db->prepare('INSERT INTO local_state(k,v,ts) VALUES(:k,:v,:t) '
+        . 'ON CONFLICT(k) DO UPDATE SET v=excluded.v, ts=excluded.ts WHERE excluded.ts >= local_state.ts');
+    $stmt->bindValue(':k', $k, SQLITE3_TEXT);
+    if ($v === null) {
+        $stmt->bindValue(':v', null, SQLITE3_NULL);
+    } else {
+        $stmt->bindValue(':v', $v, SQLITE3_TEXT);
+    }
+    $stmt->bindValue(':t', $ts, SQLITE3_INTEGER);
+    $stmt->execute();
+    $db->close();
+    respond(200, ['ok' => true, 'ts' => $ts]);
 }
 
 if ($action === 'hit') {
